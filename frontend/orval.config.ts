@@ -18,10 +18,6 @@ export default defineConfig({
         fetch: {
           includeHttpResponseReturnType: false,
         },
-        query: {
-          useQuery: true,
-          useSuspenseQuery: false,
-        },
       },
     },
   },

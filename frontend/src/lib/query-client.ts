@@ -17,3 +17,10 @@ export function createQueryClient(): QueryClient {
     },
   });
 }
+
+declare module '@tanstack/react-query' {
+  interface Register {
+    queryMeta: {skipUnauthorizedRedirect?: boolean};
+    mutationMeta: {skipUnauthorizedRedirect?: boolean};
+  }
+}

@@ -12,8 +12,9 @@ help: ## List targets
 up: ## Start the prod-like stack (what reviewers run) and wait until healthy
 	$(DC) up -d --build --wait
 
-dev: ## Start the dev stack (bind-mounted backend, APP_ENV=dev)
+dev: ## Start the dev stack (bind-mounted backend, APP_ENV=dev) and migrate its database
 	$(DC_DEV) up -d --build --wait
+	$(PHP) bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration -q
 
 down: ## Stop the stack
 	$(DC_DEV) down --remove-orphans
