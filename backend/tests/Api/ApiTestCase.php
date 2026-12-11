@@ -7,7 +7,7 @@ namespace App\Tests\Api;
 use App\Shared\Bus\CommandBus;
 use App\User\Domain\User;
 use App\User\Domain\UserRepository;
-use App\User\Register\RegisterCommand;
+use App\User\Features\Register\RegisterCommand;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 

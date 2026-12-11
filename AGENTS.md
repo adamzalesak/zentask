@@ -15,8 +15,8 @@ author, who updates the ADR.
 
 ## Structure
 
-- `backend/` — Symfony app. Modules `Shared`, `Auth`, `User`, `Todo`; one folder per use
-  case (controller, input, command/query, handler) — ADR 0007.
+- `backend/` — Symfony app. Modules `Shared`, `Auth`, `User`, `Todo`; each has `Domain/`
+  and `Features/<UseCase>/` (controller, input, command/query, handler) — ADR 0007.
 - `frontend/` — React app (npm workspace). Routes in `src/routes/` (TanStack Router,
   file-based); colocated `-components/`, `-hooks/`, `-lib/` folders (ADR 0011);
   primitives in `src/components/ui/`.

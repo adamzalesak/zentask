@@ -25,20 +25,25 @@ backend/src/
   Todo/
     Domain/              Todo (aggregate root), TodoKey (VO), TodoKeySequence (aggregate),
                          TodoRepository, TodoNotFound, KeyFormat (config)
-    CreateTodo/          CreateTodoController, CreateTodoCommand, CreateTodoHandler
-                         (request body: shared Todo/TodoInput, also used by UpdateTodo)
-    ListTodos/           ListTodosController, ListTodosQuery, ListTodosHandler
-    GetTodo/  UpdateTodo/  DeleteTodo/  SetTodoCompletion/
-    OnUserRegistered/    StartKeySequence (event handler, ADR 0016)
-    TodoView.php         shared response DTO
+    Features/            the use cases (slices), one folder each:
+      CreateTodo/        CreateTodoController, CreateTodoCommand, CreateTodoHandler
+      ListTodos/         ListTodosController, ListTodosQuery, ListTodosHandler
+      GetTodo/  UpdateTodo/  DeleteTodo/  SetTodoCompletion/
+      OnUserRegistered/  StartKeySequence (event handler, ADR 0016)
+    TodoInput.php        shared request body (CreateTodo, UpdateTodo)
+    TodoView.php  TodoListView.php   shared response DTOs
   User/
     Domain/              User, UserRepository, UserRegistered (domain event)
-    Register/            RegisterController, RegisterInput, RegisterCommand, RegisterHandler
-  Auth/                  Me/, Csrf/, Login/, Logout/, entry point
+    Features/Register/   RegisterController, RegisterInput, RegisterCommand, RegisterHandler
+  Auth/
+    Features/            Me/, Csrf/, Login/, Logout/
+    UnauthenticatedEntryPoint.php  UserView.php
   Shared/                Messenger buses, domain-event trait, Problem Details, exception listener
 ```
 
-- **Slices**: one folder per use case — invokable single-action controller (idiomatic
+- **Module layout**: `Domain/` (the model), `Features/` (the slices), and in the module
+  root only what several slices share (input and view DTOs, the entry point).
+- **Slices**: one folder per use case under `Features/` — invokable single-action controller (idiomatic
   Symfony), HTTP input DTO, command/query, handler. Symfony autowires anything under
   `src/`; Doctrine attribute mapping is pointed at `src/`.
 - **Aggregates (rich domain model)**: no public setters; state changes only through
