@@ -27,6 +27,11 @@ PHP — everything PHP runs in containers.
 --no-interaction`, then starts the server. No manual steps after `docker compose up`.
 - The base `compose.yaml` is what reviewers run: `APP_ENV=prod`, no bind mount,
   `vendor/` baked into the image.
+- The prod image runs as a non-root user `app` (FrankenPHP's documented setup): port 80
+  through `CAP_NET_BIND_SERVICE`, write access only to `var/` and Caddy's data/config;
+  the code is root-owned and read-only for the server. Production PHP settings
+  (`docker/php/app.prod.ini`): OPcache without timestamp checks and with preloading.
+  `composer dump-env prod` compiles `.env`.
 - Live editing uses a separate `compose.dev.yaml` (`make dev`: bind-mounts `backend/`,
   `APP_ENV=dev`; the entrypoint runs `composer install` when `vendor/` is missing).
   Deliberately **not** `compose.override.yaml`: Compose loads that automatically, and the
