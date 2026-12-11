@@ -1,0 +1,62 @@
+# 0005 — Todo keys: per-user sequence aggregate with row lock
+
+- Status: Accepted
+- Date: 2026-12-11
+
+## Context
+
+"Each todo gets a Jira-like key (e.g. `ZEN00001`): prefix and digit count are set in
+backend config. Keys are per user, sequential, unique and never reused. Generate them
+in application code: no DB auto-increment, sequences, triggers or stored procedures."
+
+Hazards: two concurrent creates by the same user (two tabs, double click, retries)
+reading the same "last number"; reuse after delete if the next number is derived from
+`MAX(number)` of existing todos.
+
+## Considered options
+
+1. **Counter row per user (`todo_key_sequence`), locked with `SELECT … FOR UPDATE`**
+2. Counter column on the user table (`app_user.next_todo_number`)
+3. `MAX(number) + 1` over the user's todos + unique constraint + retry on conflict
+4. Optimistic locking on the counter (version column) + retry
+
+## Decision
+
+**Option 1** — a dedicated `TodoKeySequence` aggregate in the Todo module.
+
+- Table `todo_key_sequence(owner_id PK/FK, next_number INT NOT NULL)`, created
+  together with the user at registration (`next_number = 1`).
+- In the `CreateTodo` command (wrapped in a transaction by the Messenger
+  `doctrine_transaction` middleware, ADR 0007):
+  1. `SELECT … FROM todo_key_sequence WHERE owner_id = :id FOR UPDATE`
+     (Doctrine `LockMode::PESSIMISTIC_WRITE`) — concurrent creates for the same user
+     serialize here; other users are unaffected.
+  2. If a todo with the request's ID already exists for this user, return it without
+     taking a number (idempotent create, ADR 0015).
+  3. `number = sequence.take()` → returns `next_number` and increments it.
+  4. Build `TodoKey(prefix, number, digits)`, persist the todo, commit.
+- The counter is **never decremented**; deleting a todo does not touch it → keys are
+  never reused.
+- Stored on `todo`: `number INT` and `key VARCHAR` (the formatted string, immutable).
+  Unique constraints `(owner_id, number)` and `(owner_id, key)` are a second line of
+  defence.
+- Config: env `TODO_KEY_PREFIX` (default `ZEN`), `TODO_KEY_DIGITS` (default `5`),
+  injected as parameters; validated at boot (prefix `^[A-Z]{1,10}$`, digits 1–12).
+- Formatting: `prefix + zero-padded number`. If a number exceeds the configured digit
+  count it is **not truncated** (`ZEN100000`) — uniqueness beats cosmetics.
+- Changing the config later affects only new keys; existing keys are stored strings
+  and never change.
+
+## Rejected
+
+- **Column on user** — works identically, but couples the User module to a Todo
+  concern; a separate aggregate keeps `User` about identity.
+- **`MAX + 1`** — reuses keys after deleting the latest todo; violates "never reused".
+- **Optimistic retry** — correct, but adds retry loops for a case the DB solves with a
+  lock in one statement; the lock is per user, so contention is negligible.
+
+## Consequences
+
+- Concurrency correctness is verified by a dedicated test running parallel
+  transactions against real PostgreSQL (ADR 0014).
+- The lock is held only for the duration of one short transaction.
