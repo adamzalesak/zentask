@@ -74,3 +74,21 @@ export function focusFirstInvalid(form: HTMLFormElement | null): void {
     form?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   });
 }
+
+/**
+ * The submit handler of every form: no double submit while one is pending, server errors
+ * of the previous attempt cleared, then TanStack Form validates and submits.
+ */
+export function submitForm(
+  event: {preventDefault(): void; stopPropagation(): void},
+  form: {state: {isSubmitting: boolean}; handleSubmit(): Promise<unknown>},
+  submitErrors: {reset(): void}
+): void {
+  event.preventDefault();
+  event.stopPropagation();
+  if (form.state.isSubmitting) {
+    return;
+  }
+  submitErrors.reset();
+  void form.handleSubmit();
+}

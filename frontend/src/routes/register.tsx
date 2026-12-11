@@ -1,7 +1,7 @@
 import {Link, createFileRoute} from '@tanstack/react-router';
 import {useTranslation} from 'react-i18next';
 import {useRegister} from '@/api/generated/zentask';
-import {AuthForm} from './-components/AuthForm';
+import {RegisterForm} from './-components/RegisterForm';
 import {AuthLayout} from './-components/AuthLayout';
 import {redirectIfLoggedIn} from './-lib/guest-guard';
 import {useAuthSuccess} from './-lib/use-auth-success';
@@ -32,8 +32,7 @@ function RegisterPage() {
         </>
       }
     >
-      <AuthForm
-        mode="register"
+      <RegisterForm
         onSubmit={async (values) => {
           await mutation.mutateAsync({data: values});
         }}

@@ -1,6 +1,6 @@
 import {revalidateLogic, useForm} from '@tanstack/react-form';
 import {Link} from '@tanstack/react-router';
-import {useRef, type FormEvent} from 'react';
+import {useRef} from 'react';
 import {useTranslation} from 'react-i18next';
 import type {TodoInput} from '@/api/generated/zentask';
 import {FormField} from '@/components/FormField';
@@ -8,7 +8,7 @@ import {Alert} from '@/components/ui/alert';
 import {Button, buttonVariants} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {Textarea} from '@/components/ui/textarea';
-import {firstError, focusFirstInvalid, useSubmitErrors} from '@/lib/form-errors';
+import {firstError, focusFirstInvalid, submitForm, useSubmitErrors} from '@/lib/form-errors';
 import {todoFormSchema, toTodoInput} from '@/lib/form-schemas';
 
 const FIELDS = ['title', 'description'] as const;
@@ -44,18 +44,8 @@ export function TodoForm({initial, submitLabel, cancelLabel, onSubmit}: TodoForm
     },
   });
 
-  function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    event.stopPropagation();
-    if (form.state.isSubmitting) {
-      return;
-    }
-    submitErrors.reset();
-    void form.handleSubmit();
-  }
-
   return (
-    <form ref={formRef} noValidate onSubmit={handleSubmit}>
+    <form ref={formRef} noValidate onSubmit={(e) => submitForm(e, form, submitErrors)}>
       {submitErrors.form && <Alert className="mb-4">{submitErrors.form}</Alert>}
       <form.Field name="title">
         {(field) => (

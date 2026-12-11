@@ -1,7 +1,7 @@
 import {Link, createFileRoute} from '@tanstack/react-router';
 import {useTranslation} from 'react-i18next';
 import {useLogin} from '@/api/generated/zentask';
-import {AuthForm} from './-components/AuthForm';
+import {LoginForm} from './-components/LoginForm';
 import {AuthLayout} from './-components/AuthLayout';
 import {redirectIfLoggedIn} from './-lib/guest-guard';
 import {loginSearchSchema} from './-lib/login-search';
@@ -35,8 +35,7 @@ function LoginPage() {
         </>
       }
     >
-      <AuthForm
-        mode="login"
+      <LoginForm
         onSubmit={async (values) => {
           await mutation.mutateAsync({data: values});
         }}
