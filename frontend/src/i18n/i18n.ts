@@ -16,6 +16,7 @@ i18n
       },
     },
     debug: false,
+    showSupportNotice: false,
     keySeparator: false,
     interpolation: {
       escapeValue: false,
