@@ -7,6 +7,7 @@ namespace App\Todo\OnUserRegistered;
 use App\Todo\Domain\TodoKeySequence;
 use App\Todo\Domain\TodoKeySequenceRepository;
 use App\User\Domain\UserRegistered;
+use App\User\Domain\UserRepository;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**
@@ -16,12 +17,14 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 #[AsMessageHandler(bus: 'event.bus')]
 final readonly class StartKeySequence
 {
-    public function __construct(private TodoKeySequenceRepository $sequences)
-    {
+    public function __construct(
+        private TodoKeySequenceRepository $sequences,
+        private UserRepository $users,
+    ) {
     }
 
     public function __invoke(UserRegistered $event): void
     {
-        $this->sequences->add(TodoKeySequence::start($event->userId));
+        $this->sequences->add(TodoKeySequence::start($this->users->reference($event->userId)));
     }
 }

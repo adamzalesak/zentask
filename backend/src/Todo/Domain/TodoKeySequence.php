@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Todo\Domain;
 
+use App\User\Domain\User;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -16,10 +16,11 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Table(name: 'todo_key_sequence')]
 class TodoKeySequence
 {
-    /** The owner, mapped as a scalar id (FK declared in the migration), not an association. */
+    /** The owner is the identity: one sequence per user, removed with the user. */
     #[ORM\Id]
-    #[ORM\Column(type: UuidType::NAME)]
-    private Uuid $ownerId;
+    #[ORM\OneToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'owner_id', nullable: false, onDelete: 'CASCADE')]
+    private User $owner;
 
     #[ORM\Column]
     private int $nextNumber;
@@ -28,10 +29,10 @@ class TodoKeySequence
     {
     }
 
-    public static function start(Uuid $ownerId): self
+    public static function start(User $owner): self
     {
         $sequence = new self();
-        $sequence->ownerId = $ownerId;
+        $sequence->owner = $owner;
         $sequence->nextNumber = 1;
 
         return $sequence;
@@ -45,6 +46,6 @@ class TodoKeySequence
 
     public function getOwnerId(): Uuid
     {
-        return $this->ownerId;
+        return $this->owner->getId();
     }
 }

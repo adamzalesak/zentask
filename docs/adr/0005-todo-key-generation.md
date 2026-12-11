@@ -27,8 +27,10 @@ reading the same "last number"; reuse after delete if the next number is derived
 - Table `todo_key_sequence(owner_id PK/FK, next_number INT NOT NULL)`. The row is
   created when a user registers: the Todo module reacts to the User module's
   `UserRegistered` domain event (ADR 0016), so User knows nothing about keys. The
-  owner is mapped as a scalar `uuid` primary key (FK in the migration), not a Doctrine
-  association. A migration backfills rows for users that existed before.
+  owner is the primary key, mapped as a `OneToOne` identity association to `User`
+  (`onDelete: CASCADE`), so the foreign key is part of the mapping and
+  `doctrine:migrations:diff` never proposes dropping it (`make be-schema` checks that
+  mapping and schema agree). A migration backfills rows for users that existed before.
 - In the `CreateTodo` command (wrapped in a transaction by the Messenger
   `doctrine_transaction` middleware, ADR 0007):
   1. `SELECT … FROM todo_key_sequence WHERE owner_id = :id FOR UPDATE`
