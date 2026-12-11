@@ -39,7 +39,8 @@ See [README.md](README.md#global-constraints-apply-to-every-task-of-every-plan).
 **Files:**
 
 - Create: `backend/src/Todo/GetTodo/{GetTodoController,GetTodoQuery,GetTodoHandler}.php`,
-  `backend/src/Todo/UpdateTodo/{UpdateTodoController,UpdateTodoInput,UpdateTodoCommand,UpdateTodoHandler}.php`
+  `backend/src/Todo/UpdateTodo/{UpdateTodoController,UpdateTodoCommand,UpdateTodoHandler}.php`
+  (body: the shared `App\Todo\TodoInput`)
 - Test: `backend/tests/Api/Todo/{GetTodoApiTest,UpdateTodoApiTest}.php`
 
 **Interfaces:**
@@ -75,7 +76,8 @@ test_requires_session_and_csrf()
   `frontend/src/routes/_authenticated/todos/$key/-components/{TodoDetail,TodoNotFound}.tsx`,
   `frontend/src/routes/_authenticated/todos/-lib/todo-options.ts`
 - Modify: `frontend/src/routes/_authenticated/-hooks/use-todo-mutations.ts` (patch the
-  detail cache `getGetTodoQueryKey(key)` too; delete calls `removeQueries` for it)
+  detail cache `getGetTodoQueryKey(key)` too; delete: `onMutate` snapshots the detail
+  data then `removeQueries` it, `onError` restores list and detail)
 - Test: `frontend/src/routes/_authenticated/todos/-lib/todo-options.test.ts`,
   `frontend/src/routes/_authenticated/todos/$key/-components/TodoDetail.test.tsx`
 
@@ -93,12 +95,12 @@ test_requires_session_and_csrf()
 // todo-options: list cache has the key → initialData is that todo; empty cache → no initialData
 // TodoDetail: title, key badge, description with whitespace-pre-wrap; null → "No description."
 // TodoDetail: toggle label "Mark as completed" / "Mark as incomplete"; click → onToggle
-// TodoDetail: Delete → onDelete; the hook removes the detail query before navigation (no 404 refetch)
+// TodoDetail: Delete → onDelete; the screen awaits navigate('/') before mutate(); no GET /api/todos/{key} is issued after delete
 ```
 
 - [ ] **Step 2: Run** `npm test` — Expected: FAIL.
 - [ ] **Step 3: Implement** — loader `ensureQueryData(todoOptions(...))`; screen per spec
-      (prototype `viewDetail`); delete → `useDeleteTodoMutation(key)` + navigate to `/`;
+      (prototype `viewDetail`); delete → `await navigate({to: '/'})`, then `useDeleteTodoMutation(key).mutate()`;
       toggle → `useSetCompletionMutation(key)`.
 - [ ] **Step 4: Run** `make fe-check` — Expected: green.
 - [ ] **Step 5: Commit** — `feat(frontend): todo detail screen`

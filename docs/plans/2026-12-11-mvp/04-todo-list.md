@@ -84,7 +84,7 @@ test_requires_session_and_csrf()
 
 **Interfaces:**
 
-- Consumes: `getListTodosQueryOptions`, `getGetMeQueryOptions`, `formatToday`.
+- Consumes: `getListTodosQueryOptions`, `meQueryOptions`, `formatToday`.
 - Produces: `splitTodos(todos: TodoView[]): {open: TodoView[]; completed: TodoView[]}`
   (keeps input order); `TodoItem({todo, onToggle, actions})` — stretched-link pattern:
   the title is a `<Link to="/todos/$key">` whose `::after` covers the row; checkbox and

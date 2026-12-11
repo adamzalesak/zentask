@@ -48,7 +48,9 @@ See [README.md](README.md#global-constraints-apply-to-every-task-of-every-plan).
   (fixture handler)
 - Test: `backend/tests/Unit/Todo/{KeyFormatTest,TodoKeyTest,TodoKeySequenceTest,TodoTest}.php`,
   `backend/tests/Api/Todo/KeySequenceApiTest.php`,
-  `backend/tests/Fixtures/ThrowOnBoomRegistered.php`
+  `backend/tests/Fixtures/ThrowOnUserRegistered.php` (`#[AsMessageHandler(bus: 'event.bus')]`,
+  throws only while the static flag `ThrowOnUserRegistered::$enabled` is true;
+  `services_test.yaml` registers `App\Tests\Fixtures\` with `autoconfigure: true`)
 
 **Interfaces:**
 
@@ -84,7 +86,7 @@ TodoTest:
 
 ```php
 test_registration_starts_a_key_sequence()           // register → todo_key_sequence row for the user, next_number 1
-test_failing_reaction_rolls_back_registration()     // fixture handler throws for username 'boom' → 500; no app_user row 'boom'
+test_failing_reaction_rolls_back_registration()     // enable the flag (reset in tearDown); register 'boom' → 500; no app_user row 'boom'
 ```
 
 - [ ] **Step 3: Run** `make be-test` — Expected: FAIL.
@@ -105,7 +107,8 @@ test_failing_reaction_rolls_back_registration()     // fixture handler throws fo
 
 **Files:**
 
-- Create: `backend/src/Todo/CreateTodo/{CreateTodoController,CreateTodoInput,CreateTodoCommand,CreateTodoHandler}.php`,
+- Create: `backend/src/Todo/CreateTodo/{CreateTodoController,CreateTodoCommand,CreateTodoHandler}.php`,
+  `backend/src/Todo/TodoInput.php` (shared request body of create and update),
   `backend/src/Todo/ListTodos/{ListTodosController,ListTodosQuery,ListTodosHandler}.php`,
   `backend/src/Todo/{TodoView,TodoListView}.php`
 - Test: `backend/tests/Api/Todo/{CreateTodoApiTest,ListTodosApiTest}.php`
@@ -132,7 +135,7 @@ test_response_has_no_internal_id()           // TodoView keys exactly: key,title
 
 - [ ] **Step 2: Run** `make be-test` — Expected: FAIL.
 - [ ] **Step 3: Implement** — handler: `getForUpdate($ownerId)` → `take()` → build key →
-      `Todo::create` → `add` → return view. Controller: `#[MapRequestPayload] CreateTodoInput`,
+      `Todo::create` → `add` → return view. Controller: `#[MapRequestPayload] TodoInput`,
       201 + `Location`.
 - [ ] **Step 4: Run** `make be-test` — Expected: PASS. `make openapi`.
 - [ ] **Step 5: Commit** — `feat(todo): create with per-user keys and list`
@@ -152,7 +155,8 @@ test_response_has_no_internal_id()           // TodoView keys exactly: key,title
   `CreateTodoCommand`, prints the key.
 
 - [ ] **Step 1: Failing test** — class annotated `#[SkipDatabaseRollback]` (DAMA); creates
-      its user with committed data and deletes its rows in `tearDown`.
+      its user by dispatching `RegisterCommand` through `CommandBus` (commits the user and
+      its sequence) and deletes the user in `tearDown` (FK cascade removes the rest).
 
 ```php
 test_parallel_creates_yield_unique_gapless_keys()
@@ -198,6 +202,7 @@ test_parallel_creates_yield_unique_gapless_keys()
 
 ```ts
 // TodoForm: name '   ' → "The field is mandatory", onSubmit not called
+// TodoForm: title of 201 chars or description of 5001 chars → field error, onSubmit not called
 // TodoForm: error ApiError 422 [{field:'title', message:'Too long'}] → "Too long" under Task name
 // TodoForm: description '' submitted as null; title sent untrimmed
 // TodoForm: pending → submit disabled

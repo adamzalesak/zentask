@@ -38,5 +38,9 @@ disagree, the docs win until an ADR says otherwise.
 | [0015](adr/0015-uuidv7-identifiers.md)             | Identifiers: server-generated UUIDv7; todos addressed by key    |
 | [0016](adr/0016-synchronous-domain-events.md)      | Domain events: recorded by aggregates, handled synchronously    |
 
-New decision → new ADR (`NNNN-kebab-title.md`). Never rewrite an accepted ADR;
-supersede it with a new one and set the old one's status to `Superseded by NNNN`.
+New decision → new ADR (`NNNN-kebab-title.md`). Before the first implementation commit
+ADRs may be amended in place; afterwards an accepted ADR is never rewritten — supersede it
+with a new one and set the old one's status to `Superseded by NNNN`.
+
+The repository is an npm workspace (see the MVP spec's "Repository layout"): frontend
+paths in ADRs (`src/…`) are relative to `frontend/`.

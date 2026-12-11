@@ -244,10 +244,11 @@ INTEGER NOT NULL)` + index on `sess_lifetime`; cookie settings from Global Const
 **Interfaces:**
 
 - Produces: root `package.json`:
-  `{"private": true, "workspaces": ["frontend"], "engines": {"node": ">=22.18.0"}}` with
+  `{"private": true, "workspaces": ["frontend"], "engines": {"node": ">=22.18.0"}, "overrides": {"typescript": "^5.9.3", "react": "^19.2.0", "react-dom": "^19.2.0"}}`
+  (npm reads `overrides` only from the root — `react-helmet-async` peers on React ≤ 18) with
   scripts `start`, `test`, `lint`, `format:check`, `typecheck`, `eslint`, `prettify`,
   `generate:api`, `test:e2e`, each `npm run <name> -w frontend`. `frontend/package.json`
-  named `zentask-frontend`, `engines.node >=22.18.0`.
+  named `zentask-frontend`, `engines.node >=22.18.0`, without `overrides`.
   Components: `formatToday(date: Date): string`; `FormField({label, htmlFor, required?, error?, children})`
   (renders `*` when required, error text with `id`, passes `aria-invalid` /
   `aria-describedby` to the control); `PendingState()`; `QueryErrorState({error, onRetry})`;
@@ -258,7 +259,8 @@ INTEGER NOT NULL)` + index on `sess_lifetime`; cookie settings from Global Const
 - [ ] **Step 1: Workspace move** — `git mv` the files above; write root `package.json` and
       `.nvmrc` (`22`); remove the root `package-lock.json` and run `npm install` at the root
       (one lockfile at the root).
-- [ ] **Step 2: Run from the root** `npm run lint && npm run format:check && npm run typecheck && npm test`
+- [ ] **Step 2: Run from the root** — delete every `node_modules`, `npm install` (must succeed
+      without `--legacy-peer-deps`), then `npm run lint && npm run format:check && npm run typecheck && npm test`
       — Expected: green, unchanged behaviour (existing Welcome test passes).
 - [ ] **Step 3:** `npm start` from the root serves `http://localhost:5173`. Commit —
       `chore: move frontend into an npm workspace`.
@@ -375,7 +377,8 @@ friendsofphp/php-cs-fixer`; PHPStan `level: max`, paths `src tests`, Symfony con
       `src tests migrations`.
 - [ ] **Step 2: Run** `make be-stan be-cs` — fix every finding (no baseline).
 - [ ] **Step 3: Drift targets** — `openapi-check`: dump to a temp file, `diff -u openapi.json <tmp>`.
-      `client-check`: `npm run generate:api && git diff --exit-code frontend/src/api/generated`.
+      `client-check` (compares with the working tree, so it passes before a commit):
+      `tmp=$(mktemp -d); cp -R frontend/src/api/generated "$tmp/"; npm run generate:api; diff -r "$tmp/generated" frontend/src/api/generated`.
       Prove `openapi-check` bites: change a route summary → non-zero exit; revert.
 - [ ] **Step 4: `make fe-check`** = `npm run lint && npm run format:check && npm run typecheck && npm test && make client-check`.
 - [ ] **Step 5: Run** `make be-check fe-check` — Expected: green.
@@ -400,7 +403,8 @@ friendsofphp/php-cs-fixer`; PHPStan `level: max`, paths `src tests`, Symfony con
   `curl -si localhost:8000/api/auth/csrf | grep -iE 'set-cookie: ZENTASK_SESSID=.*httponly.*samesite=lax'`),
   `make check` = `be-check`, `fe-check`, `e2e` run sequentially.
   `tsconfig.node.json` covers `vite.config.ts`, `orval.config.ts`, `playwright.config.ts`,
-  `e2e/`.
+  `e2e/` with `"module": "esnext", "moduleResolution": "bundler", "types": ["node"]` (new file;
+  the scaffold `tsconfig.json` is unaffected).
 
 - [ ] **Step 1: Failing E2E** — `smoke.spec.ts`: visit `/`, expect
       `getByRole('img', {name: 'Zentask'})` visible. Config: chromium only, `baseURL`
@@ -412,7 +416,8 @@ friendsofphp/php-cs-fixer`; PHPStan `level: max`, paths `src tests`, Symfony con
       `make fe-check`), `e2e` (`npm ci`, `npx playwright install --with-deps chromium`,
       `make e2e`, upload `frontend/playwright-report/` on failure); Node from `.nvmrc`;
       on push and PR.
-- [ ] **Step 5: README** — top section: prerequisites (Docker, Node ≥ 22.18 / `.nvmrc`),
+- [ ] **Step 5: README** — update the banner image path to
+      `./frontend/src/assets/readme/banner.png`; top section: prerequisites (Docker, Node ≥ 22.18 / `.nvmrc`),
       quick start (`docker compose up`, `npm install && npm start`), URLs (app, API,
       Swagger UI), `openapi.json` location and `make openapi`, all gates, layout and link
       to `docs/`, deliberate deviations (npm workspace layout; shadcn instead of the

@@ -29,12 +29,12 @@ the unique index (a concurrent duplicate registration still yields `409`).
 
 ## API
 
-| Method | Path                 | operationId | Body                                        | Success                           | Problems                                                                                                                |
-| ------ | -------------------- | ----------- | ------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| POST   | `/api/auth/register` | `register`  | `{firstName, lastName, username, password}` | 201 `UserView`, session logged in | 403, 409 `username-taken`, 422                                                                                          |
-| POST   | `/api/auth/login`    | `login`     | `{username, password}`                      | 200 `UserView`                    | 400 `malformed-request` (missing field or non-JSON body), 401 `invalid-credentials`, 403, 429 `too-many-login-attempts` |
-| POST   | `/api/auth/logout`   | `logout`    | —                                           | 204 (also without a session)      | 403                                                                                                                     |
-| GET    | `/api/auth/me` 🔒    | `getMe`     | —                                           | 200 `UserView`                    | 401 `unauthenticated`                                                                                                   |
+| Method | Path                 | operationId | Body                                        | Success                           | Problems                                                                                                                                                                     |
+| ------ | -------------------- | ----------- | ------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/auth/register` | `register`  | `{firstName, lastName, username, password}` | 201 `UserView`, session logged in | 403, 409 `username-taken`, 422                                                                                                                                               |
+| POST   | `/api/auth/login`    | `login`     | `{username, password}`                      | 200 `UserView`                    | 400 `malformed-request` (missing field or invalid JSON), 415 `unsupported-media-type` (non-JSON content type), 401 `invalid-credentials`, 403, 429 `too-many-login-attempts` |
+| POST   | `/api/auth/logout`   | `logout`    | —                                           | 204 (also without a session)      | 403                                                                                                                                                                          |
+| GET    | `/api/auth/me` 🔒    | `getMe`     | —                                           | 200 `UserView`                    | 401 `unauthenticated`                                                                                                                                                        |
 
 `UserView = {username: string; firstName: string; lastName: string}`.
 

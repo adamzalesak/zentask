@@ -70,7 +70,6 @@ test_register_lowercases_username_and_trims_names()  // ('  Anette ', ' Black ',
 test_register_records_user_registered()              // releaseEvents() == [new UserRegistered($user->getId())]
 // MeApiTest
 test_me_without_session_returns_401_problem()        // 401 '/problems/unauthenticated'
-test_unlisted_api_path_requires_auth()               // GET /api/anything-new without session → 401 (deny by default)
 ```
 
 - [ ] **Step 2: Run** `make be-test` — Expected: FAIL.
@@ -118,7 +117,9 @@ test_handler_publishes_released_events()             // EventBus spy receives Us
       `Length`, `Regex('/^[A-Za-z0-9._-]{3,32}$/')`); handler: `findByUsername` check →
       hash → `User::register` → `add` → `flush()` inside try/catch translating
       `UniqueConstraintViolationException` to `UsernameTaken` → `EventBus::publish(...$user->releaseEvents())`
-      → return user. Controller: 201.
+      → return user. Controller: 201. The flush **before** publishing is required: reactions
+      insert rows referencing the user by scalar id (ADR 0016), so Doctrine cannot order the
+      inserts itself. `EventBus` is not `final` so the test can spy on it.
 - [ ] **Step 4: Run** `make be-test` — Expected: PASS. `make openapi`.
 - [ ] **Step 5: Commit** — `feat(auth): registration`
 
@@ -181,7 +182,8 @@ test_logout_via_get_is_405_and_keeps_session()        // GET /api/auth/logout �
 
 **Interfaces:**
 
-- Consumes: generated `register`, `login`, `getGetMeQueryOptions`, `getGetMeQueryKey`;
+- Consumes: generated `register`, `login`, `getGetMeQueryKey`; `meQueryOptions` (Task 5 —
+  create `frontend/src/lib/me-query.ts` here already);
   `refreshCsrfToken`; `FormField`.
 - Produces: `safeRedirect(value: unknown): string` — returns the value only if it is a
   string starting with `/`, not matching `/^\/[\/\\]/`, without control characters; else
@@ -213,7 +215,7 @@ expect(toFieldErrors(new Error('x'))).toEqual({});
       register adds First name / Last name above Username; no prototype banner). On
       success: `await refreshCsrfToken()`, `queryClient.setQueryData(getGetMeQueryKey(), user)`,
       `navigate({to: safeRedirect(search.redirect)})`. Guest `beforeLoad`:
-      `fetchQuery(getGetMeQueryOptions())` resolves → `redirect({to: '/'})`; `ApiError`
+      `fetchQuery(meQueryOptions())` resolves → `redirect({to: '/'})`; `ApiError`
       401 → stay. The placeholder `routes/index.tsx` stays until Task 5.
 - [ ] **Step 4: Run** `make fe-check` — Expected: green.
 - [ ] **Step 5: Commit** — `feat(frontend): login and register screens`
@@ -239,8 +241,10 @@ expect(toFieldErrors(new Error('x'))).toEqual({});
 
 - Produces: `initials(firstName: string, lastName: string): string`;
   `createQueryClient({onUnauthorized})` — query and mutation caches call it for an
-  `ApiError` 401 **unless** the query's `meta.skipUnauthorizedRedirect` is true; every
-  `getMe` usage passes that meta (the guards handle 401 themselves). `main.tsx` wires
+  `ApiError` 401 **unless** the query's `meta.skipUnauthorizedRedirect` is true.
+  `frontend/src/lib/me-query.ts` `meQueryOptions()` wraps
+  `getGetMeQueryOptions({query: {meta: {skipUnauthorizedRedirect: true}}})` and is the
+  only way the app reads `me` (the guards handle 401 themselves). `main.tsx` wires
   `onUnauthorized` to `queryClient.clear()` + navigate to
   `/login?redirect=<location.href path+search>`. `_authenticated` `beforeLoad`: ensure
   `me`; 401 → `redirect({to: '/login', search: {redirect: location.href}})`.
