@@ -14,6 +14,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedTodosNewRouteImport } from './routes/_authenticated/todos/new'
+import { Route as AuthenticatedTodosKeyIndexRouteImport } from './routes/_authenticated/todos/$key/index'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
@@ -39,18 +40,26 @@ const AuthenticatedTodosNewRoute = AuthenticatedTodosNewRouteImport.update({
   path: '/todos/new',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedTodosKeyIndexRoute =
+  AuthenticatedTodosKeyIndexRouteImport.update({
+    id: '/todos/$key/',
+    path: '/todos/$key/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/todos/new': typeof AuthenticatedTodosNewRoute
+  '/todos/$key/': typeof AuthenticatedTodosKeyIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/': typeof AuthenticatedIndexRoute
   '/todos/new': typeof AuthenticatedTodosNewRoute
+  '/todos/$key': typeof AuthenticatedTodosKeyIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -59,12 +68,13 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/todos/new': typeof AuthenticatedTodosNewRoute
+  '/_authenticated/todos/$key/': typeof AuthenticatedTodosKeyIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/register' | '/todos/new'
+  fullPaths: '/' | '/login' | '/register' | '/todos/new' | '/todos/$key/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/register' | '/' | '/todos/new'
+  to: '/login' | '/register' | '/' | '/todos/new' | '/todos/$key'
   id:
     | '__root__'
     | '/_authenticated'
@@ -72,6 +82,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/_authenticated/'
     | '/_authenticated/todos/new'
+    | '/_authenticated/todos/$key/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -117,17 +128,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTodosNewRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/todos/$key/': {
+      id: '/_authenticated/todos/$key/'
+      path: '/todos/$key'
+      fullPath: '/todos/$key/'
+      preLoaderRoute: typeof AuthenticatedTodosKeyIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
 interface AuthenticatedRouteChildren {
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedTodosNewRoute: typeof AuthenticatedTodosNewRoute
+  AuthenticatedTodosKeyIndexRoute: typeof AuthenticatedTodosKeyIndexRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedTodosNewRoute: AuthenticatedTodosNewRoute,
+  AuthenticatedTodosKeyIndexRoute: AuthenticatedTodosKeyIndexRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

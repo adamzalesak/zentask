@@ -44,5 +44,10 @@
   "todo.form.descriptionTooLong": "Use at most {{max}} characters.",
   "todo.new.heading": "New task",
   "todo.new.submit": "Create task",
-  "todo.new.cancel": "Cancel"
+  "todo.new.cancel": "Cancel",
+  "todo.toggle": "Toggle {{title}}",
+  "list.open": "To-do",
+  "list.completed": "Completed",
+  "list.empty.title": "You are amazing!",
+  "list.empty.text": "There is no more task to do."
 }

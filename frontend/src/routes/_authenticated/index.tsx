@@ -6,15 +6,17 @@ import {buttonVariants} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import {formatToday} from '@/lib/format-today';
 import {meQueryOptions} from '@/lib/me-query';
+import {TodoItem} from './-components/TodoItem';
+import {TodoList} from './-components/TodoList';
 import {listTodosQueryOptions} from './-lib/list-todos-query';
 
 export const Route = createFileRoute('/_authenticated/')({
   loader: ({context}) => context.queryClient.ensureQueryData(listTodosQueryOptions()),
-  component: HomePage,
+  component: ListPage,
 });
 
-// Plain list until the real list screen (plan 04).
-function HomePage() {
+/** The home screen (prototype `viewApp`). */
+function ListPage() {
   const {t} = useTranslation();
   const {data: user} = useSuspenseQuery(meQueryOptions());
   const {data: list} = useSuspenseQuery(listTodosQueryOptions());
@@ -35,13 +37,12 @@ function HomePage() {
           {t('home.addTask')} +
         </Link>
       </div>
-      <ul>
-        {list.items.map((todo) => (
-          <li key={todo.key} className="py-1 text-small">
-            {todo.key} — {todo.title}
-          </li>
-        ))}
-      </ul>
+      <TodoList
+        todos={list.items}
+        renderItem={(todo) => (
+          <TodoItem key={todo.key} todo={todo} onToggle={() => {}} actions={null} />
+        )}
+      />
     </Card>
   );
 }
