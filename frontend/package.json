@@ -52,8 +52,6 @@
     "@babel/preset-typescript": "^7.27.0",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/vite": "^4.3.5",
-    "@tanstack/react-query-devtools": "^5.108.7",
-    "@tanstack/react-router-devtools": "^1.167.5",
     "@tanstack/router-plugin": "^1.170.1",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.9.1",

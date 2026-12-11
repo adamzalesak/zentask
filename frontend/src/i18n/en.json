@@ -32,5 +32,8 @@
   "auth.username": "Username",
   "auth.password": "Password",
   "auth.showPassword": "Show password",
-  "auth.hidePassword": "Hide password"
+  "auth.hidePassword": "Hide password",
+  "topbar.logout": "Log out",
+  "home.greeting": "Hello {{firstName}}!",
+  "home.pageTitle": "Tasks"
 }
