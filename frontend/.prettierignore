@@ -47,3 +47,7 @@ Thumbs.db
 .eslintcache
 /.eslintcache
 prototype
+
+# Generated code (ADR 0006, ADR 0011)
+src/api/generated
+src/routeTree.gen.ts

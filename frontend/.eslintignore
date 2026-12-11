@@ -50,3 +50,7 @@ Thumbs.db
 *.generated.stories.tsx
 
 prototype
+
+# Generated code (ADR 0006, ADR 0011)
+src/api/generated
+src/routeTree.gen.ts

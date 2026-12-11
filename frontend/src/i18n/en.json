@@ -4,5 +4,15 @@
   "common.mandatory": "The field is mandatory",
   "common.tryAgain": "Try again",
   "common.loading": "Loading…",
-  "errors.unknown": "Something went wrong. Please try again."
+  "errors.unknown": "Something went wrong. Please try again.",
+  "errors.network": "Cannot reach the server. Check your connection.",
+  "errors.badRequest": "The request could not be processed. Please try again.",
+  "errors.validationFailed": "Some fields are not valid. Please check them.",
+  "errors.unauthenticated": "Your session has expired. Please log in again.",
+  "errors.invalidCredentials": "Wrong username or password.",
+  "errors.csrfTokenInvalid": "Your session has changed. Please try again.",
+  "errors.notFound": "Task not found. It may have been deleted.",
+  "errors.usernameTaken": "This username is already taken.",
+  "errors.tooManyLoginAttempts": "Too many attempts. Please wait a minute and try again.",
+  "errors.server": "Something went wrong on our side. Please try again."
 }

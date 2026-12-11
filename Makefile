@@ -26,5 +26,6 @@ be-test: dev ## Backend tests (PHPUnit against the *_test PostgreSQL database)
 	$(PHP) bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration --env=test -q
 	$(PHP) bin/phpunit
 
-openapi: dev ## Dump openapi.json from the code (ADR 0006)
+openapi: dev ## Dump openapi.json from the code and regenerate the frontend client (ADR 0006)
 	$(PHP) bin/console nelmio:apidoc:dump --format=json > openapi.json
+	npm run generate:api
