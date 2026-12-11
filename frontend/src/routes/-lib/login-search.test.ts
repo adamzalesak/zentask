@@ -16,6 +16,6 @@ describe('loginSearchSchema', () => {
   });
 
   it('allows no redirect at all', () => {
-    expect(loginSearchSchema.parse({})).toEqual({});
+    expect(loginSearchSchema.parse({})).toStrictEqual({});
   });
 });

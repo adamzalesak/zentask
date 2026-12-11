@@ -18,35 +18,43 @@ import i18n from '@/i18n/i18n';
  * `Length` counts them) and translated messages.
  */
 
+/**
+ * PHP's `trim()` (what Symfony's `normalizer: 'trim'` calls) strips only these characters;
+ * JS `String#trim` also strips NBSP & co., which would make the client stricter than the
+ * server.
+ */
+export function phpTrim(value: string): string {
+  return value.replace(/^[ \t\n\r\0\x0B]+|[ \t\n\r\0\x0B]+$/g, '');
+}
+
 type TextRule = {
   /** The server normalises the value with `trim` before checking it. */
   trim?: boolean;
   required?: boolean;
   min?: number;
   max?: number;
-  pattern?: RegExp;
-  patternMessageKey?: string;
-};
+} & ({pattern?: undefined} | {pattern: RegExp; patternMessageKey: string});
 
-function text({trim = false, required = false, min, max, pattern, patternMessageKey}: TextRule) {
+function text(rule: TextRule) {
+  const {trim = false, required = false, min, max} = rule;
   return z.string().superRefine((raw, ctx) => {
     const fail = (key: string, options?: Record<string, unknown>) =>
       ctx.addIssue({code: 'custom', message: i18n.t(key, options)});
 
-    // The prototype treats whitespace as empty for every mandatory field.
-    if (required && raw.trim() === '') {
+    // Blank means what it means on the server: after trimming where the server trims.
+    const value = trim ? phpTrim(raw) : raw;
+    if (required && value === '') {
       fail('common.mandatory');
       return;
     }
-    const value = trim ? raw.trim() : raw;
     const length = Array.from(value).length;
     if (min !== undefined && length < min) {
       fail('form.tooShort', {min});
     } else if (max !== undefined && length > max) {
       fail('form.tooLong', {max});
     }
-    if (pattern && value !== '' && !pattern.test(value)) {
-      fail(patternMessageKey ?? 'form.invalid');
+    if (rule.pattern && value !== '' && !rule.pattern.test(value)) {
+      fail(rule.patternMessageKey);
     }
   });
 }
@@ -62,7 +70,7 @@ export type TodoFormValues = z.infer<typeof todoFormSchema>;
 export function toTodoInput(values: TodoFormValues): TodoInput {
   return {
     title: values.title,
-    description: values.description.trim() === '' ? null : values.description,
+    description: phpTrim(values.description) === '' ? null : values.description,
   };
 }
 

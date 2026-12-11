@@ -65,7 +65,7 @@ describe('AuthForm', () => {
   it('register: validates the username with the anchored pattern from the contract', async () => {
     const onSubmit = jest.fn().mockResolvedValue(undefined);
     render(<AuthForm mode="register" onSubmit={onSubmit} />);
-    await fillRegister({username: 'ab!cd'});
+    await fillRegister({username: 'bad name'});
 
     await userEvent.click(screen.getByRole('button', {name: /Register/}));
 
@@ -122,6 +122,40 @@ describe('AuthForm', () => {
 
     expect(screen.getAllByText('The field is mandatory')).toHaveLength(2);
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('login: the invalid-credentials alert stays while the user corrects the password', async () => {
+    const error = new ApiError({status: 401, type: ProblemType.invalidCredentials, title: ''});
+    render(<AuthForm mode="login" onSubmit={rejecting(error)} />);
+    await userEvent.type(screen.getByLabelText(/Username/), 'anette');
+    await userEvent.type(screen.getByLabelText(/^\*?\s*Password/), 'x');
+    await userEvent.click(screen.getByRole('button', {name: /Log in/}));
+    expect(await screen.findByRole('alert')).toBeVisible();
+
+    await userEvent.click(screen.getByLabelText(/Username/));
+    await userEvent.type(screen.getByLabelText(/^\*?\s*Password/), 'y');
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Wrong username or password.');
+  });
+
+  it('login: a violation of a field the form does not show becomes the form-level alert', async () => {
+    const error = new ApiError({
+      status: 422,
+      type: ProblemType.validationFailed,
+      title: '',
+      violations: [{field: 'firstName', message: 'Hidden'}],
+    });
+    const onSubmit = jest.fn().mockRejectedValue(error);
+    render(<AuthForm mode="login" onSubmit={onSubmit} />);
+    await userEvent.type(screen.getByLabelText(/Username/), 'anette');
+    await userEvent.type(screen.getByLabelText(/^\*?\s*Password/), 'x');
+    await userEvent.click(screen.getByRole('button', {name: /Log in/}));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Some fields are not valid. Please check them.'
+    );
+    await userEvent.click(screen.getByRole('button', {name: /Log in/}));
+    expect(onSubmit).toHaveBeenCalledTimes(2);
   });
 
   it('login: submits only username and password', async () => {

@@ -19,13 +19,30 @@ describe('toSubmitErrors', () => {
       violations: [{field: 'title', message: 'Too long'}],
     });
 
-    expect(toSubmitErrors(error)).toEqual({fields: {title: 'Too long'}});
+    expect(toSubmitErrors(error, ['title'])).toEqual({fields: {title: 'Too long'}});
+  });
+
+  it('turns violations of fields the form does not render into the form-level message', () => {
+    const error = new ApiError({
+      status: 422,
+      type: ProblemType.validationFailed,
+      title: '',
+      violations: [
+        {field: 'title', message: 'Too long'},
+        {field: 'firstName', message: 'Hidden'},
+      ],
+    });
+
+    expect(toSubmitErrors(error, ['title'])).toEqual({
+      form: 'Some fields are not valid. Please check them.',
+      fields: {title: 'Too long'},
+    });
   });
 
   it('turns any other failure into a form-level message', () => {
     const error = new ApiError({status: 0, type: ProblemType.network, title: ''});
 
-    expect(toSubmitErrors(error)).toEqual({
+    expect(toSubmitErrors(error, ['title'])).toEqual({
       form: 'Cannot reach the server. Check your connection.',
       fields: {},
     });

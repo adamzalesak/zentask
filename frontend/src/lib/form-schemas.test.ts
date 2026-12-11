@@ -1,10 +1,18 @@
 import type {z} from 'zod';
+import * as contract from '@/api/generated/zentask.zod';
 import {
   createTodoBodyDescriptionMax,
   createTodoBodyTitleMax,
   registerBodyPasswordMin,
+  registerBodyUsernameRegExp,
 } from '@/api/generated/zentask.zod';
-import {loginFormSchema, registerFormSchema, todoFormSchema, toTodoInput} from './form-schemas';
+import {
+  loginFormSchema,
+  phpTrim,
+  registerFormSchema,
+  todoFormSchema,
+  toTodoInput,
+} from './form-schemas';
 
 function errorOf(schema: z.ZodType, value: unknown, field: string): string | undefined {
   const result = schema.safeParse(value);
@@ -21,6 +29,42 @@ const register = (overrides: Partial<Record<string, string>> = {}) => ({
   username: 'anette',
   password: 'correct-horse',
   ...overrides,
+});
+
+describe('contract coverage', () => {
+  // Adding a constraint on the backend generates a new constant here. This test fails until
+  // form-schemas.ts uses it (ADR 0017), so a new rule cannot be silently ignored.
+  it('uses every generated body constraint', () => {
+    const constraints = Object.keys(contract)
+      .filter((name) =>
+        /^(createTodo|updateTodo|register|login)Body\w+(Min|Max|RegExp)$/.test(name)
+      )
+      .sort();
+
+    expect(constraints).toEqual([
+      'createTodoBodyDescriptionMax',
+      'createTodoBodyTitleMax',
+      'registerBodyFirstNameMax',
+      'registerBodyLastNameMax',
+      'registerBodyPasswordMax',
+      'registerBodyPasswordMin',
+      'registerBodyUsernameRegExp',
+      'updateTodoBodyDescriptionMax',
+      'updateTodoBodyTitleMax',
+    ]);
+  });
+
+  it('create and update share the limits the todo form uses', () => {
+    expect(contract.updateTodoBodyTitleMax).toBe(contract.createTodoBodyTitleMax);
+    expect(contract.updateTodoBodyDescriptionMax).toBe(contract.createTodoBodyDescriptionMax);
+  });
+});
+
+describe('phpTrim', () => {
+  it('strips only what PHP trim() strips', () => {
+    expect(phpTrim(' \t\n x \r\0\x0B')).toBe('x');
+    expect(phpTrim('\u00a0x\u00a0')).toBe('\u00a0x\u00a0');
+  });
 });
 
 describe('todoFormSchema', () => {
@@ -52,6 +96,10 @@ describe('todoFormSchema', () => {
     expect(errorOf(todoFormSchema, todo('   '), 'title')).toBe('The field is mandatory');
     expect(todoFormSchema.safeParse(todo('Buy milk')).success).toBe(true);
   });
+
+  it('is not stricter than the server: a non-breaking space is not blank there', () => {
+    expect(todoFormSchema.safeParse(todo('\u00a0')).success).toBe(true);
+  });
 });
 
 describe('toTodoInput', () => {
@@ -77,10 +125,18 @@ describe('registerFormSchema', () => {
   });
 
   it('uses the anchored username pattern from the contract', () => {
-    expect(errorOf(registerFormSchema, register({username: 'ab!cd'}), 'username')).toBe(
-      'Use 3–32 characters: letters, digits, dots, underscores or hyphens.'
-    );
+    expect(registerBodyUsernameRegExp.source).toBe('^[A-Za-z0-9._-]{3,32}$');
+    // Both contain a valid run, so an unanchored pattern would accept them.
+    for (const username of ['anette!', 'bad name']) {
+      expect(errorOf(registerFormSchema, register({username}), 'username')).toBe(
+        'Use 3–32 characters: letters, digits, dots, underscores or hyphens.'
+      );
+    }
     expect(registerFormSchema.safeParse(register({username: 'ab'})).success).toBe(false);
+  });
+
+  it('does not trim the password, like the server', () => {
+    expect(registerFormSchema.safeParse(register({password: ' '.repeat(8)})).success).toBe(true);
   });
 
   it('takes the password minimum from the contract', () => {

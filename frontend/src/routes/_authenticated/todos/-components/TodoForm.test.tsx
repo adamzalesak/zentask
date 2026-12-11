@@ -1,4 +1,4 @@
-import {screen} from '@testing-library/react';
+import {fireEvent, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {ApiError, ProblemType} from '@/api/api-error';
 import {renderWithRouter} from '@/test/render-with-router';
@@ -121,6 +121,73 @@ describe('TodoForm', () => {
     expect(onSubmit).toHaveBeenCalledTimes(1);
     resolve();
     await screen.findByRole('button', {name: /Create task/});
+  });
+
+  it('keeps "mandatory" while the field is still blank: blur or typing spaces does not clear it', async () => {
+    setup();
+    await screen.findByLabelText(/Task name/);
+    await userEvent.click(submit());
+    expect(screen.getByText('The field is mandatory')).toBeVisible();
+
+    await userEvent.click(nameField());
+    await userEvent.click(descriptionField());
+    await userEvent.type(nameField(), '   ');
+    expect(screen.getByText('The field is mandatory')).toBeVisible();
+
+    await userEvent.type(nameField(), 'x');
+    expect(screen.queryByText('The field is mandatory')).not.toBeInTheDocument();
+  });
+
+  it('a server field error disappears once that field is edited, and resubmitting works', async () => {
+    const error = new ApiError({
+      status: 422,
+      type: ProblemType.validationFailed,
+      title: '',
+      violations: [{field: 'title', message: 'Too long'}],
+    });
+    const onSubmit = jest.fn().mockRejectedValueOnce(error).mockResolvedValue(undefined);
+    setup({}, onSubmit);
+    await typeTitle('Title');
+    await userEvent.click(submit());
+    expect(await screen.findByText('Too long')).toBeVisible();
+
+    await userEvent.click(descriptionField());
+    expect(screen.getByText('Too long')).toBeVisible();
+
+    await userEvent.type(nameField(), '!');
+    expect(screen.queryByText('Too long')).not.toBeInTheDocument();
+    await userEvent.click(submit());
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+  });
+
+  it('a form-level error stays while the user edits, until the next submit', async () => {
+    const onSubmit = jest
+      .fn()
+      .mockRejectedValueOnce(new ApiError({status: 0, type: ProblemType.network, title: ''}))
+      .mockResolvedValue(undefined);
+    setup({}, onSubmit);
+    await typeTitle('Title');
+    await userEvent.click(submit());
+    expect(await screen.findByRole('alert')).toBeVisible();
+
+    await userEvent.type(descriptionField(), 'more');
+    expect(screen.getByRole('alert')).toBeVisible();
+
+    await userEvent.click(submit());
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('ignores a programmatic second submit while the first is pending', async () => {
+    const onSubmit = jest.fn(() => new Promise<void>(() => {}));
+    setup({}, onSubmit);
+    await typeTitle('Title');
+
+    const form = nameField().closest('form')!;
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    await screen.findByRole('button', {name: /Create task/});
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
   it('is prefilled from initial values', async () => {

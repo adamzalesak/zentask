@@ -63,6 +63,5 @@
   "todo.edit.pageTitle": "Edit {{title}}",
   "form.tooLong": "Use at most {{max}} characters.",
   "form.tooShort": "Use at least {{min}} characters.",
-  "form.invalid": "This value is not valid.",
   "form.invalidUsername": "Use 3–32 characters: letters, digits, dots, underscores or hyphens."
 }
