@@ -22,6 +22,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     use RecordsDomainEvents;
 
+    public const NAME_MAX = 50;
+    /** Anchored; also the OpenAPI pattern, so the frontend validates the same rule (ADR 0017). */
+    public const USERNAME_PATTERN = '^[A-Za-z0-9._-]{3,32}$';
+
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME)]
     private Uuid $id;
@@ -29,10 +33,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 32)]
     private string $username;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(length: self::NAME_MAX)]
     private string $firstName;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(length: self::NAME_MAX)]
     private string $lastName;
 
     #[ORM\Column(length: 255)]
@@ -49,14 +53,37 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $user = new self();
         $user->id = Uuid::v7();
-        $user->firstName = trim($firstName);
-        $user->lastName = trim($lastName);
-        $user->username = self::normalizeUsername($username);
+        $user->firstName = self::name('firstName', $firstName);
+        $user->lastName = self::name('lastName', $lastName);
+        $user->username = self::username($username);
         $user->passwordHash = $passwordHash;
         $user->createdAt = $now;
         $user->recordThat(new UserRegistered($user->id));
 
         return $user;
+    }
+
+    private static function name(string $field, string $value): string
+    {
+        $value = trim($value);
+        if ('' === $value) {
+            throw new InvalidUser($field, 'This value should not be blank.');
+        }
+        if (mb_strlen($value) > self::NAME_MAX) {
+            throw new InvalidUser($field, \sprintf('This value is too long. It should have %d characters or less.', self::NAME_MAX));
+        }
+
+        return $value;
+    }
+
+    private static function username(string $value): string
+    {
+        // `D`: `$` must not match before a trailing newline.
+        if (1 !== preg_match('/'.self::USERNAME_PATTERN.'/D', $value)) {
+            throw new InvalidUser('username', 'Use 3–32 characters: letters, digits, dots, underscores or hyphens.');
+        }
+
+        return self::normalizeUsername($value);
     }
 
     /** Usernames are case-insensitive: stored and looked up lowercased. */

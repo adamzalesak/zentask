@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Api\Foundation;
 
 use App\Tests\Api\ApiTestCase;
-use App\User\Register\RegisterInput;
+use App\User\Domain\User;
 
 /**
  * The frontend generates its form validation from openapi.json (ADR 0017), so the
@@ -45,7 +45,7 @@ final class OpenApiContractTest extends ApiTestCase
         self::assertSame(50, $this->property($schemas, 'RegisterInput', 'lastName')['maxLength'] ?? null);
         // The exported pattern is the very rule the server applies.
         self::assertSame(
-            RegisterInput::USERNAME_PATTERN,
+            User::USERNAME_PATTERN,
             $this->property($schemas, 'RegisterInput', 'username')['pattern'] ?? null,
         );
     }
