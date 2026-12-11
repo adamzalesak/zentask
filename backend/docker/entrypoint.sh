@@ -18,6 +18,9 @@ until bin/console dbal:run-sql -q "SELECT 1" >/dev/null 2>&1; do
     sleep 1
 done
 
+# Invalid configuration stops the container here instead of failing requests later.
+bin/console app:config:check
+
 bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
 
 exec docker-php-entrypoint "$@"

@@ -45,7 +45,9 @@ reading the same "last number"; reuse after delete if the next number is derived
   Unique constraints `(owner_id, number)` and `(owner_id, key)` are a second line of
   defence.
 - Config: env `TODO_KEY_PREFIX` (default `ZEN`), `TODO_KEY_DIGITS` (default `5`),
-  injected as parameters; validated when the `KeyFormat` service is first built — fails fast with a clear error (prefix `^[A-Z]{1,10}$`, digits 1–12).
+  injected as parameters; validated by `KeyFormat`, which the container entrypoint builds at start
+  (`bin/console app:config:check`) — bad config stops the container with a clear message
+  (prefix `^[A-Z]{1,10}$`, digits 1–10: the number columns are `INT`).
 - Formatting: `prefix + zero-padded number`. If a number exceeds the configured digit
   count it is **not truncated** (`ZEN100000`) — uniqueness beats cosmetics.
 - Changing the config later affects only new keys; existing keys are stored strings

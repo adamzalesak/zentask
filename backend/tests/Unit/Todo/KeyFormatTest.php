@@ -35,6 +35,7 @@ final class KeyFormatTest extends TestCase
         yield 'empty prefix' => ['', 5];
         yield 'prefix too long' => ['TOOLONGPREFIX', 5];
         yield 'digits 0' => ['ZEN', 0];
-        yield 'digits 13' => ['ZEN', 13];
+        // The number columns are INT: more than 10 digits could never be filled.
+        yield 'digits 11' => ['ZEN', 11];
     }
 }
