@@ -1,4 +1,4 @@
-import type {ProblemType as ApiProblemType} from './generated/zentask';
+import type {ProblemType as ApiProblemType, ViolationView} from './generated/zentask';
 
 /** The client-side type of a request that never got an answer (`status 0`). */
 export const NETWORK = 'network';
@@ -25,7 +25,8 @@ export const ProblemType = {
   internalError: '/problems/internal-error',
 } as const satisfies Record<string, ApiProblemType | typeof NETWORK>;
 
-export type Violation = {field: string; message: string};
+/** One field error of a `422` problem (generated from the contract). */
+export type Violation = ViolationView;
 
 type ApiErrorInit = {
   status: number;

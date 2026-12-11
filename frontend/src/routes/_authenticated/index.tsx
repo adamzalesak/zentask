@@ -4,7 +4,7 @@ import {Helmet} from 'react-helmet-async';
 import {useTranslation} from 'react-i18next';
 import {buttonVariants} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
-import {formatToday} from '@/lib/format-today';
+import {formatToday} from './-lib/format-today';
 import {meQueryOptions} from '@/lib/me-query';
 import {TodoList} from './-components/TodoList';
 import {listTodosQueryOptions} from './-lib/list-todos-query';

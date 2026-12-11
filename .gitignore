@@ -59,3 +59,6 @@ backend/var/
 # Playwright
 frontend/playwright-report/
 frontend/test-results/
+
+# TanStack Router plugin scratch files
+.tanstack/

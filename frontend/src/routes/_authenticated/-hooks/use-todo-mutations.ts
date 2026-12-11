@@ -119,7 +119,7 @@ function todoScope(key: string) {
 export function useCreateTodoMutation() {
   const queryClient = useQueryClient();
 
-  return useCreateTodo<ApiError>({
+  return useCreateTodo({
     mutation: {
       onSuccess: async (created) => {
         queryClient.setQueryData<TodoListView>(listKey(), (old) =>

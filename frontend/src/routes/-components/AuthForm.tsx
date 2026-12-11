@@ -2,29 +2,27 @@ import {revalidateLogic, useForm} from '@tanstack/react-form';
 import {useRef, type FormEvent} from 'react';
 import {useTranslation} from 'react-i18next';
 import {z} from 'zod';
+import type {LoginInput, RegisterInput} from '@/api/generated/zentask';
 import {FormField} from '@/components/FormField';
-import {PasswordInput} from '@/components/PasswordInput';
+import {PasswordInput} from './PasswordInput';
 import {Alert} from '@/components/ui/alert';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {firstError, focusFirstInvalid, useSubmitErrors} from '@/lib/form-errors';
 import {loginFormSchema, registerFormSchema} from '@/lib/form-schemas';
 
-export type LoginValues = {username: string; password: string};
-export type RegisterValues = LoginValues & {firstName: string; lastName: string};
-
 type AuthFormProps =
-  | {mode: 'login'; onSubmit: (values: LoginValues) => Promise<void>}
-  | {mode: 'register'; onSubmit: (values: RegisterValues) => Promise<void>};
+  | {mode: 'login'; onSubmit: (values: LoginInput) => Promise<void>}
+  | {mode: 'register'; onSubmit: (values: RegisterInput) => Promise<void>};
 
-type Field = keyof RegisterValues;
+type Field = keyof RegisterInput;
 
 const FIELDS: Record<AuthFormProps['mode'], Field[]> = {
   login: ['username', 'password'],
   register: ['firstName', 'lastName', 'username', 'password'],
 };
 
-const EMPTY: RegisterValues = {firstName: '', lastName: '', username: '', password: ''};
+const EMPTY: RegisterInput = {firstName: '', lastName: '', username: '', password: ''};
 
 /** The form always holds all four values; log in ignores the names it does not show. */
 const SCHEMAS = {
