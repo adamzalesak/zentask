@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Concurrency;
 
 use App\Shared\Bus\CommandBus;
-use App\User\Register\RegisterCommand;
+use App\User\Features\Register\RegisterCommand;
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;

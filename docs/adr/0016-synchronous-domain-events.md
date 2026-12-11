@@ -41,7 +41,7 @@ users seeing stale state).
   transport, so handlers run immediately, inside the `command.bus`
   `doctrine_transaction` (ADR 0007). The command and all its reactions commit or roll
   back together. Reactions live in the reacting module, e.g.
-  `Todo/OnUserRegistered/StartKeySequence`.
+  `Todo/Features/OnUserRegistered/StartKeySequence`.
 - `event.bus` allows zero handlers per event (an event with no reaction is not an
   error).
 - **Only emit events that have a consumer.** The mechanism exists; `TodoCreated`,

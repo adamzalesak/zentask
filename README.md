@@ -54,7 +54,7 @@ at an installed Chrome: `CHROME_PATH=/path/to/chrome make e2e`.
 
 ```
 compose.yaml, compose.dev.yaml, Makefile, openapi.json
-backend/    Symfony app — vertical slices per use case (src/Todo/CreateTodo/…, ADR 0007)
+backend/    Symfony app — vertical slices per use case (src/Todo/Features/CreateTodo/…, ADR 0007)
 frontend/   React app — npm workspace; file-based routes in src/routes (ADR 0011)
 docs/       ADRs, specs, implementation plans
 ```

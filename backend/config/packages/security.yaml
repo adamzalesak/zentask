@@ -20,8 +20,8 @@ security:
                 check_path: api_auth_login
                 username_path: username
                 password_path: password
-                success_handler: App\Auth\Login\LoginSuccessHandler
-                failure_handler: App\Auth\Login\LoginFailureHandler
+                success_handler: App\Auth\Features\Login\LoginSuccessHandler
+                failure_handler: App\Auth\Features\Login\LoginFailureHandler
             # 5 attempts per minute per username + IP (ADR 0003).
             login_throttling:
                 max_attempts: 5
