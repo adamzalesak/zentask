@@ -137,7 +137,7 @@ final class ApiExceptionListenerTest extends TestCase
     private function event(\Throwable $exception, string $path): ExceptionEvent
     {
         return new ExceptionEvent(
-            $this->createStub(HttpKernelInterface::class),
+            self::createStub(HttpKernelInterface::class),
             Request::create($path),
             HttpKernelInterface::MAIN_REQUEST,
             $exception,
@@ -145,14 +145,13 @@ final class ApiExceptionListenerTest extends TestCase
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<mixed>
      */
     private function body(Response $response): array
     {
         $body = json_decode((string) $response->getContent(), true, flags: \JSON_THROW_ON_ERROR);
         self::assertIsArray($body);
 
-        /** @var array<string, mixed> $body */
         return $body;
     }
 }

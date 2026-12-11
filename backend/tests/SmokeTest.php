@@ -13,7 +13,6 @@ final class SmokeTest extends KernelTestCase
     {
         self::bootKernel();
         $connection = self::getContainer()->get(Connection::class);
-        self::assertInstanceOf(Connection::class, $connection);
-        self::assertSame(1, (int) $connection->fetchOne('SELECT 1'));
+        self::assertSame(1, $connection->fetchOne('SELECT 1'));
     }
 }

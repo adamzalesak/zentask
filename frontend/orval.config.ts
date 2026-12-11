@@ -21,7 +21,6 @@ export default defineConfig({
         query: {
           useQuery: true,
           useSuspenseQuery: false,
-          queryOptions: true,
         },
       },
     },

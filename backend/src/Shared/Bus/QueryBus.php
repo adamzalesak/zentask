@@ -29,7 +29,7 @@ final class QueryBus
      */
     public function ask(Query $query): mixed
     {
-        /** @var T */
+        /* @var T */
         return $this->handle($query);
     }
 }

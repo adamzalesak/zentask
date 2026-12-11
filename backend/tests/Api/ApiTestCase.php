@@ -6,7 +6,6 @@ namespace App\Tests\Api;
 
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\Cache\Adapter\AdapterInterface;
 
 /**
  * Base for API tests: a browser that keeps cookies (the session) between requests,
@@ -21,13 +20,8 @@ abstract class ApiTestCase extends WebTestCase
         parent::setUp();
         $this->client = static::createClient();
 
-        $container = static::getContainer();
-        if ($container->has('cache.rate_limiter')) {
-            $pool = $container->get('cache.rate_limiter');
-            if ($pool instanceof AdapterInterface) {
-                $pool->clear();
-            }
-        }
+        // Login throttling state must not leak between tests.
+        static::getContainer()->get('cache.rate_limiter')->clear();
     }
 
     protected function csrfToken(): string

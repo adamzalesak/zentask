@@ -29,7 +29,7 @@ final class CommandBus
      */
     public function dispatch(Command $command): mixed
     {
-        /** @var T */
+        /* @var T */
         return $this->handle($command);
     }
 }
