@@ -1,4 +1,14 @@
 framework:
     messenger:
-        transports:
-            sync: 'sync://'
+        default_bus: command.bus
+        buses:
+            # Every command runs in one database transaction (ADR 0007).
+            command.bus:
+                middleware:
+                    - doctrine_transaction
+            query.bus: ~
+            # Domain events, handled synchronously inside the command's transaction (ADR 0016).
+            event.bus:
+                default_middleware:
+                    enabled: true
+                    allow_no_handlers: true
