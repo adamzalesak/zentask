@@ -93,10 +93,7 @@ test_requires_session_and_csrf()
 - [ ] **Step 1: Failing tests**
 
 ```ts
-expect(splitTodos([open1, done1, open2])).toEqual({
-  open: [open1, open2],
-  completed: [done1],
-});
+expect(splitTodos([open1, done1, open2])).toEqual({open: [open1, open2], completed: [done1]});
 // TodoItem: title, key badge, one-line description; completed variant styled (line-through)
 // TodoItem: checkbox is not a descendant of the <a>
 // TodoItem: title 'a'.repeat(200) has the wrapping utility class (break-words / overflow-wrap:anywhere)

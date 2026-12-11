@@ -194,17 +194,15 @@ test_logout_via_get_is_405_and_keeps_session()        // GET /api/auth/logout �
 - [ ] **Step 1: Failing tests**
 
 ```ts
-expect(safeRedirect("/todos/new")).toBe("/todos/new");
-expect(safeRedirect("//evil.com")).toBe("/");
-expect(safeRedirect("/\\evil.com")).toBe("/");
-expect(safeRedirect("https://evil.com")).toBe("/");
-expect(safeRedirect(undefined)).toBe("/");
-expect(
-  toFieldErrors(apiError(422, [{ field: "username", message: "Too short" }])),
-).toEqual({
-  username: "Too short",
+expect(safeRedirect('/todos/new')).toBe('/todos/new');
+expect(safeRedirect('//evil.com')).toBe('/');
+expect(safeRedirect('/\\evil.com')).toBe('/');
+expect(safeRedirect('https://evil.com')).toBe('/');
+expect(safeRedirect(undefined)).toBe('/');
+expect(toFieldErrors(apiError(422, [{field: 'username', message: 'Too short'}]))).toEqual({
+  username: 'Too short',
 });
-expect(toFieldErrors(new Error("x"))).toEqual({});
+expect(toFieldErrors(new Error('x'))).toEqual({});
 // PasswordInput: toggle switches type and aria-label "Show password" ↔ "Hide password"
 // AuthForm(register): empty submit → four "The field is mandatory", onSubmit not called
 // AuthForm(register): error ApiError 409 username-taken → form-level alert with its message
@@ -254,8 +252,8 @@ expect(toFieldErrors(new Error("x"))).toEqual({});
 - [ ] **Step 1: Failing tests**
 
 ```ts
-expect(initials("Anette", "Black")).toBe("AB");
-expect(initials("élise", "ørsted")).toBe("ÉØ");
+expect(initials('Anette', 'Black')).toBe('AB');
+expect(initials('élise', 'ørsted')).toBe('ÉØ');
 // Topbar: shows "Anette Black" and "AB"; "Log out" → logout() then queryClient.clear() then navigate to /login
 // query-client: query rejecting with ApiError(401) → onUnauthorized once; with meta.skipUnauthorizedRedirect → not called; ApiError(404) → not called
 ```
