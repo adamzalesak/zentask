@@ -51,8 +51,8 @@ final class RequestHardeningApiTest extends ApiTestCase
             $methods = [] === $route->getMethods() ? ['GET'] : $route->getMethods();
             foreach ($methods as $method) {
                 $this->client->getCookieJar()->clear();
-                $result = $this->json($method, $path, 'GET' === $method ? null : []);
-                self::assertSame(401, $result['status'], "$method $path ($name)");
+                $this->json($method, $path, 'GET' === $method ? null : []);
+                self::assertResponseStatusCodeSame(401);
                 ++$checked;
             }
         }
@@ -74,22 +74,22 @@ final class RequestHardeningApiTest extends ApiTestCase
         $this->csrfToken();
         $anonymous = $this->sessionId();
 
-        $username = $this->registerAndLogin();
+        $username = $this->registerViaHttp();
         $registered = $this->sessionId();
         self::assertNotSame($anonymous, $registered);
 
         $this->json('POST', '/api/auth/logout');
         $this->csrfToken();
         $beforeLogin = $this->sessionId();
-        $login = $this->json('POST', '/api/auth/login', ['username' => $username, 'password' => self::PASSWORD]);
-        self::assertSame(200, $login['status']);
+        $this->json('POST', '/api/auth/login', ['username' => $username, 'password' => self::PASSWORD]);
+        self::assertResponseStatusCodeSame(200);
         self::assertNotSame($beforeLogin, $this->sessionId());
     }
 
     public function test_csrf_token_rotates_on_register(): void
     {
         $before = $this->csrfToken();
-        $this->registerAndLogin();
+        $this->registerViaHttp();
 
         $this->client->request('POST', '/api/todos', server: [
             'CONTENT_TYPE' => 'application/json',

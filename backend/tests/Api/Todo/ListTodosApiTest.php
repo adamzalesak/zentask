@@ -22,7 +22,7 @@ final class ListTodosApiTest extends ApiTestCase
 
         $result = $this->json('GET', '/api/todos');
 
-        self::assertSame(200, $result['status']);
+        self::assertResponseStatusCodeSame(200);
         self::assertIsArray($result['body']['items']);
         self::assertSame(
             [['ZEN00001', 'B1'], ['ZEN00002', 'B2'], ['ZEN00003', 'B3']],

@@ -15,9 +15,9 @@ final class UpdateTodoApiTest extends ApiTestCase
         $this->json('PUT', '/api/todos/ZEN00001/completion', ['completed' => true]);
         sleep(1); // timestamps have second precision
 
-        $result = $this->json('PUT', '/api/todos/ZEN00001', ['title' => ' New ', 'description' => 'New description']);
+        $this->json('PUT', '/api/todos/ZEN00001', ['title' => ' New ', 'description' => 'New description']);
 
-        self::assertSame(200, $result['status']);
+        self::assertResponseStatusCodeSame(200);
         $fetched = $this->json('GET', '/api/todos/ZEN00001')['body'];
         self::assertSame('New', $fetched['title']);
         self::assertSame('New description', $fetched['description']);
@@ -47,7 +47,7 @@ final class UpdateTodoApiTest extends ApiTestCase
 
         $result = $this->json('PUT', '/api/todos/ZEN00001', ['title' => '  ']);
 
-        self::assertSame(422, $result['status']);
+        self::assertResponseStatusCodeSame(422);
         self::assertIsArray($result['body']['violations']);
         self::assertIsArray($result['body']['violations'][0]);
         self::assertSame('title', $result['body']['violations'][0]['field']);

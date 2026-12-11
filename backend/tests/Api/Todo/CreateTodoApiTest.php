@@ -8,6 +8,7 @@ use App\Tests\Api\ApiTestCase;
 use App\Todo\Domain\TodoRepository;
 use App\User\Domain\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class CreateTodoApiTest extends ApiTestCase
 {
@@ -17,13 +18,13 @@ final class CreateTodoApiTest extends ApiTestCase
 
         $result = $this->json('POST', '/api/todos', ['title' => 'Buy milk', 'description' => 'Two litres']);
 
-        self::assertSame(201, $result['status']);
+        self::assertResponseStatusCodeSame(201);
         self::assertSame('ZEN00001', $result['body']['key']);
         self::assertSame('Buy milk', $result['body']['title']);
         self::assertSame('Two litres', $result['body']['description']);
         self::assertFalse($result['body']['completed']);
         self::assertNull($result['body']['completedAt']);
-        self::assertSame('/api/todos/ZEN00001', $this->client->getResponse()->headers->get('Location'));
+        self::assertResponseHeaderSame('Location', '/api/todos/ZEN00001');
     }
 
     public function test_keys_are_sequential_per_user(): void
@@ -54,17 +55,27 @@ final class CreateTodoApiTest extends ApiTestCase
         self::assertSame('ZEN00003', $this->createTodo('Three')['key']);
     }
 
-    public function test_title_validation(): void
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function invalidTitles(): iterable
+    {
+        yield 'empty' => [''];
+        yield 'blank' => ['   '];
+        yield 'over 200 characters' => [str_repeat('a', 201)];
+    }
+
+    #[DataProvider('invalidTitles')]
+    public function test_title_validation(string $title): void
     {
         $this->registerAndLogin();
 
-        foreach (['', '   ', str_repeat('a', 201)] as $title) {
-            $result = $this->json('POST', '/api/todos', ['title' => $title]);
-            self::assertSame(422, $result['status']);
-            self::assertIsArray($result['body']['violations']);
-            self::assertIsArray($result['body']['violations'][0]);
-            self::assertSame('title', $result['body']['violations'][0]['field']);
-        }
+        $result = $this->json('POST', '/api/todos', ['title' => $title]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertIsArray($result['body']['violations']);
+        self::assertIsArray($result['body']['violations'][0]);
+        self::assertSame('title', $result['body']['violations'][0]['field']);
     }
 
     public function test_description_is_trimmed_and_blank_becomes_null(): void

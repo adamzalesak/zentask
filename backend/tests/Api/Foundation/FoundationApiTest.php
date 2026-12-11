@@ -31,7 +31,7 @@ final class FoundationApiTest extends ApiTestCase
     {
         $result = $this->json('POST', '/api/does-not-exist', ['x' => 1], csrf: false);
 
-        self::assertSame(403, $result['status']);
+        self::assertResponseStatusCodeSame(403);
         self::assertSame('/problems/csrf-token-invalid', $result['body']['type']);
     }
 
@@ -50,16 +50,16 @@ final class FoundationApiTest extends ApiTestCase
 
     public function test_get_does_not_require_token(): void
     {
-        $result = $this->json('GET', '/api/auth/csrf', csrf: false);
+        $this->json('GET', '/api/auth/csrf', csrf: false);
 
-        self::assertSame(200, $result['status']);
+        self::assertResponseStatusCodeSame(200);
     }
 
     public function test_unknown_api_route_returns_problem(): void
     {
         $result = $this->json('GET', '/api/nope');
 
-        self::assertSame(404, $result['status']);
+        self::assertResponseStatusCodeSame(404);
         self::assertSame('/problems/not-found', $result['body']['type']);
         self::assertSame('application/problem+json', $this->client->getResponse()->headers->get('Content-Type'));
     }
@@ -67,16 +67,16 @@ final class FoundationApiTest extends ApiTestCase
     public function test_valid_token_passes_the_csrf_check(): void
     {
         // With a valid token the request reaches routing: unknown route → 404, not 403.
-        $result = $this->json('POST', '/api/does-not-exist', ['x' => 1]);
+        $this->json('POST', '/api/does-not-exist', ['x' => 1]);
 
-        self::assertSame(404, $result['status']);
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function test_openapi_document_declares_security_schemes(): void
     {
         $result = $this->json('GET', '/api/doc.json');
 
-        self::assertSame(200, $result['status']);
+        self::assertResponseStatusCodeSame(200);
         $doc = $result['body'];
         self::assertIsArray($doc['info']);
         self::assertSame('Zentask API', $doc['info']['title']);

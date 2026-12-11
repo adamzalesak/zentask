@@ -12,7 +12,7 @@ final class MeApiTest extends ApiTestCase
     {
         $result = $this->json('GET', '/api/auth/me');
 
-        self::assertSame(401, $result['status']);
+        self::assertResponseStatusCodeSame(401);
         self::assertSame('/problems/unauthenticated', $result['body']['type']);
         self::assertSame('application/problem+json', $this->client->getResponse()->headers->get('Content-Type'));
     }

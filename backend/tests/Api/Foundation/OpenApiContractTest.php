@@ -6,6 +6,7 @@ namespace App\Tests\Api\Foundation;
 
 use App\Tests\Api\ApiTestCase;
 use App\User\Domain\User;
+use PHPUnit\Framework\Attributes\TestWith;
 
 /**
  * The frontend generates its form validation from openapi.json (ADR 0017), so the
@@ -66,15 +67,17 @@ final class OpenApiContractTest extends ApiTestCase
         self::assertGreaterThan(20, $checked);
     }
 
-    public function test_endpoints_with_a_json_body_document_400_and_415(): void
+    #[TestWith(['POST /api/auth/register'])]
+    #[TestWith(['POST /api/todos'])]
+    #[TestWith(['PUT /api/todos/{key}'])]
+    #[TestWith(['PUT /api/todos/{key}/completion'])]
+    public function test_endpoints_with_a_json_body_document_400_and_415(string $operation): void
     {
-        $operations = $this->operations();
-        foreach (['POST /api/auth/register', 'POST /api/todos', 'PUT /api/todos/{key}', 'PUT /api/todos/{key}/completion'] as $where) {
-            $responses = $operations[$where]['responses'] ?? null;
-            self::assertIsArray($responses, $where);
-            self::assertArrayHasKey('400', $responses, $where);
-            self::assertArrayHasKey('415', $responses, $where);
-        }
+        $responses = $this->operations()[$operation]['responses'] ?? null;
+
+        self::assertIsArray($responses);
+        self::assertArrayHasKey('400', $responses);
+        self::assertArrayHasKey('415', $responses);
     }
 
     public function test_problem_types_are_an_enum_in_the_contract(): void
@@ -111,7 +114,7 @@ final class OpenApiContractTest extends ApiTestCase
     private function schemas(): array
     {
         $result = $this->json('GET', '/api/doc.json');
-        self::assertSame(200, $result['status']);
+        self::assertResponseStatusCodeSame(200);
         $components = $result['body']['components'] ?? null;
         self::assertIsArray($components);
         $schemas = $components['schemas'] ?? null;

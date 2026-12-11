@@ -13,9 +13,9 @@ final class DeleteTodoApiTest extends ApiTestCase
         $this->registerAndLogin();
         $this->createTodo('Title');
 
-        $result = $this->json('DELETE', '/api/todos/ZEN00001');
+        $this->json('DELETE', '/api/todos/ZEN00001');
 
-        self::assertSame(204, $result['status']);
+        self::assertResponseStatusCodeSame(204);
         self::assertSame('', $this->client->getResponse()->getContent());
         self::assertSame(['items' => []], $this->json('GET', '/api/todos')['body']);
         self::assertSame(404, $this->json('DELETE', '/api/todos/ZEN00001')['status']);

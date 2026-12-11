@@ -32,11 +32,11 @@ final class KeySequenceApiTest extends ApiTestCase
     {
         ThrowOnUserRegistered::$enabled = true;
 
-        $result = $this->json('POST', '/api/auth/register', [
+        $this->json('POST', '/api/auth/register', [
             'firstName' => 'Boom', 'lastName' => 'Boom', 'username' => 'boom', 'password' => self::PASSWORD,
         ]);
 
-        self::assertSame(500, $result['status']);
+        self::assertResponseStatusCodeSame(500);
         self::assertSame(0, $this->connection()->fetchOne("SELECT COUNT(*) FROM app_user WHERE username = 'boom'"));
     }
 
