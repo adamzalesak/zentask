@@ -746,7 +746,7 @@
                     },
                     "username": {
                         "type": "string",
-                        "pattern": "[A-Za-z0-9._-]{3,32}"
+                        "pattern": "^[A-Za-z0-9._-]{3,32}$"
                     },
                     "password": {
                         "type": "string",

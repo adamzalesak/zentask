@@ -7,13 +7,19 @@ import {TodoQuickActions} from './TodoQuickActions';
 export function TodoRow({todo}: {todo: TodoView}) {
   const setCompletion = useSetCompletionMutation(todo.key);
   const remove = useDeleteTodoMutation(todo.key);
-  const toggle = () => setCompletion.mutate({completed: !todo.completed});
+  const toggle = () => setCompletion.mutate({key: todo.key, data: {completed: !todo.completed}});
 
   return (
     <TodoItem
       todo={todo}
       onToggle={toggle}
-      actions={<TodoQuickActions todo={todo} onToggle={toggle} onDelete={() => remove.mutate()} />}
+      actions={
+        <TodoQuickActions
+          todo={todo}
+          onToggle={toggle}
+          onDelete={() => remove.mutate({key: todo.key})}
+        />
+      }
     />
   );
 }

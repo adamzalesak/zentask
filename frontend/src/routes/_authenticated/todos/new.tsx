@@ -24,9 +24,10 @@ function NewTodoPage() {
       <TodoForm
         submitLabel={t('todo.new.submit')}
         cancelLabel={t('todo.new.cancel')}
-        pending={mutation.isPending || mutation.isSuccess}
-        error={mutation.error}
-        onSubmit={(values) => mutation.mutate(values, {onSuccess: () => navigate({to: '/'})})}
+        onSubmit={async (input) => {
+          await mutation.mutateAsync({data: input});
+          await navigate({to: '/'});
+        }}
       />
     </Card>
   );

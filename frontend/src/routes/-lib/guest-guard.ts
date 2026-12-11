@@ -6,7 +6,7 @@ import {meQueryOptions} from '@/lib/me-query';
 /** Guest-only routes: a logged-in user goes to the list; 401 means "stay here". */
 export async function redirectIfLoggedIn(queryClient: QueryClient): Promise<void> {
   try {
-    await queryClient.ensureQueryData(meQueryOptions());
+    await queryClient.query({...meQueryOptions(), staleTime: 'static'});
   } catch (error) {
     if (isApiError(error) && error.type === ProblemType.unauthenticated) {
       return;

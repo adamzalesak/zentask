@@ -11,7 +11,10 @@ import {TodoErrorComponent} from './-components/TodoErrorComponent';
 
 export const Route = createFileRoute('/_authenticated/todos/$key/')({
   loader: ({context, params}) =>
-    context.queryClient.ensureQueryData(todoOptions(context.queryClient, params.key)),
+    context.queryClient.query({
+      ...todoOptions(context.queryClient, params.key),
+      staleTime: 'static',
+    }),
   errorComponent: TodoErrorComponent,
   component: TodoDetailPage,
 });
@@ -41,11 +44,11 @@ function TodoDetailPage() {
             {t('todo.edit')} &rarr;
           </Link>
         }
-        onToggle={() => setCompletion.mutate({completed: !todo.completed})}
+        onToggle={() => setCompletion.mutate({key, data: {completed: !todo.completed}})}
         onDelete={async () => {
           // Leave first, so the screen never renders a missing todo.
           await navigate({to: '/'});
-          remove.mutate();
+          remove.mutate({key});
         }}
       />
     </Card>

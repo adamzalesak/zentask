@@ -28,6 +28,7 @@ import type {
 } from '@tanstack/react-query';
 
 import { customFetch } from '../http';
+import type { ErrorType } from '../http';
 export interface ViolationView {
   field: string;
   message: string;
@@ -67,7 +68,7 @@ export interface RegisterInput {
   firstName: string;
   /** @maxLength 50 */
   lastName: string;
-  /** @pattern [A-Za-z0-9._-]{3,32} */
+  /** @pattern ^[A-Za-z0-9._-]{3,32}$ */
   username: string;
   /**
      * @minLength 8
@@ -176,11 +177,11 @@ export const getGetCsrfTokenQueryKey = () => {
     const queryKey = [
     `/api/auth/csrf`
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCsrfToken>>, unknown>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCsrfToken>>, ErrorType<unknown>>;
     }
 
 
-export const getGetCsrfTokenQueryOptions = <TData = Awaited<ReturnType<typeof getCsrfToken>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCsrfToken>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getGetCsrfTokenQueryOptions = <TData = Awaited<ReturnType<typeof getCsrfToken>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCsrfToken>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -199,11 +200,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetCsrfTokenQueryResult = NonNullable<Awaited<ReturnType<typeof getCsrfToken>>>
-export type GetCsrfTokenQueryError = unknown
+export type GetCsrfTokenQueryError = ErrorType<unknown>
 
 
 /** @summary Get the CSRF token of the current session */
-export function useGetCsrfToken<TData = Awaited<ReturnType<typeof getCsrfToken>>, TError = unknown>(
+export function useGetCsrfToken<TData = Awaited<ReturnType<typeof getCsrfToken>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCsrfToken>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getCsrfToken>>,
@@ -214,7 +215,7 @@ export function useGetCsrfToken<TData = Awaited<ReturnType<typeof getCsrfToken>>
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCsrfToken>>, TError> }
 /** @summary Get the CSRF token of the current session */
-export function useGetCsrfToken<TData = Awaited<ReturnType<typeof getCsrfToken>>, TError = unknown>(
+export function useGetCsrfToken<TData = Awaited<ReturnType<typeof getCsrfToken>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCsrfToken>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getCsrfToken>>,
@@ -225,12 +226,12 @@ export function useGetCsrfToken<TData = Awaited<ReturnType<typeof getCsrfToken>>
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCsrfToken>>, TError> }
 /** @summary Get the CSRF token of the current session */
-export function useGetCsrfToken<TData = Awaited<ReturnType<typeof getCsrfToken>>, TError = unknown>(
+export function useGetCsrfToken<TData = Awaited<ReturnType<typeof getCsrfToken>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCsrfToken>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCsrfToken>>, TError> }
 /** @summary Get the CSRF token of the current session */
-export function useGetCsrfToken<TData = Awaited<ReturnType<typeof getCsrfToken>>, TError = unknown>(
+export function useGetCsrfToken<TData = Awaited<ReturnType<typeof getCsrfToken>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCsrfToken>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCsrfToken>>, TError> } {
@@ -276,7 +277,7 @@ export const login = async (loginInput: LoginInput, options?: Parameters<typeof 
 
 export const getLoginMutationKey = () => ['login'] as const;
 
-export const getLoginMutationOptions = <TError = Problem,
+export const getLoginMutationOptions = <TError = ErrorType<Problem>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,LoginMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,LoginMutationVariables, TContext> => {
 
@@ -305,11 +306,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type LoginMutationResult = NonNullable<Awaited<ReturnType<typeof login>>>
     export type LoginMutationBody = LoginInput
-    export type LoginMutationError = Problem
+    export type LoginMutationError = ErrorType<Problem>
     export type LoginMutationVariables = {data: LoginInput}
 
     /** @summary Log in */
-export const useLogin = <TError = Problem,
+export const useLogin = <TError = ErrorType<Problem>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,LoginMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof login>>,
@@ -348,7 +349,7 @@ export const logout = async ( options?: Parameters<typeof customFetch>[1]): Prom
 
 export const getLogoutMutationKey = () => ['logout'] as const;
 
-export const getLogoutMutationOptions = <TError = Problem,
+export const getLogoutMutationOptions = <TError = ErrorType<Problem>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext> => {
 
@@ -377,11 +378,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type LogoutMutationResult = NonNullable<Awaited<ReturnType<typeof logout>>>
 
-    export type LogoutMutationError = Problem
+    export type LogoutMutationError = ErrorType<Problem>
 
 
     /** @summary Log out (destroys the session) */
-export const useLogout = <TError = Problem,
+export const useLogout = <TError = ErrorType<Problem>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof logout>>,
@@ -422,11 +423,11 @@ export const getGetMeQueryKey = () => {
     const queryKey = [
     `/api/auth/me`
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getMe>>, Problem>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getMe>>, ErrorType<Problem>>;
     }
 
 
-export const getGetMeQueryOptions = <TData = Awaited<ReturnType<typeof getMe>>, TError = Problem>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getGetMeQueryOptions = <TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<Problem>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -445,11 +446,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetMeQueryResult = NonNullable<Awaited<ReturnType<typeof getMe>>>
-export type GetMeQueryError = Problem
+export type GetMeQueryError = ErrorType<Problem>
 
 
 /** @summary The logged-in user */
-export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Problem>(
+export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<Problem>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getMe>>,
@@ -460,7 +461,7 @@ export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Pro
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError> }
 /** @summary The logged-in user */
-export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Problem>(
+export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<Problem>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getMe>>,
@@ -471,12 +472,12 @@ export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Pro
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError> }
 /** @summary The logged-in user */
-export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Problem>(
+export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<Problem>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError> }
 /** @summary The logged-in user */
-export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Problem>(
+export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<Problem>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError> } {
@@ -524,11 +525,11 @@ export const getListTodosQueryKey = () => {
     const queryKey = [
     `/api/todos`
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listTodos>>, Problem>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listTodos>>, ErrorType<Problem>>;
     }
 
 
-export const getListTodosQueryOptions = <TData = Awaited<ReturnType<typeof listTodos>>, TError = Problem>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTodos>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getListTodosQueryOptions = <TData = Awaited<ReturnType<typeof listTodos>>, TError = ErrorType<Problem>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTodos>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -547,11 +548,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListTodosQueryResult = NonNullable<Awaited<ReturnType<typeof listTodos>>>
-export type ListTodosQueryError = Problem
+export type ListTodosQueryError = ErrorType<Problem>
 
 
 /** @summary All todos of the logged-in user, ordered by number */
-export function useListTodos<TData = Awaited<ReturnType<typeof listTodos>>, TError = Problem>(
+export function useListTodos<TData = Awaited<ReturnType<typeof listTodos>>, TError = ErrorType<Problem>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTodos>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listTodos>>,
@@ -562,7 +563,7 @@ export function useListTodos<TData = Awaited<ReturnType<typeof listTodos>>, TErr
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTodos>>, TError> }
 /** @summary All todos of the logged-in user, ordered by number */
-export function useListTodos<TData = Awaited<ReturnType<typeof listTodos>>, TError = Problem>(
+export function useListTodos<TData = Awaited<ReturnType<typeof listTodos>>, TError = ErrorType<Problem>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTodos>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listTodos>>,
@@ -573,12 +574,12 @@ export function useListTodos<TData = Awaited<ReturnType<typeof listTodos>>, TErr
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTodos>>, TError> }
 /** @summary All todos of the logged-in user, ordered by number */
-export function useListTodos<TData = Awaited<ReturnType<typeof listTodos>>, TError = Problem>(
+export function useListTodos<TData = Awaited<ReturnType<typeof listTodos>>, TError = ErrorType<Problem>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTodos>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTodos>>, TError> }
 /** @summary All todos of the logged-in user, ordered by number */
-export function useListTodos<TData = Awaited<ReturnType<typeof listTodos>>, TError = Problem>(
+export function useListTodos<TData = Awaited<ReturnType<typeof listTodos>>, TError = ErrorType<Problem>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTodos>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTodos>>, TError> } {
@@ -624,7 +625,7 @@ export const createTodo = async (todoInput: TodoInput, options?: Parameters<type
 
 export const getCreateTodoMutationKey = () => ['createTodo'] as const;
 
-export const getCreateTodoMutationOptions = <TError = Problem,
+export const getCreateTodoMutationOptions = <TError = ErrorType<Problem>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTodo>>, TError,CreateTodoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createTodo>>, TError,CreateTodoMutationVariables, TContext> => {
 
@@ -653,11 +654,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateTodoMutationResult = NonNullable<Awaited<ReturnType<typeof createTodo>>>
     export type CreateTodoMutationBody = TodoInput
-    export type CreateTodoMutationError = Problem
+    export type CreateTodoMutationError = ErrorType<Problem>
     export type CreateTodoMutationVariables = {data: TodoInput}
 
     /** @summary Create a todo; it gets the next key of the user's sequence */
-export const useCreateTodo = <TError = Problem,
+export const useCreateTodo = <TError = ErrorType<Problem>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTodo>>, TError,CreateTodoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createTodo>>,
@@ -698,11 +699,11 @@ export const getGetTodoQueryKey = (key: string,) => {
     const queryKey = [
     `/api/todos/${key}`
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTodo>>, Problem>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTodo>>, ErrorType<Problem>>;
     }
 
 
-export const getGetTodoQueryOptions = <TData = Awaited<ReturnType<typeof getTodo>>, TError = Problem>(key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getGetTodoQueryOptions = <TData = Awaited<ReturnType<typeof getTodo>>, TError = ErrorType<Problem>>(key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -721,11 +722,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetTodoQueryResult = NonNullable<Awaited<ReturnType<typeof getTodo>>>
-export type GetTodoQueryError = Problem
+export type GetTodoQueryError = ErrorType<Problem>
 
 
 /** @summary One todo of the logged-in user, by key (exact, case-sensitive) */
-export function useGetTodo<TData = Awaited<ReturnType<typeof getTodo>>, TError = Problem>(
+export function useGetTodo<TData = Awaited<ReturnType<typeof getTodo>>, TError = ErrorType<Problem>>(
  key: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodo>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getTodo>>,
@@ -736,7 +737,7 @@ export function useGetTodo<TData = Awaited<ReturnType<typeof getTodo>>, TError =
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTodo>>, TError> }
 /** @summary One todo of the logged-in user, by key (exact, case-sensitive) */
-export function useGetTodo<TData = Awaited<ReturnType<typeof getTodo>>, TError = Problem>(
+export function useGetTodo<TData = Awaited<ReturnType<typeof getTodo>>, TError = ErrorType<Problem>>(
  key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodo>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getTodo>>,
@@ -747,12 +748,12 @@ export function useGetTodo<TData = Awaited<ReturnType<typeof getTodo>>, TError =
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTodo>>, TError> }
 /** @summary One todo of the logged-in user, by key (exact, case-sensitive) */
-export function useGetTodo<TData = Awaited<ReturnType<typeof getTodo>>, TError = Problem>(
+export function useGetTodo<TData = Awaited<ReturnType<typeof getTodo>>, TError = ErrorType<Problem>>(
  key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTodo>>, TError> }
 /** @summary One todo of the logged-in user, by key (exact, case-sensitive) */
-export function useGetTodo<TData = Awaited<ReturnType<typeof getTodo>>, TError = Problem>(
+export function useGetTodo<TData = Awaited<ReturnType<typeof getTodo>>, TError = ErrorType<Problem>>(
  key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTodo>>, TError> } {
@@ -799,7 +800,7 @@ export const updateTodo = async (key: string,
 
 export const getUpdateTodoMutationKey = () => ['updateTodo'] as const;
 
-export const getUpdateTodoMutationOptions = <TError = Problem,
+export const getUpdateTodoMutationOptions = <TError = ErrorType<Problem>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTodo>>, TError,UpdateTodoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateTodo>>, TError,UpdateTodoMutationVariables, TContext> => {
 
@@ -828,11 +829,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UpdateTodoMutationResult = NonNullable<Awaited<ReturnType<typeof updateTodo>>>
     export type UpdateTodoMutationBody = TodoInput
-    export type UpdateTodoMutationError = Problem
+    export type UpdateTodoMutationError = ErrorType<Problem>
     export type UpdateTodoMutationVariables = {key: string;data: TodoInput}
 
     /** @summary Replace title and description (completion is unchanged) */
-export const useUpdateTodo = <TError = Problem,
+export const useUpdateTodo = <TError = ErrorType<Problem>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTodo>>, TError,UpdateTodoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateTodo>>,
@@ -871,7 +872,7 @@ export const deleteTodo = async (key: string, options?: Parameters<typeof custom
 
 export const getDeleteTodoMutationKey = () => ['deleteTodo'] as const;
 
-export const getDeleteTodoMutationOptions = <TError = Problem,
+export const getDeleteTodoMutationOptions = <TError = ErrorType<Problem>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTodo>>, TError,DeleteTodoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteTodo>>, TError,DeleteTodoMutationVariables, TContext> => {
 
@@ -900,11 +901,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type DeleteTodoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTodo>>>
 
-    export type DeleteTodoMutationError = Problem
+    export type DeleteTodoMutationError = ErrorType<Problem>
     export type DeleteTodoMutationVariables = {key: string}
 
     /** @summary Delete a todo (its key is never reused) */
-export const useDeleteTodo = <TError = Problem,
+export const useDeleteTodo = <TError = ErrorType<Problem>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTodo>>, TError,DeleteTodoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteTodo>>,
@@ -944,7 +945,7 @@ export const setTodoCompletion = async (key: string,
 
 export const getSetTodoCompletionMutationKey = () => ['setTodoCompletion'] as const;
 
-export const getSetTodoCompletionMutationOptions = <TError = Problem,
+export const getSetTodoCompletionMutationOptions = <TError = ErrorType<Problem>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setTodoCompletion>>, TError,SetTodoCompletionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setTodoCompletion>>, TError,SetTodoCompletionMutationVariables, TContext> => {
 
@@ -973,11 +974,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type SetTodoCompletionMutationResult = NonNullable<Awaited<ReturnType<typeof setTodoCompletion>>>
     export type SetTodoCompletionMutationBody = CompletionInput
-    export type SetTodoCompletionMutationError = Problem
+    export type SetTodoCompletionMutationError = ErrorType<Problem>
     export type SetTodoCompletionMutationVariables = {key: string;data: CompletionInput}
 
     /** @summary Mark a todo completed or open again (idempotent) */
-export const useSetTodoCompletion = <TError = Problem,
+export const useSetTodoCompletion = <TError = ErrorType<Problem>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setTodoCompletion>>, TError,SetTodoCompletionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setTodoCompletion>>,
@@ -1016,7 +1017,7 @@ export const register = async (registerInput: RegisterInput, options?: Parameter
 
 export const getRegisterMutationKey = () => ['register'] as const;
 
-export const getRegisterMutationOptions = <TError = Problem,
+export const getRegisterMutationOptions = <TError = ErrorType<Problem>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,RegisterMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,RegisterMutationVariables, TContext> => {
 
@@ -1045,11 +1046,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type RegisterMutationResult = NonNullable<Awaited<ReturnType<typeof register>>>
     export type RegisterMutationBody = RegisterInput
-    export type RegisterMutationError = Problem
+    export type RegisterMutationError = ErrorType<Problem>
     export type RegisterMutationVariables = {data: RegisterInput}
 
     /** @summary Create an account and log in */
-export const useRegister = <TError = Problem,
+export const useRegister = <TError = ErrorType<Problem>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,RegisterMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof register>>,

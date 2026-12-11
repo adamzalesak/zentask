@@ -1,9 +1,8 @@
-import {useMutation} from '@tanstack/react-query';
 import {Link, createFileRoute} from '@tanstack/react-router';
 import {Helmet} from 'react-helmet-async';
 import {useTranslation} from 'react-i18next';
-import {register} from '@/api/generated/zentask';
-import {AuthForm, type AuthValues} from './-components/AuthForm';
+import {useRegister} from '@/api/generated/zentask';
+import {AuthForm} from './-components/AuthForm';
 import {AuthLayout} from './-components/AuthLayout';
 import {redirectIfLoggedIn} from './-lib/guest-guard';
 import {useAuthSuccess} from './-lib/use-auth-success';
@@ -16,9 +15,8 @@ export const Route = createFileRoute('/register')({
 function RegisterPage() {
   const {t} = useTranslation();
   const onSuccess = useAuthSuccess();
-  const mutation = useMutation({
-    mutationFn: (values: AuthValues) => register(values),
-    onSuccess: (user) => onSuccess(user),
+  const mutation = useRegister({
+    mutation: {onSuccess: (user) => onSuccess(user)},
   });
 
   return (
@@ -37,9 +35,9 @@ function RegisterPage() {
       </Helmet>
       <AuthForm
         mode="register"
-        onSubmit={(values) => mutation.mutate(values)}
-        pending={mutation.isPending || mutation.isSuccess}
-        error={mutation.error}
+        onSubmit={async (values) => {
+          await mutation.mutateAsync({data: values});
+        }}
       />
     </AuthLayout>
   );

@@ -1,4 +1,10 @@
-import {ProblemType, isAbortError, networkError, responseToApiError} from './api-error';
+import {
+  ProblemType,
+  isAbortError,
+  networkError,
+  responseToApiError,
+  type ApiError,
+} from './api-error';
 import {ensureCsrfToken, refreshCsrfToken} from './csrf';
 
 const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -51,3 +57,10 @@ export async function customFetch<T>(url: string, init: RequestInit = {}): Promi
 
   return readBody<T>(response);
 }
+
+/**
+ * Tells orval what the mutator throws: every generated hook and query option is typed with
+ * `ApiError` instead of the raw `Problem` document (ADR 0006, 0013).
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export type ErrorType<_Problem> = ApiError;

@@ -40,8 +40,6 @@
   "home.addTask": "Add task",
   "todo.form.title": "Task name",
   "todo.form.description": "Description (Optional)",
-  "todo.form.titleTooLong": "Use at most {{max}} characters.",
-  "todo.form.descriptionTooLong": "Use at most {{max}} characters.",
   "todo.new.heading": "New task",
   "todo.new.submit": "Create task",
   "todo.new.cancel": "Cancel",
@@ -62,5 +60,8 @@
   "todo.edit": "Edit",
   "todo.edit.submit": "Save changes",
   "todo.edit.cancel": "Discard changes",
-  "todo.edit.pageTitle": "Edit {{title}}"
+  "todo.edit.pageTitle": "Edit {{title}}",
+  "form.tooLong": "Use at most {{max}} characters.",
+  "form.tooShort": "Use at least {{min}} characters.",
+  "form.invalidUsername": "Use 3–32 characters: letters, digits, dots, underscores or hyphens."
 }

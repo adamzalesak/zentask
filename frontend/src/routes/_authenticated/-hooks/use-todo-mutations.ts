@@ -1,13 +1,12 @@
-import {useMutation, useQueryClient, type QueryClient} from '@tanstack/react-query';
+import {useQueryClient, type QueryClient} from '@tanstack/react-query';
 import {toast} from 'sonner';
 import type {ApiError} from '@/api/api-error';
 import {
-  createTodo,
-  deleteTodo,
   getGetTodoQueryKey,
-  setTodoCompletion,
-  updateTodo,
-  type TodoInput,
+  useCreateTodo,
+  useDeleteTodo,
+  useSetTodoCompletion,
+  useUpdateTodo,
   type TodoListView,
   type TodoView,
 } from '@/api/generated/zentask';
@@ -15,7 +14,9 @@ import {getErrorMessage} from '@/lib/get-error-message';
 import {listTodosQueryOptions} from '../-lib/list-todos-query';
 
 /*
- * Todo mutations (ADR 0012). Create is pessimistic; toggle, update and delete are
+ * Todo mutations (ADR 0012), built on the orval-generated hooks: the request, URL and
+ * variables (`{key, data}`) come from the contract; this file adds only the behaviour.
+ * Create is pessimistic; toggle, update and delete are
  * optimistic: cancel in-flight reads, snapshot, patch the list and detail caches,
  * roll back + toast on error.
  *
@@ -86,13 +87,14 @@ function todoScope(key: string) {
 export function useCreateTodoMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<TodoView, ApiError, TodoInput>({
-    mutationFn: (input) => createTodo(input),
-    onSuccess: async (created) => {
-      queryClient.setQueryData<TodoListView>(listKey(), (old) =>
-        old ? {...old, items: [...old.items, created]} : old
-      );
-      await queryClient.invalidateQueries({queryKey: listKey()});
+  return useCreateTodo<ApiError>({
+    mutation: {
+      onSuccess: async (created) => {
+        queryClient.setQueryData<TodoListView>(listKey(), (old) =>
+          old ? {...old, items: [...old.items, created]} : old
+        );
+        await queryClient.invalidateQueries({queryKey: listKey()});
+      },
     },
   });
 }
@@ -100,69 +102,72 @@ export function useCreateTodoMutation() {
 export function useSetCompletionMutation(key: string) {
   const queryClient = useQueryClient();
 
-  return useMutation<TodoView, ApiError, {completed: boolean}, Snapshot>({
-    ...todoScope(key),
-    mutationFn: ({completed}) => setTodoCompletion(key, {completed}),
-    onMutate: ({completed}) => {
-      const now = new Date().toISOString();
-      return patchTodo(queryClient, key, (t) => ({
-        ...t,
-        completed,
-        completedAt: completed ? (t.completedAt ?? now) : null,
-      }));
+  return useSetTodoCompletion<ApiError, Snapshot>({
+    mutation: {
+      ...todoScope(key),
+      onMutate: ({data: {completed}}) => {
+        const now = new Date().toISOString();
+        return patchTodo(queryClient, key, (t) => ({
+          ...t,
+          completed,
+          completedAt: completed ? (t.completedAt ?? now) : null,
+        }));
+      },
+      onError: (error, _variables, snapshot) => rollback(queryClient, key, snapshot, error),
+      onSettled: () => refreshWhenIdle(queryClient),
     },
-    onError: (error, _variables, snapshot) => rollback(queryClient, key, snapshot, error),
-    onSettled: () => refreshWhenIdle(queryClient),
   });
 }
 
 export function useDeleteTodoMutation(key: string) {
   const queryClient = useQueryClient();
 
-  return useMutation<void, ApiError, void, Snapshot>({
-    ...todoScope(key),
-    mutationFn: () => deleteTodo(key),
-    onMutate: async () => {
-      const detailKey = getGetTodoQueryKey(key);
-      await Promise.all([
-        queryClient.cancelQueries({queryKey: listKey()}),
-        queryClient.cancelQueries({queryKey: detailKey}),
-      ]);
-      const list = queryClient.getQueryData<TodoListView>(listKey());
-      const detail = queryClient.getQueryData<TodoView>(detailKey);
-      if (list) {
-        queryClient.setQueryData<TodoListView>(listKey(), {
-          ...list,
-          items: list.items.filter((t) => t.key !== key),
-        });
-      }
-      // Drop the detail entirely so nothing refetches a todo that is being deleted.
-      queryClient.removeQueries({queryKey: detailKey, exact: true});
-      return {list, detail};
+  return useDeleteTodo<ApiError, Snapshot>({
+    mutation: {
+      ...todoScope(key),
+      onMutate: async () => {
+        const detailKey = getGetTodoQueryKey(key);
+        await Promise.all([
+          queryClient.cancelQueries({queryKey: listKey()}),
+          queryClient.cancelQueries({queryKey: detailKey}),
+        ]);
+        const list = queryClient.getQueryData<TodoListView>(listKey());
+        const detail = queryClient.getQueryData<TodoView>(detailKey);
+        if (list) {
+          queryClient.setQueryData<TodoListView>(listKey(), {
+            ...list,
+            items: list.items.filter((t) => t.key !== key),
+          });
+        }
+        // Drop the detail entirely so nothing refetches a todo that is being deleted.
+        queryClient.removeQueries({queryKey: detailKey, exact: true});
+        return {list, detail};
+      },
+      onError: (error, _variables, snapshot) => rollback(queryClient, key, snapshot, error),
+      onSettled: () => refreshWhenIdle(queryClient),
     },
-    onError: (error, _variables, snapshot) => rollback(queryClient, key, snapshot, error),
-    onSettled: () => refreshWhenIdle(queryClient),
   });
 }
 
 export function useUpdateTodoMutation(key: string) {
   const queryClient = useQueryClient();
 
-  return useMutation<TodoView, ApiError, TodoInput, Snapshot>({
-    ...todoScope(key),
-    mutationFn: (input) => updateTodo(key, input),
-    // Show what the server will store: it trims, and blank descriptions become null.
-    onMutate: ({title, description}) =>
-      patchTodo(queryClient, key, (t) => ({
-        ...t,
-        title: title.trim(),
-        description: description?.trim() || null,
-        updatedAt: new Date().toISOString(),
-      })),
-    onError: (error, _variables, snapshot) => rollback(queryClient, key, snapshot, error),
-    onSettled: async () => {
-      await queryClient.invalidateQueries({queryKey: getGetTodoQueryKey(key), exact: true});
-      await refreshWhenIdle(queryClient);
+  return useUpdateTodo<ApiError, Snapshot>({
+    mutation: {
+      ...todoScope(key),
+      // Show what the server will store: it trims, and blank descriptions become null.
+      onMutate: ({data: {title, description}}) =>
+        patchTodo(queryClient, key, (t) => ({
+          ...t,
+          title: title.trim(),
+          description: description?.trim() || null,
+          updatedAt: new Date().toISOString(),
+        })),
+      onError: (error, _variables, snapshot) => rollback(queryClient, key, snapshot, error),
+      onSettled: async () => {
+        await queryClient.invalidateQueries({queryKey: getGetTodoQueryKey(key), exact: true});
+        await refreshWhenIdle(queryClient);
+      },
     },
   });
 }

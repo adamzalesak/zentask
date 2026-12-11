@@ -11,7 +11,10 @@ import {TodoErrorComponent} from './-components/TodoErrorComponent';
 
 export const Route = createFileRoute('/_authenticated/todos/$key/edit')({
   loader: ({context, params}) =>
-    context.queryClient.ensureQueryData(todoOptions(context.queryClient, params.key)),
+    context.queryClient.query({
+      ...todoOptions(context.queryClient, params.key),
+      staleTime: 'static',
+    }),
   errorComponent: TodoErrorComponent,
   component: EditTodoPage,
 });
@@ -37,10 +40,9 @@ function EditTodoPage() {
         initial={{title: todo.title, description: todo.description}}
         submitLabel={t('todo.edit.submit')}
         cancelLabel={t('todo.edit.cancel')}
-        pending={false}
-        onSubmit={(values) => {
-          update.mutate(values);
-          void navigate({to: '/'});
+        onSubmit={async (input) => {
+          update.mutate({key, data: input});
+          await navigate({to: '/'});
         }}
       />
     </Card>
