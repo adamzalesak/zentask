@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Api\Foundation;
 
 use App\Tests\Api\ApiTestCase;
+use App\User\Register\RegisterInput;
 
 /**
  * The frontend generates its form validation from openapi.json (ADR 0017), so the
@@ -26,6 +27,7 @@ final class OpenApiContractTest extends ApiTestCase
         self::assertNotEmpty($patterns);
         foreach ($patterns as $where => $pattern) {
             // JSON Schema patterns are not implicitly anchored: without ^…$ they match substrings.
+            // (A rough check — `^a|b$` would pass; good enough for the patterns we write.)
             self::assertStringStartsWith('^', $pattern, $where);
             self::assertStringEndsWith('$', $pattern, $where);
         }
@@ -41,8 +43,9 @@ final class OpenApiContractTest extends ApiTestCase
         self::assertSame(128, $this->property($schemas, 'RegisterInput', 'password')['maxLength'] ?? null);
         self::assertSame(50, $this->property($schemas, 'RegisterInput', 'firstName')['maxLength'] ?? null);
         self::assertSame(50, $this->property($schemas, 'RegisterInput', 'lastName')['maxLength'] ?? null);
+        // The exported pattern is the very rule the server applies.
         self::assertSame(
-            '^[A-Za-z0-9._-]{3,32}$',
+            RegisterInput::USERNAME_PATTERN,
             $this->property($schemas, 'RegisterInput', 'username')['pattern'] ?? null,
         );
     }

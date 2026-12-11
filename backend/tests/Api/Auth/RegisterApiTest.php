@@ -39,6 +39,18 @@ final class RegisterApiTest extends ApiTestCase
         self::assertSame('/problems/username-taken', $result['body']['type']);
     }
 
+    public function test_username_with_a_trailing_newline_is_rejected(): void
+    {
+        $result = $this->json('POST', '/api/auth/register', [
+            'firstName' => 'Anette',
+            'lastName' => 'Black',
+            'username' => "anette\n",
+            'password' => 'password123',
+        ]);
+
+        self::assertSame(422, $result['status']);
+    }
+
     public function test_register_validates_fields(): void
     {
         $result = $this->json('POST', '/api/auth/register', [
