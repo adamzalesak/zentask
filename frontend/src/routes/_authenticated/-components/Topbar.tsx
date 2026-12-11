@@ -1,0 +1,54 @@
+import {useMutation, useQueryClient} from '@tanstack/react-query';
+import {useNavigate} from '@tanstack/react-router';
+import {useTranslation} from 'react-i18next';
+import {toast} from 'sonner';
+import {resetCsrfToken} from '@/api/csrf';
+import {logout, type UserView} from '@/api/generated/zentask';
+import {Logo} from '@/components/Logo';
+import {Button} from '@/components/ui/button';
+import {getErrorMessage} from '@/lib/get-error-message';
+import {initials} from '../-lib/initials';
+
+/** Prototype `.top`: logo, avatar with initials, full name — plus "Log out". */
+export function Topbar({user}: {user: UserView}) {
+  const {t} = useTranslation();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const logoutMutation = useMutation({
+    mutationFn: () => logout(),
+    onSuccess: async () => {
+      // The session is gone server-side: drop every cached response and the token.
+      queryClient.clear();
+      resetCsrfToken();
+      await navigate({to: '/login', replace: true});
+    },
+    onError: (error) => toast.error(getErrorMessage(error)),
+  });
+
+  return (
+    <header className="flex items-center justify-between gap-4 py-6">
+      <Logo />
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 items-center gap-2 text-small font-alt">
+          <span
+            aria-hidden="true"
+            className="grid size-6 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#c99a6b] to-[#7a5233] text-[11px] text-text-white"
+          >
+            {initials(user.firstName, user.lastName)}
+          </span>
+          <span className="truncate">
+            {user.firstName} {user.lastName}
+          </span>
+        </div>
+        <Button
+          variant="ghost"
+          className="px-3 py-1.5"
+          disabled={logoutMutation.isPending}
+          onClick={() => logoutMutation.mutate()}
+        >
+          {t('topbar.logout')}
+        </Button>
+      </div>
+    </header>
+  );
+}

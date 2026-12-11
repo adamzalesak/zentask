@@ -1,0 +1,7 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # Test-only handlers (e.g. a reaction that fails on demand).
+    App\Tests\Fixtures\ThrowOnUserRegistered: ~

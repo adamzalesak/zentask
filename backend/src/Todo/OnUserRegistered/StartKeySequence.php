@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Todo\OnUserRegistered;
+
+use App\Todo\Domain\TodoKeySequence;
+use App\Todo\Domain\TodoKeySequenceRepository;
+use App\User\Domain\UserRegistered;
+use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+
+/**
+ * Reaction of the Todo module to a new user: start their key sequence, in the same
+ * transaction as the registration (ADR 0005, ADR 0016).
+ */
+#[AsMessageHandler(bus: 'event.bus')]
+final readonly class StartKeySequence
+{
+    public function __construct(private TodoKeySequenceRepository $sequences)
+    {
+    }
+
+    public function __invoke(UserRegistered $event): void
+    {
+        $this->sequences->add(TodoKeySequence::start($event->userId));
+    }
+}

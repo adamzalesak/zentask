@@ -1,0 +1,102 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/*
+ * Design tokens (ADR 0010): copied 1:1 from the scaffold's former src/theme/tokens.ts.
+ * This file is their single source of truth.
+ */
+@theme {
+  --color-text-primary: #001141;
+  --color-text-secondary: #4d5667;
+  --color-text-tertiary: #7a869a;
+  --color-text-white: #ffffff;
+  --color-text-danger: #b71c1c;
+
+  --color-fill-brand: #0f62fe;
+  --color-fill-brand-hover: #0043ce;
+  --color-fill-dark-blue: #001141;
+  --color-fill-gray: #f1f2f6;
+  --color-fill-gray-hover: #e6e8ef;
+  --color-fill-white: #ffffff;
+
+  --color-border-brand: #0f62fe;
+  --color-border-gray: #cad1de;
+  --color-border-danger: #e32c1e;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-h1: 28px;
+  --text-h2: 24px;
+  --text-h3: 20px;
+  --text-base: 16px;
+  --text-small: 14px;
+
+  --font-weight-h1: 700;
+  --font-weight-h2: 600;
+  --font-weight-h3: 500;
+  --font-weight-base: 400;
+  --font-weight-alt: 500;
+
+  --radius-button: 100px;
+}
+
+/* shadcn semantic variables mapped onto the tokens. */
+:root {
+  --background: var(--color-fill-gray);
+  --foreground: var(--color-text-primary);
+  --card: var(--color-fill-white);
+  --card-foreground: var(--color-text-primary);
+  --popover: var(--color-fill-white);
+  --popover-foreground: var(--color-text-primary);
+  --primary: var(--color-fill-brand);
+  --primary-foreground: var(--color-text-white);
+  --secondary: var(--color-fill-gray);
+  --secondary-foreground: var(--color-text-primary);
+  --muted: var(--color-fill-gray);
+  --muted-foreground: var(--color-text-tertiary);
+  --accent: var(--color-fill-gray);
+  --accent-foreground: var(--color-text-primary);
+  --destructive: var(--color-text-danger);
+  --border: var(--color-border-gray);
+  --input: var(--color-border-gray);
+  --ring: var(--color-border-brand);
+  --radius: 8px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-fill-gray text-text-primary font-sans text-base leading-normal antialiased;
+  }
+}
+
+/* The prototype's 760 px page container. */
+@utility page-container {
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 0 16px 48px;
+}

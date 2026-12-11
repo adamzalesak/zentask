@@ -1,0 +1,9 @@
+# Live editing and all backend quality gates: `make dev`.
+services:
+  php:
+    build:
+      target: dev
+    volumes:
+      - ./backend:/app
+    environment:
+      APP_ENV: dev

@@ -11,7 +11,7 @@ build
 out-tsc
 
 # dependencies
-/node_modules
+node_modules
 
 node_modules
 
@@ -51,3 +51,11 @@ Thumbs.db
 *.generated.ts
 *.generated.tsx
 dev--*generated*
+
+# Backend
+backend/vendor/
+backend/var/
+
+# Playwright
+frontend/playwright-report/
+frontend/test-results/

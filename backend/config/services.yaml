@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # Every class under src/ is a service; feature folders are vertical slices (ADR 0007).
+    App\:
+        resource: '../src/'
+
+    Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler:
+        arguments:
+            - '%env(DATABASE_URL)%'
+
+    # Todo key format from env, validated when built (ADR 0005).
+    App\Todo\Domain\KeyFormat:
+        arguments:
+            $prefix: '%env(TODO_KEY_PREFIX)%'
+            $digits: '%env(int:TODO_KEY_DIGITS)%'

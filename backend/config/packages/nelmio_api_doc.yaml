@@ -1,0 +1,26 @@
+nelmio_api_doc:
+    documentation:
+        info:
+            title: Zentask API
+            description: |
+                Session-cookie authenticated REST API of Zentask.
+                Unsafe methods (POST, PUT, PATCH, DELETE) require the `X-CSRF-Token` header
+                (token from `GET /api/auth/csrf`). Errors are RFC 9457 Problem Details.
+            version: 1.0.0
+        components:
+            securitySchemes:
+                session:
+                    type: apiKey
+                    in: cookie
+                    name: ZENTASK_SESSID
+                csrf:
+                    type: apiKey
+                    in: header
+                    name: X-CSRF-Token
+    models:
+        names:
+            - { alias: Problem, type: App\Shared\OpenApi\ProblemView }
+    areas:
+        default:
+            path_patterns:
+                - ^/api(?!/doc)

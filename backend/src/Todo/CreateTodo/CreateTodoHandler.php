@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Todo\CreateTodo;
+
+use App\Todo\Domain\KeyFormat;
+use App\Todo\Domain\Todo;
+use App\Todo\Domain\TodoKey;
+use App\Todo\Domain\TodoKeySequenceRepository;
+use App\Todo\Domain\TodoRepository;
+use App\Todo\TodoView;
+use App\User\Domain\UserRepository;
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+
+/**
+ * Runs inside the command bus transaction (ADR 0005, 0007): lock the owner's sequence
+ * row → take the next number → insert. A failure rolls the counter back with it.
+ */
+#[AsMessageHandler(bus: 'command.bus')]
+final readonly class CreateTodoHandler
+{
+    public function __construct(
+        private TodoKeySequenceRepository $sequences,
+        private TodoRepository $todos,
+        private UserRepository $users,
+        private KeyFormat $keyFormat,
+        private ClockInterface $clock,
+    ) {
+    }
+
+    public function __invoke(CreateTodoCommand $command): TodoView
+    {
+        $number = $this->sequences->getForUpdate($command->ownerId)->take();
+
+        $todo = Todo::create(
+            $this->users->get($command->ownerId),
+            $number,
+            TodoKey::create($this->keyFormat, $number),
+            $command->title,
+            $command->description,
+            $this->clock->now(),
+        );
+        $this->todos->add($todo);
+
+        return TodoView::fromTodo($todo);
+    }
+}

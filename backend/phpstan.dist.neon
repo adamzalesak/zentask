@@ -1,0 +1,12 @@
+# PHPStan at max level + strict rules, Doctrine and Symfony extensions (ADR 0014).
+# Extensions are registered by phpstan/extension-installer.
+parameters:
+    level: max
+    paths:
+        - src
+        - tests
+    tmpDir: var/cache/phpstan
+    symfony:
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+    doctrine:
+        objectManagerLoader: tests/object-manager.php
