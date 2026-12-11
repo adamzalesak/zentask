@@ -113,6 +113,28 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return ['ROLE_USER'];
     }
 
+    /** A cheaper algorithm or higher cost was configured: store the rehashed password. */
+    public function upgradePasswordHash(string $passwordHash): void
+    {
+        $this->passwordHash = $passwordHash;
+    }
+
+    /**
+     * The user is serialized into the session: store a crc32c of the hash instead of the
+     * hash itself, so a leaked session table leaks no password hashes while a password
+     * change still invalidates existing sessions (Symfony ≥ 7.3).
+     *
+     * @return array<mixed>
+     */
+    public function __serialize(): array
+    {
+        // Same keys PHP would use by default (mangled private property names).
+        $data = (array) $this;
+        $data["\0".self::class."\0passwordHash"] = hash('crc32c', $this->passwordHash);
+
+        return $data;
+    }
+
     #[\Deprecated]
     public function eraseCredentials(): void
     {
