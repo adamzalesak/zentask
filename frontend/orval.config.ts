@@ -1,6 +1,7 @@
 import {defineConfig} from 'orval';
 
-// openapi.json (generated from the backend, ADR 0006) → typed client + TanStack Query helpers.
+// openapi.json (generated from the backend, ADR 0006) → typed client + TanStack Query helpers,
+// and Zod schemas for form validation (ADR 0017).
 export default defineConfig({
   zentask: {
     input: '../openapi.json',
@@ -19,6 +20,17 @@ export default defineConfig({
           includeHttpResponseReturnType: false,
         },
       },
+    },
+  },
+  // Same contract → Zod schemas of the request bodies for client-side form validation
+  // (ADR 0017). The constraints (maxLength, minLength, pattern) come from the backend.
+  zentaskZod: {
+    input: '../openapi.json',
+    output: {
+      target: 'src/api/generated/zentask.zod.ts',
+      mode: 'single',
+      client: 'zod',
+      fileExtension: '.zod.ts',
     },
   },
 });
