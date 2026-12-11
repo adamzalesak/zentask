@@ -14,14 +14,4 @@ final class InvalidCredentials extends ProblemException
     {
         return ProblemType::InvalidCredentials;
     }
-
-    public function status(): int
-    {
-        return 401;
-    }
-
-    public function title(): string
-    {
-        return 'Invalid username or password';
-    }
 }

@@ -14,11 +14,6 @@ final class TestConflict extends ProblemException
         return ProblemType::UsernameTaken;
     }
 
-    public function status(): int
-    {
-        return 409;
-    }
-
     public function title(): string
     {
         return 'Test conflict';

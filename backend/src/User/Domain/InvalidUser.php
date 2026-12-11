@@ -20,16 +20,6 @@ final class InvalidUser extends ProblemException
         return ProblemType::ValidationFailed;
     }
 
-    public function status(): int
-    {
-        return 422;
-    }
-
-    public function title(): string
-    {
-        return 'Validation failed';
-    }
-
     public function violations(): array
     {
         return [['field' => $this->field, 'message' => $this->reason]];

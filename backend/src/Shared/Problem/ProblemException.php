@@ -12,9 +12,15 @@ abstract class ProblemException extends \RuntimeException
 {
     abstract public function type(): ProblemType;
 
-    abstract public function status(): int;
+    public function status(): int
+    {
+        return $this->type()->status();
+    }
 
-    abstract public function title(): string;
+    public function title(): string
+    {
+        return $this->type()->title();
+    }
 
     /**
      * @return list<array{field: string, message: string}>

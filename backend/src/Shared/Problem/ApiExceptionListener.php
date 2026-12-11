@@ -25,16 +25,16 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
 #[AsEventListener(event: KernelEvents::EXCEPTION, method: 'unwrapHandlerFailure', priority: 64)]
 final readonly class ApiExceptionListener
 {
-    /** @var array<int, array{ProblemType, string}> status => [type, title] */
+    /** HTTP exception status => its problem type (status and title come from the type). */
     private const HTTP_PROBLEMS = [
-        400 => [ProblemType::MalformedRequest, 'Malformed request'],
-        401 => [ProblemType::Unauthenticated, 'Authentication required'],
-        403 => [ProblemType::Forbidden, 'Forbidden'],
-        404 => [ProblemType::NotFound, 'Not found'],
-        405 => [ProblemType::MethodNotAllowed, 'Method not allowed'],
-        415 => [ProblemType::UnsupportedMediaType, 'Unsupported media type'],
-        422 => [ProblemType::ValidationFailed, 'Validation failed'],
-        429 => [ProblemType::TooManyRequests, 'Too many requests'],
+        400 => ProblemType::MalformedRequest,
+        401 => ProblemType::Unauthenticated,
+        403 => ProblemType::Forbidden,
+        404 => ProblemType::NotFound,
+        405 => ProblemType::MethodNotAllowed,
+        415 => ProblemType::UnsupportedMediaType,
+        422 => ProblemType::ValidationFailed,
+        429 => ProblemType::TooManyRequests,
     ];
 
     public function __construct(
@@ -66,20 +66,16 @@ final readonly class ApiExceptionListener
     private function toResponse(\Throwable $exception): Response
     {
         if ($exception instanceof ProblemException) {
-            return $this->problems->create(
-                $exception->type(),
-                $exception->status(),
-                $exception->title(),
-                $exception->getMessage(),
-                $exception->violations(),
-            );
+            return $this->problems->fromException($exception);
         }
 
         // Any HTTP exception keeps its status; unknown ones get the generic type.
         if ($exception instanceof HttpExceptionInterface) {
             $status = $exception->getStatusCode();
-            [$type, $title] = self::HTTP_PROBLEMS[$status]
-                ?? [ProblemType::HttpError, Response::$statusTexts[$status] ?? 'HTTP error'];
+            $type = self::HTTP_PROBLEMS[$status] ?? ProblemType::HttpError;
+            $title = ProblemType::HttpError === $type
+                ? (Response::$statusTexts[$status] ?? $type->title())
+                : $type->title();
             $response = $this->problems->create(
                 $type,
                 $status,
@@ -94,8 +90,8 @@ final readonly class ApiExceptionListener
 
         return $this->problems->create(
             ProblemType::InternalError,
-            Response::HTTP_INTERNAL_SERVER_ERROR,
-            'Internal server error',
+            ProblemType::InternalError->status(),
+            ProblemType::InternalError->title(),
             $this->debug ? $exception->getMessage() : null,
         );
     }

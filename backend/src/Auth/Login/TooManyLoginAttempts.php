@@ -13,14 +13,4 @@ final class TooManyLoginAttempts extends ProblemException
     {
         return ProblemType::TooManyLoginAttempts;
     }
-
-    public function status(): int
-    {
-        return 429;
-    }
-
-    public function title(): string
-    {
-        return 'Too many login attempts';
-    }
 }
