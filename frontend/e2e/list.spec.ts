@@ -1,5 +1,5 @@
 import {expect, test} from '@playwright/test';
-import {createTodo, register, section} from './helpers';
+import {createTodo, createTodoViaApi, register, registerViaApi, row, section} from './helpers';
 
 test('create, complete, delete — keys and sections', async ({page}) => {
   await register(page);
@@ -14,8 +14,7 @@ test('create, complete, delete — keys and sections', async ({page}) => {
   await expect(section(page, 'Completed').getByRole('link', {name: 'First'})).toBeVisible();
 
   // Quick actions: delete the completed one.
-  const row = section(page, 'Completed').locator('div.relative', {hasText: 'First'}).first();
-  await row.getByRole('button', {name: 'More actions'}).click();
+  await row(page, 'Completed', 'First').getByRole('button', {name: 'More actions'}).click();
   await page.getByRole('menuitem', {name: 'Delete'}).click();
   await expect(page.getByRole('link', {name: 'First'})).toBeHidden();
   await expect(page.getByRole('heading', {name: 'Completed'})).toBeHidden();
@@ -91,4 +90,23 @@ test('slow list shows the pending state; a failed one the error state with a wor
   await page.unroute('**/api/todos');
   await page.getByRole('button', {name: 'Try again'}).click();
   await expect(page.getByRole('heading', {name: /Hello/})).toBeVisible();
+});
+
+test('the page title names the screen', async ({page}) => {
+  await registerViaApi(page);
+  await page.goto('/');
+
+  await expect(page).toHaveTitle('Tasks - Zentask');
+});
+
+test('a 200-character title without spaces does not overflow the card', async ({page}) => {
+  await registerViaApi(page);
+  const title = 'a'.repeat(200);
+  await createTodoViaApi(page, title);
+  await page.goto('/');
+
+  const item = row(page, 'To-do', title);
+  await expect(item).toBeVisible();
+  const overflows = await item.evaluate((el) => el.scrollWidth > el.clientWidth);
+  expect(overflows).toBe(false);
 });
