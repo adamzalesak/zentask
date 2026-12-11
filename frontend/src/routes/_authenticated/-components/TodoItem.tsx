@@ -23,6 +23,8 @@ export function TodoItem({todo, onToggle, actions}: TodoItemProps) {
   return (
     <div className="relative flex items-start gap-3 py-3">
       <Checkbox
+        // The list moves keyboard focus here after an action (TodoList).
+        data-todo-key={todo.key}
         className="relative z-10 mt-0.5"
         checked={todo.completed}
         onCheckedChange={onToggle}

@@ -112,3 +112,37 @@ test('a 200-character title without spaces does not overflow the card', async ({
   const overflows = await item.evaluate((el) => el.scrollWidth > el.clientWidth);
   expect(overflows).toBe(false);
 });
+
+test('keyboard focus follows the todo after toggling and moves on after deleting', async ({
+  page,
+}) => {
+  await registerViaApi(page);
+  await createTodoViaApi(page, 'First');
+  await createTodoViaApi(page, 'Second');
+  await page.goto('/');
+
+  // Space on a checkbox: the todo moves to "Completed" and keeps the focus.
+  await page.getByRole('checkbox', {name: 'Toggle First'}).focus();
+  await page.keyboard.press('Space');
+  await expect(row(page, 'Completed', 'First')).toBeVisible();
+  await expect(page.getByRole('checkbox', {name: 'Toggle First'})).toBeFocused();
+
+  // Delete from the menu with the keyboard: focus goes to the next todo.
+  await row(page, 'To-do', 'Second')
+    .getByRole('button', {name: /^More actions for /})
+    .focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('menuitem', {name: 'Delete'}).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('link', {name: 'Second'})).toBeHidden();
+  await expect(page.getByRole('checkbox', {name: 'Toggle First'})).toBeFocused();
+
+  // Deleting the last todo: focus goes to "Add task".
+  await row(page, 'Completed', 'First')
+    .getByRole('button', {name: /^More actions for /})
+    .focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('menuitem', {name: 'Delete'}).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('link', {name: /Add task/})).toBeFocused();
+});
