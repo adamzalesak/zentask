@@ -25,7 +25,9 @@ describe('TodoItem', () => {
       <TodoItem todo={todo('ZEN00001', {completed: true})} onToggle={jest.fn()} actions={null} />
     );
 
-    expect(await screen.findByRole('link', {name: 'Title ZEN00001'})).toHaveClass('line-through');
+    expect(await screen.findByRole('link', {name: 'Title ZEN00001'})).toHaveClass(
+      'text-text-tertiary'
+    );
     expect(screen.getByRole('checkbox')).toBeChecked();
   });
 

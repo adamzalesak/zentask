@@ -34,7 +34,7 @@ export function TodoItem({todo, onToggle, actions}: TodoItemProps) {
             params={{key: todo.key}}
             className={cn(
               'outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-3 focus-visible:after:ring-ring/50',
-              todo.completed && 'text-text-tertiary line-through'
+              todo.completed && 'text-text-tertiary'
             )}
           >
             {todo.title}

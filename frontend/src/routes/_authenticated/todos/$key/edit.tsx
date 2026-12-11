@@ -6,16 +6,12 @@ import {Card} from '@/components/ui/card';
 import {useUpdateTodoMutation} from '../../-hooks/use-todo-mutations';
 import {FormHeader} from '../-components/FormHeader';
 import {TodoForm} from '../-components/TodoForm';
-import {todoOptions} from '../-lib/todo-options';
-import {TodoErrorComponent} from './-components/TodoErrorComponent';
+import {loadTodo, todoOptions} from './-lib/todo-options';
+import {TodoNotFound} from './-components/TodoNotFound';
 
 export const Route = createFileRoute('/_authenticated/todos/$key/edit')({
-  loader: ({context, params}) =>
-    context.queryClient.query({
-      ...todoOptions(context.queryClient, params.key),
-      staleTime: 'static',
-    }),
-  errorComponent: TodoErrorComponent,
+  loader: ({context, params}) => loadTodo(context.queryClient, params.key),
+  notFoundComponent: TodoNotFound,
   component: EditTodoPage,
 });
 

@@ -1,7 +1,7 @@
 import {getGetTodoQueryKey} from '@/api/generated/zentask';
 import {createTestQueryClient} from '@/test/render-with-router';
 import {todo} from '@/test/todo-fixture';
-import {listTodosQueryOptions} from '../../-lib/list-todos-query';
+import {listTodosQueryOptions} from '../../../-lib/list-todos-query';
 import {todoOptions} from './todo-options';
 
 describe('todoOptions', () => {

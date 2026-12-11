@@ -5,17 +5,13 @@ import {useTranslation} from 'react-i18next';
 import {Card} from '@/components/ui/card';
 import {buttonVariants} from '@/components/ui/button';
 import {useDeleteTodoMutation, useSetCompletionMutation} from '../../-hooks/use-todo-mutations';
-import {todoOptions} from '../-lib/todo-options';
+import {loadTodo, todoOptions} from './-lib/todo-options';
 import {TodoDetail} from './-components/TodoDetail';
-import {TodoErrorComponent} from './-components/TodoErrorComponent';
+import {TodoNotFound} from './-components/TodoNotFound';
 
 export const Route = createFileRoute('/_authenticated/todos/$key/')({
-  loader: ({context, params}) =>
-    context.queryClient.query({
-      ...todoOptions(context.queryClient, params.key),
-      staleTime: 'static',
-    }),
-  errorComponent: TodoErrorComponent,
+  loader: ({context, params}) => loadTodo(context.queryClient, params.key),
+  notFoundComponent: TodoNotFound,
   component: TodoDetailPage,
 });
 

@@ -33,6 +33,7 @@ type ApiErrorInit = {
   title: string;
   detail?: string;
   violations?: Violation[];
+  cause?: unknown;
 };
 
 /**
@@ -46,8 +47,8 @@ export class ApiError extends Error {
   readonly detail?: string;
   readonly violations: Violation[];
 
-  constructor({status, type, title, detail, violations = []}: ApiErrorInit) {
-    super(detail || title || `HTTP ${status}`);
+  constructor({status, type, title, detail, violations = [], cause}: ApiErrorInit) {
+    super(detail || title || `HTTP ${status}`, {cause});
     this.name = 'ApiError';
     this.status = status;
     this.type = type;
@@ -99,9 +100,7 @@ export async function responseToApiError(response: Response): Promise<ApiError> 
 }
 
 export function networkError(cause: unknown): ApiError {
-  const error = new ApiError({status: 0, type: ProblemType.network, title: 'Network error'});
-  (error as {cause?: unknown}).cause = cause;
-  return error;
+  return new ApiError({status: 0, type: ProblemType.network, title: 'Network error', cause});
 }
 
 export function isAbortError(error: unknown): boolean {

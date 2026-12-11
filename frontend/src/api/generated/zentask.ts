@@ -693,7 +693,7 @@ export const getGetTodoUrl = (key: string,) => {
 
 
 
-  return `/api/todos/${key}`
+  return `/api/todos/${encodeURIComponent(String(key))}`
 }
 
 /**
@@ -795,7 +795,7 @@ export const getUpdateTodoUrl = (key: string,) => {
 
 
 
-  return `/api/todos/${key}`
+  return `/api/todos/${encodeURIComponent(String(key))}`
 }
 
 /**
@@ -868,7 +868,7 @@ export const getDeleteTodoUrl = (key: string,) => {
 
 
 
-  return `/api/todos/${key}`
+  return `/api/todos/${encodeURIComponent(String(key))}`
 }
 
 /**
@@ -940,7 +940,7 @@ export const getSetTodoCompletionUrl = (key: string,) => {
 
 
 
-  return `/api/todos/${key}/completion`
+  return `/api/todos/${encodeURIComponent(String(key))}/completion`
 }
 
 /**

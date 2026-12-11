@@ -8,6 +8,8 @@ export default defineConfig({
     output: {
       target: 'src/api/generated/zentask.ts',
       mode: 'single',
+      // `/todos/..%2Fauth%2Fme` must not turn into a request for another endpoint.
+      urlEncodeParameters: true,
       client: 'react-query',
       httpClient: 'fetch',
       clean: true,
