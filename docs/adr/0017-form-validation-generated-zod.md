@@ -32,16 +32,28 @@ The backend constraints already reach the contract: Nelmio exports Symfony `Leng
   the form validation after `make openapi`, and the existing client drift check covers
   the generated schemas.
 - **Thin app layer for what OpenAPI cannot express.** `frontend/src/lib/form-schemas.ts`
-  derives form schemas from the generated ones and adds only:
-  - "not blank after trim" (`NotBlank(normalizer: trim)` has no OpenAPI equivalent),
-  - user-facing messages through i18next (a Zod error map; generated schemas carry no
-    copy).
-    It never restates a limit — those come from the generated schema.
+  builds the form schemas from the **generated constants** (`createTodoBodyTitleMax`,
+  `registerBodyUsernameRegExp`, …) rather than from the generated object schemas, because
+  those would be stricter than the server: Zod's `.max` counts UTF-16 units (Symfony
+  `Length` counts code points — 200 emoji are valid) and JS `trim` strips NBSP (PHP `trim`
+  does not). It adds only:
+  - "not blank after trim", trimming exactly like PHP `trim()` and only where the server
+    trims (`NotBlank(normalizer: trim)` has no OpenAPI equivalent),
+  - lengths in code points,
+  - user-facing messages through i18next.
+    It never restates a limit. A guard test lists every generated body constraint and
+    fails when the contract gains one the forms do not use.
 - **TanStack Form** (`@tanstack/react-form`) for form state: it accepts Zod directly as a
   Standard Schema validator (`validators: {onSubmit: schema}`), is type-safe end to end,
-  and belongs to the same ecosystem as Router and Query. Server `422` violations are fed
-  back as field errors from `onSubmitAsync` (form-level errors for other problems), so
-  `toFieldErrors()` stays the single mapping from Problem Details.
+  and belongs to the same ecosystem as Router and Query. Client rules run with
+  `revalidateLogic()` (on submit, then on every change), so a message disappears only
+  once the field is fixed. **Server errors live outside TanStack Form's error map**
+  (`useSubmitErrors` in `lib/form-errors.ts`): TanStack clears submit errors on any blur
+  or keystroke and keeps a field's submit error blocking resubmission. Kept separately,
+  the form-level message stays until the next submit, a field's `422` message disappears
+  once that field is edited, violations of fields the form does not render become the
+  form-level message, and nothing blocks submitting again. `toFieldErrors()` stays the
+  single mapping from Problem Details.
 - **Search params** use Zod in TanStack Router's `validateSearch` (`/login`'s `redirect`);
   the open-redirect rule stays a refinement with its existing tests.
 
