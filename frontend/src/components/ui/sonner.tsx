@@ -15,7 +15,7 @@ function Toaster(props: ToasterProps) {
           '--border-radius': 'var(--radius)',
         } as CSSProperties
       }
-      toastOptions={{classNames: {error: '!text-text-danger'}}}
+      toastOptions={{classNames: {error: 'text-text-danger!'}}}
       {...props}
     />
   );

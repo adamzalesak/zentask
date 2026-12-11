@@ -12,6 +12,8 @@ import {safeRedirect} from './safe-redirect';
  */
 export function useAuthSuccess() {
   const queryClient = useQueryClient();
+  // The generic router on purpose: the target is the ?redirect= URL (any in-app href),
+  // which a route's typed navigate cannot express.
   const router = useRouter();
 
   return async (user: UserView, redirectTo?: unknown) => {

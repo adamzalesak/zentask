@@ -6,6 +6,12 @@
  * This file is their single source of truth.
  */
 @theme {
+  /* Prototype values not in tokens.ts: shadows and the avatar gradient. */
+  --shadow-card: 0 1px 2px rgb(0 17 65 / 0.05);
+  --shadow-popover: 0 4px 16px rgb(0 17 65 / 0.18);
+  --color-avatar-from: #c99a6b;
+  --color-avatar-to: #7a5233;
+
   --color-text-primary: #001141;
   --color-text-secondary: #4d5667;
   --color-text-tertiary: #7a869a;

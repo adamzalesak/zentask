@@ -325,24 +325,53 @@ describe('detail cache', () => {
     );
   });
 
-  it('delete drops the detail query (no refetch of a deleted todo) and restores it on failure', async () => {
+  it('delete drops the detail query once deleted (no refetch of a deleted todo)', async () => {
     const queryClient = createTestQueryClient();
     seed(queryClient, [todo('ZEN00001')]);
     queryClient.setQueryData(detailKey, todo('ZEN00001'));
-    const response = deferred<void>();
-    on('DELETE', one('ZEN00001'), response.promise);
+    on('DELETE', one('ZEN00001'), Promise.resolve(undefined));
     const {result} = renderHook(() => useDeleteTodoMutation('ZEN00001'), {
       wrapper: wrapper(queryClient),
     });
 
     act(() => result.current.mutate({key: 'ZEN00001'}));
+
     await waitFor(() =>
       expect(queryClient.getQueryCache().find({queryKey: detailKey})).toBeUndefined()
     );
+  });
 
-    await act(async () => response.reject(serverError()));
-    await waitFor(() => expect(queryClient.getQueryData(detailKey)).toEqual(todo('ZEN00001')));
+  it('a failed delete keeps the detail and puts the todo back', async () => {
+    const queryClient = createTestQueryClient();
+    seed(queryClient, [todo('ZEN00001')]);
+    queryClient.setQueryData(detailKey, todo('ZEN00001'));
+    on('DELETE', one('ZEN00001'), () => Promise.reject(serverError()));
+    const {result} = renderHook(() => useDeleteTodoMutation('ZEN00001'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => result.current.mutate({key: 'ZEN00001'}));
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(queryClient.getQueryData(detailKey)).toEqual(todo('ZEN00001'));
     expect(cached(queryClient)?.map((t) => t.key)).toEqual(['ZEN00001']);
+  });
+
+  it('a 404 on delete means it is already gone: no rollback, no toast', async () => {
+    const queryClient = createTestQueryClient();
+    seed(queryClient, [todo('ZEN00001'), todo('ZEN00002')]);
+    on('DELETE', one('ZEN00001'), () =>
+      Promise.reject(new ApiError({status: 404, type: ProblemType.notFound, title: ''}))
+    );
+    const {result} = renderHook(() => useDeleteTodoMutation('ZEN00001'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => result.current.mutate({key: 'ZEN00001'}));
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(cached(queryClient)?.map((t) => t.key)).toEqual(['ZEN00002']);
+    expect(toast.error).not.toHaveBeenCalled();
   });
 });
 

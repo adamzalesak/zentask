@@ -7,9 +7,11 @@ Guide for AI coding agents working in this repository.
 Zentask, a full-stack todo app (hiring entry task): Symfony 7.4 API + PostgreSQL in
 Docker Compose, React 19 SPA built against it, matching `prototype/index.html`.
 
-**Read [`docs/README.md`](docs/README.md) first.** ADRs in `docs/adr/` are binding; specs
-in `docs/specs/` say what to build; plans in `docs/plans/` say how. A change that would
-contradict an ADR is proposed as a new ADR, never made silently.
+**Read [`docs/README.md`](docs/README.md) first.** ADRs in `docs/adr/` are binding and
+describe the current state; specs (`docs/specs/`) and plans (`docs/plans/`) are the record
+of the iteration they were written for — the current state is the code, `openapi.json` and
+the ADRs. Agents never edit ADRs: a change that would contradict one is raised with the
+author, who updates the ADR.
 
 ## Structure
 

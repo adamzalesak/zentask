@@ -25,7 +25,8 @@ backend/src/
   Todo/
     Domain/              Todo (aggregate root), TodoKey (VO), TodoKeySequence (aggregate),
                          TodoRepository, TodoNotFound, KeyFormat (config)
-    CreateTodo/          CreateTodoController, CreateTodoInput, CreateTodoCommand, CreateTodoHandler
+    CreateTodo/          CreateTodoController, CreateTodoCommand, CreateTodoHandler
+                         (request body: shared Todo/TodoInput, also used by UpdateTodo)
     ListTodos/           ListTodosController, ListTodosQuery, ListTodosHandler
     GetTodo/  UpdateTodo/  DeleteTodo/  SetTodoCompletion/
     OnUserRegistered/    StartKeySequence (event handler, ADR 0016)
@@ -63,7 +64,9 @@ backend/src/
     (→ 422 and documented in OpenAPI), domain invariants by aggregates. A third layer
     would be redundant.
 - Controller responsibilities only: map `Input` + authenticated user → command/query,
-  dispatch, map result → `View` + status code.
+  dispatch, return the result with the status code. Todo handlers return read models
+  (`TodoView`); `RegisterHandler` returns the `User`, because the controller needs the
+  entity for `Security::login()` before mapping it to `UserView`.
 
 ### Messenger trade-offs (accepted)
 

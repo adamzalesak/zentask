@@ -1,6 +1,6 @@
 import {useQueryClient, type QueryClient} from '@tanstack/react-query';
 import {toast} from 'sonner';
-import type {ApiError} from '@/api/api-error';
+import {ProblemType, isApiError, type ApiError} from '@/api/api-error';
 import {
   getGetTodoQueryKey,
   useCreateTodo,
@@ -41,6 +41,8 @@ function listKey() {
 type Snapshot = {epoch: number; item?: TodoView; index: number; detail?: TodoView};
 
 async function takeSnapshot(queryClient: QueryClient, key: string): Promise<Snapshot> {
+  // Read before any await: a session reset during it must leave this snapshot stale.
+  const epoch = sessionEpoch();
   const detailKey = getGetTodoQueryKey(key);
   await Promise.all([
     queryClient.cancelQueries({queryKey: listKey()}),
@@ -49,7 +51,7 @@ async function takeSnapshot(queryClient: QueryClient, key: string): Promise<Snap
   const items = queryClient.getQueryData<TodoListView>(listKey())?.items ?? [];
   const index = items.findIndex((t) => t.key === key);
   return {
-    epoch: sessionEpoch(),
+    epoch,
     item: index >= 0 ? items[index] : undefined,
     index,
     detail: queryClient.getQueryData<TodoView>(detailKey),
@@ -72,7 +74,11 @@ async function patchTodo(
   return snapshot;
 }
 
-/** Puts this todo back as it was; any other todo keeps its current state. */
+/**
+ * Puts this todo back as it was; any other todo keeps its current state. The whole item is
+ * restored, so a concurrent change to the same todo is undone too until the list refetch
+ * (after the last todo mutation settles) corrects it — accepted for simplicity.
+ */
 function restoreItem(items: TodoView[], snapshot: Snapshot): TodoView[] {
   const {item, index} = snapshot;
   if (!item) {
@@ -162,11 +168,19 @@ export function useDeleteTodoMutation(key: string) {
         queryClient.setQueryData<TodoListView>(listKey(), (list) =>
           list ? {...list, items: list.items.filter((t) => t.key !== key)} : list
         );
-        // Drop the detail entirely so nothing refetches a todo that is being deleted.
-        queryClient.removeQueries({queryKey: getGetTodoQueryKey(key), exact: true});
         return snapshot;
       },
-      onError: (error, _variables, snapshot) => rollback(queryClient, key, snapshot, error),
+      // Gone for good: drop the detail so nothing refetches it. Not in onMutate — the detail
+      // screen may still be mounted then and would suspend and refetch.
+      onSuccess: () => queryClient.removeQueries({queryKey: getGetTodoQueryKey(key), exact: true}),
+      onError: (error, _variables, snapshot) => {
+        // Already deleted (another tab, a second click): that is what the user wanted.
+        if (isApiError(error) && error.type === ProblemType.notFound) {
+          queryClient.removeQueries({queryKey: getGetTodoQueryKey(key), exact: true});
+          return;
+        }
+        rollback(queryClient, key, snapshot, error);
+      },
       onSettled: () => refreshWhenIdle(queryClient),
     },
   });

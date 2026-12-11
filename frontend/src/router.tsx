@@ -9,7 +9,7 @@ export type RouterContext = {
 };
 
 /** Default route error state: message + "Try again" that re-runs the loaders (ADR 0012). */
-export function RouteErrorComponent({error}: ErrorComponentProps) {
+function RouteErrorComponent({error}: ErrorComponentProps) {
   const router = useRouter();
   const queryErrorResetBoundary = useQueryErrorResetBoundary();
 
@@ -45,3 +45,5 @@ declare module '@tanstack/react-router' {
     router: ReturnType<typeof createAppRouter>;
   }
 }
+
+export type AppRouter = ReturnType<typeof createAppRouter>;

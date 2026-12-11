@@ -1,5 +1,5 @@
 import {MutationCache, QueryCache, QueryClient} from '@tanstack/react-query';
-import {ProblemType, isApiError} from '@/api/api-error';
+import {ProblemType, isApiError, type ApiError} from '@/api/api-error';
 
 /** One retry, and only for failures that may be transient: network or 5xx (ADR 0012). */
 export function shouldRetry(failureCount: number, error: unknown): boolean {
@@ -48,6 +48,8 @@ export function createQueryClient({onUnauthorized}: QueryClientOptions = {}): Qu
 
 declare module '@tanstack/react-query' {
   interface Register {
+    // Every request goes through the mutator, which only ever throws ApiError.
+    defaultError: ApiError;
     queryMeta: {skipUnauthorizedRedirect?: boolean};
     mutationMeta: {skipUnauthorizedRedirect?: boolean};
   }

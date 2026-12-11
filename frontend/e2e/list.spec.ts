@@ -14,7 +14,9 @@ test('create, complete, delete — keys and sections', async ({page}) => {
   await expect(section(page, 'Completed').getByRole('link', {name: 'First'})).toBeVisible();
 
   // Quick actions: delete the completed one.
-  await row(page, 'Completed', 'First').getByRole('button', {name: 'More actions'}).click();
+  await row(page, 'Completed', 'First')
+    .getByRole('button', {name: /^More actions for /})
+    .click();
   await page.getByRole('menuitem', {name: 'Delete'}).click();
   await expect(page.getByRole('link', {name: 'First'})).toBeHidden();
   await expect(page.getByRole('heading', {name: 'Completed'})).toBeHidden();
@@ -32,13 +34,13 @@ test('quick actions: complete from the menu, Escape closes it', async ({page}) =
   await register(page);
   await createTodo(page, 'Menu task');
 
-  await page.getByRole('button', {name: 'More actions'}).click();
+  await page.getByRole('button', {name: /^More actions for /}).click();
   await expect(page.getByRole('menu')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('menu')).toBeHidden();
   await expect(page).toHaveURL('/');
 
-  await page.getByRole('button', {name: 'More actions'}).click();
+  await page.getByRole('button', {name: /^More actions for /}).click();
   await page.getByRole('menuitem', {name: 'Complete'}).click();
   await expect(section(page, 'Completed').getByRole('link', {name: 'Menu task'})).toBeVisible();
   await expect(page.getByText('You are amazing!')).toBeVisible();

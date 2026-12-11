@@ -1,5 +1,6 @@
 import {useQueryClient, useSuspenseQuery} from '@tanstack/react-query';
 import {createFileRoute} from '@tanstack/react-router';
+import {useRef} from 'react';
 import {Card} from '@/components/ui/card';
 import {useDeleteTodoMutation, useSetCompletionMutation} from '../../-hooks/use-todo-mutations';
 import {loadTodo, todoOptions} from './-lib/todo-options';
@@ -21,16 +22,23 @@ function TodoDetailPage() {
   const {data: todo} = useSuspenseQuery(todoOptions(queryClient, key));
   const setCompletion = useSetCompletionMutation(key);
   const remove = useDeleteTodoMutation(key);
+  // A ref, not mutation state: two clicks in one frame would both see isPending = false.
+  const deleting = useRef(false);
 
   return (
     <Card>
       <TodoDetail
         todo={todo}
         onToggle={() => setCompletion.mutate({key, data: {completed: !todo.completed}})}
-        onDelete={async () => {
-          // Leave first, so the screen never renders a missing todo.
-          await navigate({to: '/'});
+        onDelete={() => {
+          // One delete only (a double click must not send a second request), applied to
+          // the list before leaving, so the list never shows the deleted todo.
+          if (deleting.current) {
+            return;
+          }
+          deleting.current = true;
           remove.mutate({key});
+          void navigate({to: '/'});
         }}
       />
     </Card>

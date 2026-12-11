@@ -32,6 +32,10 @@ export function todoOptions(queryClient: QueryClient, key: string) {
  */
 export async function loadTodo(queryClient: QueryClient, key: string): Promise<TodoView> {
   try {
+    // The list first: a deep-linked todo then comes from it (one request either way), and
+    // an optimistic edit or toggle always has a list to patch — otherwise the list would
+    // load after the change and show the old state until the next refetch.
+    await queryClient.query({...listTodosQueryOptions(), staleTime: 'static'});
     return await queryClient.query({...todoOptions(queryClient, key), staleTime: 'static'});
   } catch (error) {
     if (isApiError(error) && error.type === ProblemType.notFound) {

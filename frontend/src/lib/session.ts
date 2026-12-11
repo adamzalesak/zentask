@@ -1,4 +1,5 @@
 import type {QueryClient} from '@tanstack/react-query';
+import type {AppRouter} from '@/router';
 import {resetCsrfToken} from '@/api/csrf';
 
 let epoch = 0;
@@ -17,4 +18,17 @@ export function resetSession(queryClient: QueryClient): void {
   epoch += 1;
   queryClient.clear();
   resetCsrfToken();
+}
+
+/**
+ * Any request found the session gone (401 unauthenticated): end it on the client and go to
+ * login, coming back to the current page afterwards. On /login itself a 401 is expected.
+ */
+export function handleSessionExpired(queryClient: QueryClient, router: AppRouter): void {
+  const {pathname, href} = router.state.location;
+  if (pathname === '/login') {
+    return;
+  }
+  resetSession(queryClient);
+  void router.navigate({to: '/login', search: {redirect: href}, replace: true});
 }

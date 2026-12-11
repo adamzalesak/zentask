@@ -24,7 +24,7 @@ export function TodoQuickActions({todo, onToggle, onDelete}: TodoQuickActionsPro
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={t('list.moreActions')}
+        aria-label={t('list.moreActions', {title: todo.title})}
         className="grid cursor-pointer place-items-center rounded-md px-2 py-1 text-text-secondary outline-none hover:bg-fill-gray focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-fill-gray"
       >
         <Icon src={moreIcon} />

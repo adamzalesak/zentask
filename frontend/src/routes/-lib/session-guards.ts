@@ -15,3 +15,18 @@ export async function redirectIfLoggedIn(queryClient: QueryClient): Promise<void
   }
   throw redirect({to: '/'});
 }
+
+/**
+ * Logged-in routes: without a session (401) go to login and come back to `href`
+ * afterwards; any other failure is an error.
+ */
+export async function requireSession(queryClient: QueryClient, href: string): Promise<void> {
+  try {
+    await queryClient.query({...meQueryOptions(), staleTime: 'static'});
+  } catch (error) {
+    if (isApiError(error) && error.type === ProblemType.unauthenticated) {
+      throw redirect({to: '/login', search: {redirect: href}});
+    }
+    throw error;
+  }
+}

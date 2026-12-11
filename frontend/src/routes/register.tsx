@@ -3,7 +3,7 @@ import {useTranslation} from 'react-i18next';
 import {useRegister} from '@/api/generated/zentask';
 import {RegisterForm} from './-components/RegisterForm';
 import {AuthLayout} from './-components/AuthLayout';
-import {redirectIfLoggedIn} from './-lib/guest-guard';
+import {redirectIfLoggedIn} from './-lib/session-guards';
 import {useAuthSuccess} from './-lib/use-auth-success';
 import i18n from '@/i18n/i18n';
 import {pageTitle} from '@/lib/page-title';
