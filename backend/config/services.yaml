@@ -14,3 +14,9 @@ services:
     Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler:
         arguments:
             - '%env(DATABASE_URL)%'
+
+    # Todo key format from env, validated when built (ADR 0005).
+    App\Todo\Domain\KeyFormat:
+        arguments:
+            $prefix: '%env(TODO_KEY_PREFIX)%'
+            $digits: '%env(int:TODO_KEY_DIGITS)%'
