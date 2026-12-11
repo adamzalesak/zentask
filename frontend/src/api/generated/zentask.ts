@@ -67,7 +67,7 @@ export interface RegisterInput {
   firstName: string;
   /** @maxLength 50 */
   lastName: string;
-  /** @pattern [A-Za-z0-9._-]{3,32} */
+  /** @pattern ^[A-Za-z0-9._-]{3,32}$ */
   username: string;
   /**
      * @minLength 8

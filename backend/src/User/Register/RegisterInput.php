@@ -19,6 +19,9 @@ final readonly class RegisterInput
         #[Assert\NotBlank]
         #[Assert\Regex(
             pattern: '/^[A-Za-z0-9._-]{3,32}$/',
+            // Nelmio exports the HTML pattern, which by default drops the anchors; JSON Schema
+            // patterns are unanchored, so keep them (ADR 0017).
+            htmlPattern: '^[A-Za-z0-9._-]{3,32}$',
             message: 'Use 3–32 characters: letters, digits, dots, underscores or hyphens.',
         )]
         public string $username,
