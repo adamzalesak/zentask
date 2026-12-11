@@ -35,5 +35,14 @@
   "auth.hidePassword": "Hide password",
   "topbar.logout": "Log out",
   "home.greeting": "Hello {{firstName}}!",
-  "home.pageTitle": "Tasks"
+  "home.pageTitle": "Tasks",
+  "common.back": "Back",
+  "home.addTask": "Add task",
+  "todo.form.title": "Task name",
+  "todo.form.description": "Description (Optional)",
+  "todo.form.titleTooLong": "Use at most {{max}} characters.",
+  "todo.form.descriptionTooLong": "Use at most {{max}} characters.",
+  "todo.new.heading": "New task",
+  "todo.new.submit": "Create task",
+  "todo.new.cancel": "Cancel"
 }
