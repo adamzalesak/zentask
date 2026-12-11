@@ -55,3 +55,7 @@ dev--*generated*
 # Backend
 backend/vendor/
 backend/var/
+
+# Playwright
+frontend/playwright-report/
+frontend/test-results/

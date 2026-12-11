@@ -4,38 +4,42 @@ Guide for AI coding agents working in this repository.
 
 ## Project
 
-Hiring entry task: candidates build a full-stack todo app ("Zentask"). This repo ships a frontend scaffold (React 19 + Vite + TypeScript, Jest installed) and a clickable prototype with mocked data. There is no backend: the candidate builds it (PHP strongly advised, Node/TypeScript acceptable). It must start with `docker compose up`, use cookie-based auth, and ship an OpenAPI schema. The candidate then builds the frontend against their own API, matching the prototype.
+Zentask, a full-stack todo app (hiring entry task): Symfony 7.4 API + PostgreSQL in
+Docker Compose, React 19 SPA built against it, matching `prototype/index.html`.
+
+**Read [`docs/README.md`](docs/README.md) first.** ADRs in `docs/adr/` are binding; specs
+in `docs/specs/` say what to build; plans in `docs/plans/` say how. A change that would
+contradict an ADR is proposed as a new ADR, never made silently.
 
 ## Structure
 
-- `src/` - React + TypeScript frontend source
-- `src/theme/tokens.ts` - design tokens (colors, typography)
-- `prototype/index.html` - clickable prototype with mocked data; the target UI
-- `README.md` - the assignment brief and submission checklist
+- `backend/` — Symfony app. Modules `Shared`, `Auth`, `User`, `Todo`; one folder per use
+  case (controller, input, command/query, handler) — ADR 0007.
+- `frontend/` — React app (npm workspace). Routes in `src/routes/` (TanStack Router,
+  file-based); colocated `-components/`, `-hooks/`, `-lib/` folders (ADR 0011);
+  primitives in `src/components/ui/`.
+- `frontend/src/styles/theme.css` — design tokens (colors, typography) and shadcn
+  variables (ADR 0010).
+- `openapi.json` — generated API contract; `frontend/src/api/generated/` — generated client.
+- `prototype/index.html` — the target UI.
+- `docs/` — ADRs, specs, plans.
 
 ## Commands
 
-- `npm start` - run the dev server (Vite, http://localhost:5173)
-- `npm test` - run unit tests (Jest)
-- `npm run lint` - eslint, check only
-- `npm run format:check` - prettier, check only
-- `npm run eslint` - lint (auto-fixes)
-- `npm run prettify` - format with Prettier (writes files)
-- `npm run typecheck` - TypeScript check, no emit
+- `docker compose up` / `make up` — prod-like stack (API on :8000)
+- `make dev` — dev stack (bind-mounted backend); `make sh` — shell in the php container
+- `npm start` — Vite dev server (http://localhost:5173, proxies `/api`)
+- `make openapi` — regenerate `openapi.json` and the frontend client after API changes
+- `make be-check` — PHP-CS-Fixer, PHPStan max, PHPUnit, OpenAPI drift
+- `make fe-check` — `npm run lint && npm run format:check && npm run typecheck && npm test` + client drift
+- `make e2e` — Playwright against the prod stack
+- `make check` — everything
 
-Code must pass eslint, prettier and typecheck:
-`npm run lint && npm run format:check && npm run typecheck && npm test`
+PHP tooling runs only in containers (never assume local PHP/Composer).
 
-## Links
+## Definition of done
 
-- [README.md](./README.md)
-- [prototype/index.html](./prototype/index.html)
-
-## Before you start
-
-- Read `docs/README.md` (ADRs, MVP spec, implementation plans). Implementation follows
-  `docs/plans/2026-12-11-mvp/` — see its README "Workflow" (branch `feat/mvp`, one commit
-  per task, no PRs, screenshots at the end).
-
-- Read README.md
-- Read prototype/index.html
+Tests for the change written and passing; the relevant `make` gates green
+(`openapi-check`/`client-check` when the API changed — run `make openapi` and commit
+both); no ADR contradicted; README updated when setup or reviewer-visible behaviour
+changed.

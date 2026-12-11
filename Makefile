@@ -4,7 +4,7 @@ DC_DEV = docker compose -f compose.yaml -f compose.dev.yaml
 PHP    = $(DC_DEV) exec -T php
 
 .DEFAULT_GOAL := help
-.PHONY: help up dev down sh be-test openapi be-cs be-cs-fix be-stan be-check openapi-check client-check fe-check
+.PHONY: help up dev down sh be-test openapi be-cs be-cs-fix be-stan be-check openapi-check client-check fe-check e2e check
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -56,3 +56,13 @@ fe-check: ## Every frontend gate (lint, format, types, Jest, client drift)
 	npm run typecheck
 	npm test
 	$(MAKE) client-check
+
+e2e: up ## End-to-end tests (Playwright) against the prod stack + Vite
+	@curl -si http://localhost:8000/api/auth/csrf | grep -iqE 'set-cookie: ZENTASK_SESSID=.*httponly.*samesite=lax' \
+		&& echo "Session cookie flags OK" || (echo "Session cookie ZENTASK_SESSID missing HttpOnly/SameSite=Lax" && exit 1)
+	npm run test:e2e
+
+check: ## Every gate: backend, frontend, e2e
+	$(MAKE) be-check
+	$(MAKE) fe-check
+	$(MAKE) e2e

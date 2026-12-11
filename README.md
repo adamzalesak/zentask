@@ -1,3 +1,83 @@
+# Zentask
+
+A full-stack todo app: **Symfony 7.4 API** (PHP 8.4, PostgreSQL 18, FrankenPHP) and a
+**React 19 SPA** (TanStack Router/Query, shadcn/ui on Base UI, Tailwind v4). Every
+decision is recorded in [`docs/`](docs/README.md) (ADRs, specs, implementation plans).
+
+## Quick start
+
+Prerequisites: **Docker** (with Compose) and **Node ≥ 22.18** (`.nvmrc`; `nvm use`).
+
+```bash
+docker compose up        # API + database; migrations run automatically
+npm install && npm start # frontend on http://localhost:5173 (proxies /api to :8000)
+```
+
+No PHP or Composer is needed on the host.
+
+| What                     | URL                                |
+| ------------------------ | ---------------------------------- |
+| App                      | http://localhost:5173              |
+| API                      | http://localhost:8000/api          |
+| Swagger UI               | http://localhost:8000/api/doc      |
+| OpenAPI JSON (live)      | http://localhost:8000/api/doc.json |
+
+## OpenAPI schema
+
+The contract is generated from the code (ADR 0006) and **committed at
+[`openapi.json`](openapi.json)** in the repository root. `make openapi` regenerates it
+and the typed frontend client (`frontend/src/api/generated/`, via orval);
+`make openapi-check` / `make client-check` fail when either drifts from the code.
+
+## Quality gates
+
+| Command             | What                                                                           |
+| ------------------- | ------------------------------------------------------------------------------ |
+| `npm test`          | Jest unit + component tests                                                    |
+| `npm run lint`      | ESLint                                                                         |
+| `npm run format:check` | Prettier                                                                    |
+| `npm run typecheck` | TypeScript (app + tooling configs)                                             |
+| `make be-check`     | PHP-CS-Fixer, PHPStan (max), PHPUnit against PostgreSQL, OpenAPI drift         |
+| `make fe-check`     | the four npm gates above + generated-client drift                              |
+| `make e2e`          | Playwright against the prod stack (+ session cookie flag check)                |
+| `make check`        | all of the above; CI (`.github/workflows/ci.yml`) runs the same on every push  |
+
+`make help` lists every target (`make up`, `make dev` for live backend editing,
+`make sh`, `make down`, …). All PHP tooling runs inside the `php` container.
+If `npx playwright install` cannot download browsers on your machine, point Playwright
+at an installed Chrome: `CHROME_PATH=/path/to/chrome make e2e`.
+
+## Layout
+
+```
+compose.yaml, compose.dev.yaml, Makefile, openapi.json
+backend/    Symfony app — vertical slices per use case (src/Todo/CreateTodo/…, ADR 0007)
+frontend/   React app — npm workspace; file-based routes in src/routes (ADR 0011)
+docs/       ADRs, specs, implementation plans
+```
+
+## Deliberate deviations from the brief / scaffold
+
+- **npm workspace layout**: the scaffold moved to `frontend/`; the root `package.json`
+  proxies every brief command (`npm start`, `npm test`, …), so they work from the root.
+- **shadcn/ui (Base UI) + Tailwind instead of Chakra UI**: the prototype's hand-off note
+  recommending Chakra UI v3 was read and taken seriously. We diverge because shadcn
+  copies the components into our code (`frontend/src/components/ui/`) — they are
+  customised directly instead of through a theme/recipe API, with no CSS-in-JS
+  runtime — while Base UI still provides accessible behaviour. See ADR 0009.
+- **Design tokens moved to CSS**: `src/theme/tokens.ts` became
+  `frontend/src/styles/theme.css` (Tailwind `@theme`), the native format of the chosen
+  styling solution (ADR 0010).
+- **First and last name at registration**: needed for the greeting and the avatar
+  initials shown in the prototype.
+- **Edit in quick actions**: the brief lists delete and complete; the prototype's menu
+  also has Edit, so it stays.
+- **Log out button** in the top bar (not in the prototype; required by the brief).
+- `tsconfig.json` is unchanged except for the `@/*` path alias; tooling configs are
+  type-checked by an extra `tsconfig.node.json`.
+
+---
+
 > Quick Overview
 > **The repository**
 > A React scaffold built on Vite with TypeScript. There is no backend
@@ -13,7 +93,7 @@
 > But submit only code you own: in the interview you will extend this exact
 > project live.
 
-![Zentask](./src/assets/readme/banner.png)
+![Zentask](./frontend/src/assets/readme/banner.png)
 
 ## Backend
 
