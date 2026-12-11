@@ -33,5 +33,9 @@ Code must pass eslint, prettier and typecheck:
 
 ## Before you start
 
+- Read `docs/README.md` (ADRs, MVP spec, implementation plans). Implementation follows
+  `docs/plans/2026-12-11-mvp/` — see its README "Workflow" (branch `feat/mvp`, one commit
+  per task, no PRs, screenshots at the end).
+
 - Read README.md
 - Read prototype/index.html

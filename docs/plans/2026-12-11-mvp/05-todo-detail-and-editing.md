@@ -147,8 +147,10 @@ test_requires_session_and_csrf()
 
 **Files:**
 
-- Create: `frontend/e2e/todo-flow.spec.ts`, `frontend/e2e/isolation.spec.ts`
-- Modify: `README.md` (final pass)
+- Create: `frontend/e2e/todo-flow.spec.ts`, `frontend/e2e/isolation.spec.ts`, `frontend/e2e/screenshots.spec.ts`,
+  `docs/screenshots/*.png`
+- Modify: `README.md` (final pass), `Makefile` (`screenshots`), Playwright config
+  (`grepInvert: /@screenshots/` for `make e2e`)
 
 - [ ] **Step 1: Write E2E**
 
@@ -169,3 +171,6 @@ test_requires_session_and_csrf()
       `npm install && npm start`; walk the brief's checklist in a browser; `npm test`;
       `npm run lint && npm run format:check && npm run typecheck`. Expected: every box
       ticks; remove the clone.
+- [ ] **Step 7: Screenshots** — `make screenshots` (stack up) — Expected: the ten PNGs in
+      `docs/screenshots/`; open each and check it matches the prototype. Commit
+      `docs: app screenshots`; push `feat/mvp`; stop and report (see README "Workflow").

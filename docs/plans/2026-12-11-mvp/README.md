@@ -3,15 +3,37 @@
 One plan per feature of [`docs/specs/2026-12-11-mvp/`](../../specs/2026-12-11-mvp/README.md),
 executed strictly in order. Each plan ends with a working, submittable app.
 
-| Plan                                                        | Spec                                                           | Branch                  |
-| ----------------------------------------------------------- | -------------------------------------------------------------- | ----------------------- |
-| [01-foundation](01-foundation.md)                           | [01](../../specs/2026-12-11-mvp/01-foundation.md)              | `feat/01-foundation`    |
-| [02-accounts-and-sessions](02-accounts-and-sessions.md)     | [02](../../specs/2026-12-11-mvp/02-accounts-and-sessions.md)   | `feat/02-accounts`      |
-| [03-todo-creation-and-keys](03-todo-creation-and-keys.md)   | [03](../../specs/2026-12-11-mvp/03-todo-creation-and-keys.md)  | `feat/03-todo-creation` |
-| [04-todo-list](04-todo-list.md)                             | [04](../../specs/2026-12-11-mvp/04-todo-list.md)               | `feat/04-todo-list`     |
-| [05-todo-detail-and-editing](05-todo-detail-and-editing.md) | [05](../../specs/2026-12-11-mvp/05-todo-detail-and-editing.md) | `feat/05-todo-detail`   |
+| Plan                                                        | Spec                                                           |
+| ----------------------------------------------------------- | -------------------------------------------------------------- |
+| [01-foundation](01-foundation.md)                           | [01](../../specs/2026-12-11-mvp/01-foundation.md)              |
+| [02-accounts-and-sessions](02-accounts-and-sessions.md)     | [02](../../specs/2026-12-11-mvp/02-accounts-and-sessions.md)   |
+| [03-todo-creation-and-keys](03-todo-creation-and-keys.md)   | [03](../../specs/2026-12-11-mvp/03-todo-creation-and-keys.md)  |
+| [04-todo-list](04-todo-list.md)                             | [04](../../specs/2026-12-11-mvp/04-todo-list.md)               |
+| [05-todo-detail-and-editing](05-todo-detail-and-editing.md) | [05](../../specs/2026-12-11-mvp/05-todo-detail-and-editing.md) |
 
-Each branch starts from `main` after the previous one is merged.
+## Workflow
+
+- **One branch `feat/mvp`** from `main` for all five plans. No pull requests.
+- **One commit per task** (the commit step of each task), pushed after every task, so
+  progress is visible remotely. Never squash, rebase published commits or force-push.
+- After plan 05: run `make screenshots` and commit the images (see below), push, and stop.
+  The author reviews the branch and the screenshots, then merges `feat/mvp` into `main`
+  with a merge commit (no squash). The agent never merges.
+- If the `superpowers` skills named in the plan headers are not available, execute the
+  plan task by task directly: write the failing test, run it, implement, run the gates,
+  commit.
+- If a step cannot be completed (environment limits, an ADR conflict), commit what is
+  done, write the blocker into `docs/plans/2026-12-11-mvp/BLOCKERS.md`, push, and stop.
+
+### Screenshots
+
+`frontend/e2e/screenshots.spec.ts` (tagged `@screenshots`, excluded from `make e2e`;
+`make screenshots` runs only it against the prod stack) registers a user "Anette Black",
+creates three todos (one with a long description, one completed) and saves full-page PNGs
+at 1280×800 to `docs/screenshots/`: `01-login.png`, `02-register.png`, `03-list.png`,
+`04-list-empty.png` (separate fresh user), `05-quick-actions.png` (menu open),
+`06-detail.png`, `07-new.png`, `08-edit.png`, `09-not-found.png`,
+`10-form-errors.png` (empty submit). Add it in plan 05 Task 4.
 
 ## Global constraints (apply to every task of every plan)
 
