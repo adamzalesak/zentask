@@ -52,6 +52,12 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
 
     public function loadUserByIdentifier(string $identifier): User
     {
+        // Only a well-formed username can name a user: PostgreSQL would cut "anette\0zz" at
+        // the NUL and find "anette", while login throttling counts it as another username.
+        if (1 !== preg_match('/'.User::USERNAME_PATTERN.'/D', $identifier)) {
+            throw new UserNotFoundException();
+        }
+
         return $this->findByUsername($identifier) ?? throw new UserNotFoundException();
     }
 

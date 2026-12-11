@@ -40,8 +40,9 @@ final readonly class RegisterHandler
         );
         $this->users->add($user);
 
-        // Flush before publishing: reactions insert rows referencing the user by its
-        // scalar id, so Doctrine cannot order those inserts itself (ADR 0016).
+        // Flush before publishing: a duplicate username surfaces here as UsernameTaken
+        // (409, also when two registrations race), and the reactions (ADR 0016) then run
+        // against a user that is already persisted.
         try {
             $this->users->flush();
         } catch (UniqueConstraintViolationException $e) {

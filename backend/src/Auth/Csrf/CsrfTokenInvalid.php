@@ -13,14 +13,4 @@ final class CsrfTokenInvalid extends ProblemException
     {
         return ProblemType::CsrfTokenInvalid;
     }
-
-    public function status(): int
-    {
-        return 403;
-    }
-
-    public function title(): string
-    {
-        return 'Missing or invalid CSRF token';
-    }
 }

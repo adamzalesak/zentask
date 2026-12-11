@@ -8,5 +8,3 @@ import {safeRedirect} from './safe-redirect';
 export const loginSearchSchema = z.object({
   redirect: z.string().transform(safeRedirect).optional().catch(undefined),
 });
-
-export type LoginSearch = z.infer<typeof loginSearchSchema>;

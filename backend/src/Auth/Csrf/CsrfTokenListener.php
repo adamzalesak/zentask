@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Auth\Csrf;
 
+use App\Shared\Http\ApiPath;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -19,7 +20,6 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 final readonly class CsrfTokenListener
 {
     public const HEADER = 'X-CSRF-Token';
-    private const UNSAFE_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
 
     public function __construct(private CsrfTokenManagerInterface $tokens)
     {
@@ -29,8 +29,8 @@ final readonly class CsrfTokenListener
     {
         $request = $event->getRequest();
         if (!$event->isMainRequest()
-            || !str_starts_with($request->getPathInfo(), '/api/')
-            || !\in_array($request->getMethod(), self::UNSAFE_METHODS, true)) {
+            || !ApiPath::matches($request->getPathInfo())
+            || $request->isMethodSafe()) {
             return;
         }
 

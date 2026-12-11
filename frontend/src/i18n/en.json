@@ -50,7 +50,7 @@
   "list.completed": "Completed",
   "list.empty.title": "You are amazing!",
   "list.empty.text": "There is no more task to do.",
-  "list.moreActions": "More actions",
+  "list.moreActions": "More actions for {{title}}",
   "todo.complete": "Complete",
   "todo.markIncomplete": "Mark as incomplete",
   "todo.delete": "Delete",

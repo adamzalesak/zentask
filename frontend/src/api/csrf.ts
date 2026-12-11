@@ -4,8 +4,8 @@ import {isAbortError, networkError, responseToApiError} from './api-error';
 /*
  * The CSRF token lives in module memory only (never in storage, ADR 0004). Fetched
  * lazily before the first unsafe request; concurrent callers share one request.
- * Uses raw fetch on purpose: the generated client goes through the mutator, which
- * itself needs the token.
+ * Uses raw fetch on purpose: the generated client imports the mutator (http.ts), which
+ * imports this module — calling the generated client here would be an import cycle.
  */
 
 let token: string | null = null;

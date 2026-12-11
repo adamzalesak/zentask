@@ -20,6 +20,6 @@ final readonly class UnauthenticatedEntryPoint implements AuthenticationEntryPoi
 
     public function start(Request $request, ?AuthenticationException $authException = null): Response
     {
-        return $this->problems->create(ProblemType::Unauthenticated, Response::HTTP_UNAUTHORIZED, 'Authentication required');
+        return $this->problems->forType(ProblemType::Unauthenticated);
     }
 }

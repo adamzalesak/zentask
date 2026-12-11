@@ -5,7 +5,7 @@
 
 ## Context
 
-The MVP's forms (`AuthForm`, `TodoForm`) are hand-written with `useState` and hand-written
+The MVP's forms (the auth form and `TodoForm`) are hand-written with `useState` and hand-written
 checks: "empty after trim" plus limits (title ≤ 200, description ≤ 5000) copied from the
 backend. The copies can silently drift from the server's constraints — the exact problem
 ADR 0006 solved for types (code-first OpenAPI → orval). Search params (`?redirect=`) are
@@ -41,10 +41,12 @@ The backend constraints already reach the contract: Nelmio exports Symfony `Leng
     trims (`NotBlank(normalizer: trim)` has no OpenAPI equivalent),
   - lengths in code points,
   - user-facing messages through i18next.
-    It never restates a limit. A guard test lists every generated body constraint and
-    fails when the contract gains one the forms do not use.
+
+  It never restates a limit. A guard test lists every generated body constraint and fails
+  when the contract gains one the forms do not use.
+
 - **TanStack Form** (`@tanstack/react-form`) for form state: it accepts Zod directly as a
-  Standard Schema validator (`validators: {onSubmit: schema}`), is type-safe end to end,
+  Standard Schema validator (`validators: {onDynamic: schema}` with `revalidateLogic()`), is type-safe end to end,
   and belongs to the same ecosystem as Router and Query. Client rules run with
   `revalidateLogic()` (on submit, then on every change), so a message disappears only
   once the field is fixed. **Server errors live outside TanStack Form's error map**
@@ -55,7 +57,7 @@ The backend constraints already reach the contract: Nelmio exports Symfony `Leng
   form-level message, and nothing blocks submitting again. `toFieldErrors()` stays the
   single mapping from Problem Details.
 - **Search params** use Zod in TanStack Router's `validateSearch` (`/login`'s `redirect`);
-  the open-redirect rule stays a refinement with its existing tests.
+  the open-redirect rule is applied by `.transform(safeRedirect)`, which keeps its tests.
 
 ## Rejected
 
@@ -68,9 +70,10 @@ The backend constraints already reach the contract: Nelmio exports Symfony `Leng
 ## Consequences
 
 - New dependencies: `zod` (≥ 3.24, Standard Schema), `@tanstack/react-form`.
-- Symfony `Regex` patterns must be exported **anchored** (`^…$`); an unanchored `pattern`
-  (the current `RegisterInput.username` is `[A-Za-z0-9._-]{3,32}`) validates substrings
-  only. Fix the constraint/attribute so the exported pattern is anchored.
-- `AuthForm` and `TodoForm` are refactored; their behaviour and tests (mandatory message,
-  server violations under fields, disabled submit while pending) stay the same.
+- Exported patterns must be **anchored** (`^…$`): JSON Schema patterns match substrings.
+  Nelmio exports a `Regex` constraint's HTML pattern, which drops the anchors, so the
+  username constraint sets `htmlPattern` from `User::USERNAME_PATTERN`, and the todo key
+  path parameter declares `TodoKey::PATTERN`. A contract test checks every pattern.
+- The forms are `LoginForm`, `RegisterForm` and `TodoForm`; behaviour and copy stayed the
+  same (mandatory message, server violations under fields, disabled submit while pending).
 - Client-side validation remains a convenience; the server remains authoritative.

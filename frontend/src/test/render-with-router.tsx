@@ -32,8 +32,12 @@ export async function renderWithRouter(
   {queryClient = createTestQueryClient()}: {queryClient?: QueryClient} = {}
 ) {
   const rootRoute = createRootRoute({component: Outlet});
+  // The app's pathless layout id, so components typed against it (getRouteApi) resolve.
+  const layoutRoute = createRoute({getParentRoute: () => rootRoute, id: '_authenticated'});
   const routeTree = rootRoute.addChildren([
-    createRoute({getParentRoute: () => rootRoute, path: '/', component: () => <>{ui}</>}),
+    layoutRoute.addChildren([
+      createRoute({getParentRoute: () => layoutRoute, path: '/', component: () => <>{ui}</>}),
+    ]),
     createRoute({getParentRoute: () => rootRoute, path: '$', component: CurrentLocation}),
   ]);
   const router = createRouter({
@@ -44,7 +48,7 @@ export async function renderWithRouter(
 
   const result = render(
     <QueryClientProvider client={queryClient}>
-      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- test router, not the app's */}
+      {/* A test router, not the app's registered one. */}
       <RouterProvider router={router as any} />
     </QueryClientProvider>
   );

@@ -32,4 +32,22 @@ final class ProblemResponseFactory
 
         return new JsonResponse($body, $status, ['Content-Type' => self::CONTENT_TYPE]);
     }
+
+    /** The problem of a type, with the type's status and title. */
+    public function forType(ProblemType $type): JsonResponse
+    {
+        return $this->create($type, $type->status(), $type->title());
+    }
+
+    /** The problem an exception stands for; its (user-safe) message becomes the detail. */
+    public function fromException(ProblemException $problem): JsonResponse
+    {
+        return $this->create(
+            $problem->type(),
+            $problem->status(),
+            $problem->title(),
+            $problem->getMessage(),
+            $problem->violations(),
+        );
+    }
 }

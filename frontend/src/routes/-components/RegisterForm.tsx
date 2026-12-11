@@ -43,6 +43,8 @@ export function RegisterForm({onSubmit}: {onSubmit: (values: RegisterInput) => P
         await onSubmit(value);
       } catch (error) {
         submitErrors.capture(error);
+        // Server errors too: move focus to the first field that has one (or stay).
+        focusFirstInvalid(formRef.current);
       }
     },
   });

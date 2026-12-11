@@ -14,7 +14,7 @@ async function setup(completed = false) {
       onDelete={onDelete}
     />
   );
-  const trigger = await screen.findByRole('button', {name: 'More actions'});
+  const trigger = await screen.findByRole('button', {name: /^More actions for /});
   return {onToggle, onDelete, trigger, ...view};
 }
 

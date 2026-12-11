@@ -6,10 +6,9 @@ namespace App\Todo\CreateTodo;
 
 use App\Shared\Bus\CommandBus;
 use App\User\Domain\UserRepository;
+use Symfony\Component\Console\Attribute\Argument;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputArgument;
-use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -17,26 +16,17 @@ use Symfony\Component\Console\Output\OutputInterface;
  * HTTP, ADR 0007). Used by the key-generation concurrency test.
  */
 #[AsCommand(name: 'app:todo:create', description: 'Create a todo for a user and print its key')]
-final class CreateTodoConsoleCommand extends Command
+final readonly class CreateTodoConsoleCommand
 {
-    public function __construct(private readonly CommandBus $commands, private readonly UserRepository $users)
+    public function __construct(private CommandBus $commands, private UserRepository $users)
     {
-        parent::__construct();
     }
 
-    protected function configure(): void
-    {
-        $this
-            ->addArgument('username', InputArgument::REQUIRED)
-            ->addArgument('title', InputArgument::REQUIRED);
-    }
-
-    protected function execute(InputInterface $input, OutputInterface $output): int
-    {
-        $username = $input->getArgument('username');
-        $title = $input->getArgument('title');
-        \assert(\is_string($username) && \is_string($title));
-
+    public function __invoke(
+        #[Argument] string $username,
+        #[Argument] string $title,
+        OutputInterface $output,
+    ): int {
         $user = $this->users->findByUsername($username);
         if (null === $user) {
             $output->writeln(\sprintf('<error>User "%s" not found.</error>', $username));

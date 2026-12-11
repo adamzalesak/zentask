@@ -25,7 +25,8 @@ All error responses are `application/problem+json` (RFC 9457, successor of RFC 7
 - One `Shared` exception listener produces them (unwrapping Messenger's
   `HandlerFailedException`, ADR 0007).
 - Problem types are stable relative URIs `/problems/<slug>`, defined once in the PHP enum
-  `App\Shared\Problem\ProblemType`. It is exported to OpenAPI as an enum, so the
+  `App\Shared\Problem\ProblemType`, which also carries each type's status and title
+  (exceptions only name their type). It is exported to OpenAPI as an enum, so the
   frontend's type list is generated (ADR 0006) and its message map must cover every type
   to typecheck: `malformed-request` (400), `unauthenticated` (401),
   `invalid-credentials` (401), `forbidden` (403), `csrf-token-invalid` (403),

@@ -14,7 +14,8 @@ disagree, the docs win until an ADR says otherwise.
   state of the system is the code + `openapi.json` + ADRs.
   - [`2026-12-11-mvp/`](specs/2026-12-11-mvp/README.md) — the MVP
 - [`plans/`](plans/) — implementation plans for agents, one per spec feature, same
-  folder naming.
+  folder naming. Like specs, plans are the record of their iteration and are not
+  rewritten: names and paths in them may have changed since.
   - [`2026-12-11-mvp/`](plans/2026-12-11-mvp/README.md)
 
 ## Architecture decision records

@@ -9,7 +9,6 @@ use App\Shared\OpenApi\ProblemResponse;
 use App\Todo\TodoListView;
 use App\User\Domain\User;
 use Nelmio\ApiDocBundle\Attribute\Model;
-use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
@@ -18,6 +17,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 #[Route('/api/todos', name: 'api_todos_list', methods: ['GET'])]
 #[OA\Get(
     operationId: 'listTodos',
+    security: [['session' => []]],
     summary: 'All todos of the logged-in user, ordered by number',
     tags: ['Todos'],
     responses: [
@@ -25,7 +25,6 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
         new ProblemResponse(401, 'Not logged in'),
     ],
 )]
-#[Security(name: 'session')]
 final readonly class ListTodosController
 {
     public function __construct(private QueryBus $queries)

@@ -15,11 +15,6 @@ final class TodoNotFound extends ProblemException
         return ProblemType::NotFound;
     }
 
-    public function status(): int
-    {
-        return 404;
-    }
-
     public function title(): string
     {
         return 'Task not found';

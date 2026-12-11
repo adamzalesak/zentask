@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Api;
 
 use App\Shared\Bus\CommandBus;
+use App\User\Domain\User;
+use App\User\Domain\UserRepository;
 use App\User\Register\RegisterCommand;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -77,6 +79,15 @@ abstract class ApiTestCase extends WebTestCase
         $this->client->loginUser($user);
 
         return $user->getUsername();
+    }
+
+    /** The persisted user with this username (to log in as them again). */
+    protected function user(string $username): User
+    {
+        $user = static::getContainer()->get(UserRepository::class)->findByUsername($username);
+        self::assertNotNull($user);
+
+        return $user;
     }
 
     /**

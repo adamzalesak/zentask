@@ -1,6 +1,9 @@
 # Live editing and all backend quality gates: `make dev`.
 services:
   php:
+    # Its own tag: otherwise the dev image would replace the prod one under the shared
+    # default tag, and a later plain `docker compose up` would start the dev image.
+    image: zentask-php-dev
     build:
       target: dev
     volumes:

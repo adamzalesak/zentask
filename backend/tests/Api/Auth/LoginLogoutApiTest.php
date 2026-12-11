@@ -67,6 +67,7 @@ final class LoginLogoutApiTest extends ApiTestCase
 
         self::assertResponseStatusCodeSame(429);
         self::assertSame('/problems/too-many-login-attempts', $sixth['body']['type']);
+        self::assertResponseHeaderSame('Retry-After', '60');
     }
 
     public function test_old_csrf_token_is_rejected_after_login(): void

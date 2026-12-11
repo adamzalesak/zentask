@@ -10,6 +10,15 @@ namespace App\Todo\Domain;
  */
 final readonly class TodoKey
 {
+    /**
+     * What a key in a URL may look like (letters and digits). Anything else — e.g. a NUL
+     * that PostgreSQL would cut off — is a 404 before any lookup.
+     */
+    public const ROUTE_REQUIREMENT = '[A-Za-z0-9]{1,32}';
+
+    /** The same rule, anchored, for the OpenAPI path parameter (JSON Schema is unanchored). */
+    public const PATTERN = '^'.self::ROUTE_REQUIREMENT.'$';
+
     private function __construct(private string $value)
     {
     }

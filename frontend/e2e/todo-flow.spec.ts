@@ -1,5 +1,13 @@
 import {expect, test} from '@playwright/test';
-import {createTodo, login, logout, register, section} from './helpers';
+import {
+  createTodo,
+  createTodoViaApi,
+  login,
+  logout,
+  register,
+  registerViaApi,
+  section,
+} from './helpers';
 
 test('full flow: create, complete, edit, discard, delete, persist across login', async ({page}) => {
   const username = await register(page);
@@ -96,4 +104,36 @@ test('empty name on edit shows "The field is mandatory" and sends nothing', asyn
 
   await expect(page.getByText('The field is mandatory')).toBeVisible();
   expect(updates).toBe(0);
+});
+
+test('an edit opened by deep link shows the new title on the list right away', async ({page}) => {
+  await registerViaApi(page);
+  await createTodoViaApi(page, 'Old title');
+
+  await page.goto('/todos/ZEN00001/edit');
+  await page.getByLabel(/Task name/).fill('New title');
+  await page.getByRole('button', {name: /Save changes/}).click();
+
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('link', {name: 'New title'})).toBeVisible();
+  await expect(page.getByRole('link', {name: 'Old title'})).toBeHidden();
+});
+
+test('a double click on Delete deletes once, without an error', async ({page}) => {
+  await registerViaApi(page);
+  await createTodoViaApi(page, 'To delete');
+  const deletes: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'DELETE') {
+      deletes.push(request.url());
+    }
+  });
+
+  await page.goto('/todos/ZEN00001');
+  await page.getByRole('button', {name: 'Delete'}).dblclick();
+
+  await expect(page).toHaveURL('/');
+  await expect(page.getByText('You are amazing!')).toBeVisible();
+  await expect(page.getByText(/Task not found|went wrong/)).toBeHidden();
+  expect(deletes).toHaveLength(1);
 });

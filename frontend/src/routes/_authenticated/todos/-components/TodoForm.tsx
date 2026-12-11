@@ -40,6 +40,8 @@ export function TodoForm({initial, submitLabel, cancelLabel, onSubmit}: TodoForm
         await onSubmit(toTodoInput(value));
       } catch (error) {
         submitErrors.capture(error);
+        // Server errors too: move focus to the first field that has one (or stay).
+        focusFirstInvalid(formRef.current);
       }
     },
   });

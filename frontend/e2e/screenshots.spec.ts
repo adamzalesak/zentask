@@ -49,7 +49,10 @@ test('screenshots @screenshots', async ({page, browser}) => {
   ).toBeVisible();
   await shot(page, '03-list');
 
-  await page.getByRole('button', {name: 'More actions'}).first().click();
+  await page
+    .getByRole('button', {name: /^More actions for /})
+    .first()
+    .click();
   await expect(page.getByRole('menu')).toBeVisible();
   await shot(page, '05-quick-actions');
   await page.keyboard.press('Escape');

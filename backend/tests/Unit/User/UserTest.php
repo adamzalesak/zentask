@@ -61,7 +61,7 @@ final class UserTest extends TestCase
         yield 'first name too long' => [str_repeat('a', User::NAME_MAX + 1), 'Black', 'anette', 'firstName'];
         yield 'username too short' => ['Anette', 'Black', 'ab', 'username'];
         yield 'username with a space' => ['Anette', 'Black', 'bad name', 'username'];
-        yield 'username with a trailing newline' => ['Anette', 'Black', "anette\n!", 'username'];
+        yield 'username with a trailing newline' => ['Anette', 'Black', "anette\n", 'username'];
     }
 
     #[DataProvider('invalidRegistrations')]

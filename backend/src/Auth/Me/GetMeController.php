@@ -9,7 +9,6 @@ use App\Shared\Bus\QueryBus;
 use App\Shared\OpenApi\ProblemResponse;
 use App\User\Domain\User;
 use Nelmio\ApiDocBundle\Attribute\Model;
-use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
@@ -18,6 +17,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 #[Route('/api/auth/me', name: 'api_auth_me', methods: ['GET'])]
 #[OA\Get(
     operationId: 'getMe',
+    security: [['session' => []]],
     summary: 'The logged-in user',
     tags: ['Auth'],
     responses: [
@@ -25,7 +25,6 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
         new ProblemResponse(401, 'Not logged in'),
     ],
 )]
-#[Security(name: 'session')]
 final readonly class GetMeController
 {
     public function __construct(private QueryBus $queries)

@@ -14,16 +14,6 @@ final class UsernameTaken extends ProblemException
         return ProblemType::UsernameTaken;
     }
 
-    public function status(): int
-    {
-        return 409;
-    }
-
-    public function title(): string
-    {
-        return 'Username is already taken';
-    }
-
     public function violations(): array
     {
         return [['field' => 'username', 'message' => 'This username is already taken.']];

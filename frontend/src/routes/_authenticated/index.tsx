@@ -5,7 +5,7 @@ import {buttonVariants} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import {formatToday} from './-lib/format-today';
 import {meQueryOptions} from '@/lib/me-query';
-import {TodoList} from './-components/TodoList';
+import {ADD_TASK_ID, TodoList} from './-components/TodoList';
 import {listTodosQueryOptions} from './-lib/list-todos-query';
 import i18n from '@/i18n/i18n';
 import {pageTitle} from '@/lib/page-title';
@@ -32,7 +32,7 @@ function ListPage() {
           </h1>
           <p className="text-small text-text-tertiary">{formatToday(new Date())}</p>
         </div>
-        <Link to="/todos/new" className={buttonVariants({variant: 'primary'})}>
+        <Link id={ADD_TASK_ID} to="/todos/new" className={buttonVariants({variant: 'primary'})}>
           {t('home.addTask')} <span aria-hidden="true">+</span>
         </Link>
       </div>

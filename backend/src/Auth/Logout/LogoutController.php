@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Auth\Logout;
 
 use App\Shared\OpenApi\ProblemResponse;
-use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -17,6 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/api/auth/logout', name: 'api_auth_logout', methods: ['POST'])]
 #[OA\Post(
     operationId: 'logout',
+    security: [['csrf' => []]],
     summary: 'Log out (destroys the session)',
     tags: ['Auth'],
     responses: [
@@ -24,7 +24,6 @@ use Symfony\Component\Routing\Attribute\Route;
         new ProblemResponse(403, 'Missing or invalid CSRF token'),
     ],
 )]
-#[Security(name: 'csrf')]
 final readonly class LogoutController
 {
     public function __invoke(): Response

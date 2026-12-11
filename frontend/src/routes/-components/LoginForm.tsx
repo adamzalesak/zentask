@@ -28,6 +28,8 @@ export function LoginForm({onSubmit}: {onSubmit: (values: LoginInput) => Promise
         await onSubmit(value);
       } catch (error) {
         submitErrors.capture(error);
+        // Server errors too: move focus to the first field that has one (or stay).
+        focusFirstInvalid(formRef.current);
       }
     },
   });

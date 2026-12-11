@@ -65,6 +65,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     private static function name(string $field, string $value): string
     {
+        // PostgreSQL cuts strings at NUL: the stored value would differ from the accepted one.
+        if (str_contains($value, "\0")) {
+            throw new InvalidUser($field, 'This value must not contain NUL characters.');
+        }
         $value = trim($value);
         if ('' === $value) {
             throw new InvalidUser($field, 'This value should not be blank.');

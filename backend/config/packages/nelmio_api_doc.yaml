@@ -1,4 +1,7 @@
 nelmio_api_doc:
+    # Swagger UI from the bundle's own assets (installed into public/), not an unpinned CDN.
+    html_config:
+        assets_mode: bundle
     documentation:
         info:
             title: Zentask API
