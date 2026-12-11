@@ -10,7 +10,9 @@ import {
   type TodoListView,
   type TodoView,
 } from '@/api/generated/zentask';
+import {phpTrim} from '@/lib/form-schemas';
 import {getErrorMessage} from '@/lib/get-error-message';
+import {sessionEpoch} from '@/lib/session';
 import {listTodosQueryOptions} from '../-lib/list-todos-query';
 
 /*
@@ -31,7 +33,28 @@ function listKey() {
   return listTodosQueryOptions().queryKey;
 }
 
-type Snapshot = {list?: TodoListView; detail?: TodoView};
+/**
+ * What a mutation changed, so it can be undone: only this todo (and where it was in the
+ * list), never the whole list — other todos may change meanwhile. The epoch ties it to the
+ * session it was taken in.
+ */
+type Snapshot = {epoch: number; item?: TodoView; index: number; detail?: TodoView};
+
+async function takeSnapshot(queryClient: QueryClient, key: string): Promise<Snapshot> {
+  const detailKey = getGetTodoQueryKey(key);
+  await Promise.all([
+    queryClient.cancelQueries({queryKey: listKey()}),
+    queryClient.cancelQueries({queryKey: detailKey}),
+  ]);
+  const items = queryClient.getQueryData<TodoListView>(listKey())?.items ?? [];
+  const index = items.findIndex((t) => t.key === key);
+  return {
+    epoch: sessionEpoch(),
+    item: index >= 0 ? items[index] : undefined,
+    index,
+    detail: queryClient.getQueryData<TodoView>(detailKey),
+  };
+}
 
 /** Applies `patch` to the todo in the list and detail caches; returns the snapshot. */
 async function patchTodo(
@@ -39,23 +62,27 @@ async function patchTodo(
   key: string,
   patch: (todo: TodoView) => TodoView
 ): Promise<Snapshot> {
-  const detailKey = getGetTodoQueryKey(key);
-  await Promise.all([
-    queryClient.cancelQueries({queryKey: listKey()}),
-    queryClient.cancelQueries({queryKey: detailKey}),
-  ]);
-  const list = queryClient.getQueryData<TodoListView>(listKey());
-  const detail = queryClient.getQueryData<TodoView>(detailKey);
-  if (list) {
-    queryClient.setQueryData<TodoListView>(listKey(), {
-      ...list,
-      items: list.items.map((t) => (t.key === key ? patch(t) : t)),
-    });
+  const snapshot = await takeSnapshot(queryClient, key);
+  queryClient.setQueryData<TodoListView>(listKey(), (list) =>
+    list ? {...list, items: list.items.map((t) => (t.key === key ? patch(t) : t))} : list
+  );
+  queryClient.setQueryData<TodoView>(getGetTodoQueryKey(key), (detail) =>
+    detail ? patch(detail) : detail
+  );
+  return snapshot;
+}
+
+/** Puts this todo back as it was; any other todo keeps its current state. */
+function restoreItem(items: TodoView[], snapshot: Snapshot): TodoView[] {
+  const {item, index} = snapshot;
+  if (!item) {
+    return items;
   }
-  if (detail) {
-    queryClient.setQueryData<TodoView>(detailKey, patch(detail));
+  if (items.some((t) => t.key === item.key)) {
+    return items.map((t) => (t.key === item.key ? item : t));
   }
-  return {list, detail};
+  const at = Math.min(index, items.length);
+  return [...items.slice(0, at), item, ...items.slice(at)];
 }
 
 function rollback(
@@ -64,10 +91,15 @@ function rollback(
   snapshot: Snapshot | undefined,
   error: unknown
 ) {
-  if (snapshot?.list) {
-    queryClient.setQueryData(listKey(), snapshot.list);
+  // The session was reset meanwhile (logout, expired session): the cache belongs to
+  // nobody now, so writing the old user's data back would leak it to the next one.
+  if (!snapshot || snapshot.epoch !== sessionEpoch()) {
+    return;
   }
-  if (snapshot?.detail) {
+  queryClient.setQueryData<TodoListView>(listKey(), (list) =>
+    list ? {...list, items: restoreItem(list.items, snapshot)} : list
+  );
+  if (snapshot.detail) {
     queryClient.setQueryData(getGetTodoQueryKey(key), snapshot.detail);
   }
   toast.error(getErrorMessage(error));
@@ -126,22 +158,13 @@ export function useDeleteTodoMutation(key: string) {
     mutation: {
       ...todoScope(key),
       onMutate: async () => {
-        const detailKey = getGetTodoQueryKey(key);
-        await Promise.all([
-          queryClient.cancelQueries({queryKey: listKey()}),
-          queryClient.cancelQueries({queryKey: detailKey}),
-        ]);
-        const list = queryClient.getQueryData<TodoListView>(listKey());
-        const detail = queryClient.getQueryData<TodoView>(detailKey);
-        if (list) {
-          queryClient.setQueryData<TodoListView>(listKey(), {
-            ...list,
-            items: list.items.filter((t) => t.key !== key),
-          });
-        }
+        const snapshot = await takeSnapshot(queryClient, key);
+        queryClient.setQueryData<TodoListView>(listKey(), (list) =>
+          list ? {...list, items: list.items.filter((t) => t.key !== key)} : list
+        );
         // Drop the detail entirely so nothing refetches a todo that is being deleted.
-        queryClient.removeQueries({queryKey: detailKey, exact: true});
-        return {list, detail};
+        queryClient.removeQueries({queryKey: getGetTodoQueryKey(key), exact: true});
+        return snapshot;
       },
       onError: (error, _variables, snapshot) => rollback(queryClient, key, snapshot, error),
       onSettled: () => refreshWhenIdle(queryClient),
@@ -159,8 +182,8 @@ export function useUpdateTodoMutation(key: string) {
       onMutate: ({data: {title, description}}) =>
         patchTodo(queryClient, key, (t) => ({
           ...t,
-          title: title.trim(),
-          description: description?.trim() || null,
+          title: phpTrim(title),
+          description: phpTrim(description ?? '') || null,
           updatedAt: new Date().toISOString(),
         })),
       onError: (error, _variables, snapshot) => rollback(queryClient, key, snapshot, error),

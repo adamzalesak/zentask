@@ -5,6 +5,7 @@ import {QueryClientProvider} from '@tanstack/react-query';
 import {RouterProvider} from '@tanstack/react-router';
 import {Toaster} from '@/components/ui/sonner';
 import {createQueryClient} from '@/lib/query-client';
+import {resetSession} from '@/lib/session';
 import {createAppRouter} from '@/router';
 import './i18n/i18n';
 import './styles/theme.css';
@@ -17,7 +18,7 @@ const queryClient = createQueryClient({
     if (pathname === '/login') {
       return;
     }
-    queryClient.clear();
+    resetSession(queryClient);
     void router.navigate({to: '/login', search: {redirect: href}, replace: true});
   },
 });

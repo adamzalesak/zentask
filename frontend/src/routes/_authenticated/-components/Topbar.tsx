@@ -2,11 +2,11 @@ import {useQueryClient} from '@tanstack/react-query';
 import {useNavigate} from '@tanstack/react-router';
 import {useTranslation} from 'react-i18next';
 import {toast} from 'sonner';
-import {resetCsrfToken} from '@/api/csrf';
 import {useLogout, type UserView} from '@/api/generated/zentask';
 import {Logo} from '@/components/Logo';
 import {Button} from '@/components/ui/button';
 import {getErrorMessage} from '@/lib/get-error-message';
+import {resetSession} from '@/lib/session';
 import {initials} from '../-lib/initials';
 
 /** Prototype `.top`: logo, avatar with initials, full name — plus "Log out". */
@@ -18,8 +18,7 @@ export function Topbar({user}: {user: UserView}) {
     mutation: {
       onSuccess: async () => {
         // The session is gone server-side: drop every cached response and the token.
-        queryClient.clear();
-        resetCsrfToken();
+        resetSession(queryClient);
         await navigate({to: '/login', replace: true});
       },
       onError: (error) => toast.error(getErrorMessage(error)),
