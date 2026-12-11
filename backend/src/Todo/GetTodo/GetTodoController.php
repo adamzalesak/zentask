@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Todo\GetTodo;
 
 use App\Shared\Bus\QueryBus;
-use App\Shared\OpenApi\ProblemView;
+use App\Shared\OpenApi\ProblemResponse;
 use App\Todo\TodoView;
 use App\User\Domain\User;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -22,8 +22,8 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
     tags: ['Todos'],
     responses: [
         new OA\Response(response: 200, description: 'The todo', content: new Model(type: TodoView::class)),
-        new OA\Response(response: 401, description: 'Not logged in', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
-        new OA\Response(response: 404, description: 'No such todo of this user', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
+        new ProblemResponse(401, 'Not logged in'),
+        new ProblemResponse(404, 'No such todo of this user'),
     ],
 )]
 final readonly class GetTodoController

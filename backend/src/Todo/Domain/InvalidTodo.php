@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Todo\Domain;
 
 use App\Shared\Problem\ProblemException;
+use App\Shared\Problem\ProblemType;
 
 /** A todo invariant was violated; surfaces as 422 with a field violation. */
 final class InvalidTodo extends ProblemException
@@ -24,9 +25,9 @@ final class InvalidTodo extends ProblemException
         return new self('description', $reason);
     }
 
-    public function slug(): string
+    public function type(): ProblemType
     {
-        return 'validation-failed';
+        return ProblemType::ValidationFailed;
     }
 
     public function status(): int

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Auth\Login;
 
 use App\Auth\UserView;
-use App\Shared\OpenApi\ProblemView;
+use App\Shared\OpenApi\ProblemResponse;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
@@ -25,11 +25,11 @@ use Symfony\Component\Routing\Attribute\Route;
     tags: ['Auth'],
     responses: [
         new OA\Response(response: 200, description: 'Logged in (session cookie set)', content: new Model(type: UserView::class)),
-        new OA\Response(response: 400, description: 'Missing field or invalid JSON', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
-        new OA\Response(response: 401, description: 'Invalid credentials', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
-        new OA\Response(response: 403, description: 'Missing or invalid CSRF token', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
-        new OA\Response(response: 415, description: 'Not a JSON request', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
-        new OA\Response(response: 429, description: 'Too many login attempts', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
+        new ProblemResponse(400, 'Missing field or invalid JSON'),
+        new ProblemResponse(401, 'Invalid credentials'),
+        new ProblemResponse(403, 'Missing or invalid CSRF token'),
+        new ProblemResponse(415, 'Not a JSON request'),
+        new ProblemResponse(429, 'Too many login attempts'),
     ],
 )]
 #[Security(name: 'csrf')]

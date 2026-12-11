@@ -36,6 +36,15 @@ describe('getErrorMessage', () => {
     expect(getErrorMessage(apiError(status, type))).toBe(message);
   });
 
+  it('explains a forbidden action and a generic rate limit', () => {
+    expect(getErrorMessage(apiError(403, ProblemType.forbidden))).toBe(
+      'You are not allowed to do that.'
+    );
+    expect(getErrorMessage(apiError(429, ProblemType.tooManyRequests))).toBe(
+      'Too many requests. Please wait a moment and try again.'
+    );
+  });
+
   it('falls back by status for an unknown problem type', () => {
     expect(getErrorMessage(apiError(503, 'about:blank'))).toBe(
       'Something went wrong on our side. Please try again.'

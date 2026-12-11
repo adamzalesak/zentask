@@ -1,18 +1,29 @@
-/** Problem types the API can answer with (ADR 0013), plus the client-side `network`. */
+import type {ProblemType as ApiProblemType} from './generated/zentask';
+
+/** The client-side type of a request that never got an answer (`status 0`). */
+export const NETWORK = 'network';
+
+/**
+ * Readable aliases of the problem types. The list itself is generated from the backend's
+ * enum (ADR 0013); `satisfies` makes a typo or a removed type a type error.
+ */
 export const ProblemType = {
-  network: 'network',
+  network: NETWORK,
   malformedRequest: '/problems/malformed-request',
   methodNotAllowed: '/problems/method-not-allowed',
   unsupportedMediaType: '/problems/unsupported-media-type',
   validationFailed: '/problems/validation-failed',
   unauthenticated: '/problems/unauthenticated',
   invalidCredentials: '/problems/invalid-credentials',
+  forbidden: '/problems/forbidden',
   csrfTokenInvalid: '/problems/csrf-token-invalid',
   notFound: '/problems/not-found',
   usernameTaken: '/problems/username-taken',
   tooManyLoginAttempts: '/problems/too-many-login-attempts',
+  tooManyRequests: '/problems/too-many-requests',
+  httpError: '/problems/http-error',
   internalError: '/problems/internal-error',
-} as const;
+} as const satisfies Record<string, ApiProblemType | typeof NETWORK>;
 
 export type Violation = {field: string; message: string};
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Todo\CreateTodo;
 
 use App\Shared\Bus\CommandBus;
-use App\Shared\OpenApi\ProblemView;
+use App\Shared\OpenApi\ProblemResponse;
 use App\Todo\TodoInput;
 use App\Todo\TodoView;
 use App\User\Domain\User;
@@ -31,9 +31,11 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
             headers: [new OA\Header(header: 'Location', description: '/api/todos/{key}', schema: new OA\Schema(type: 'string'))],
             content: new Model(type: TodoView::class),
         ),
-        new OA\Response(response: 401, description: 'Not logged in', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
-        new OA\Response(response: 403, description: 'Missing or invalid CSRF token', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
-        new OA\Response(response: 422, description: 'Validation failed', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
+        new ProblemResponse(400, 'Malformed JSON body'),
+        new ProblemResponse(415, 'Body is not JSON'),
+        new ProblemResponse(401, 'Not logged in'),
+        new ProblemResponse(403, 'Missing or invalid CSRF token'),
+        new ProblemResponse(422, 'Validation failed'),
     ],
 )]
 final readonly class CreateTodoController
@@ -42,7 +44,7 @@ final readonly class CreateTodoController
     {
     }
 
-    public function __invoke(#[CurrentUser] User $user, #[MapRequestPayload] TodoInput $input): JsonResponse
+    public function __invoke(#[CurrentUser] User $user, #[MapRequestPayload(acceptFormat: 'json')] TodoInput $input): JsonResponse
     {
         $todo = $this->commands->dispatch(new CreateTodoCommand($user->getId(), $input->title, $input->description));
 

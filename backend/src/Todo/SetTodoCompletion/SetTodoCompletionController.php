@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Todo\SetTodoCompletion;
 
 use App\Shared\Bus\CommandBus;
-use App\Shared\OpenApi\ProblemView;
+use App\Shared\OpenApi\ProblemResponse;
 use App\Todo\TodoView;
 use App\User\Domain\User;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -23,10 +23,12 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
     tags: ['Todos'],
     responses: [
         new OA\Response(response: 200, description: 'The updated todo', content: new Model(type: TodoView::class)),
-        new OA\Response(response: 401, description: 'Not logged in', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
-        new OA\Response(response: 403, description: 'Missing or invalid CSRF token', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
-        new OA\Response(response: 404, description: 'No such todo of this user', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
-        new OA\Response(response: 422, description: 'Validation failed', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
+        new ProblemResponse(400, 'Malformed JSON body'),
+        new ProblemResponse(415, 'Body is not JSON'),
+        new ProblemResponse(401, 'Not logged in'),
+        new ProblemResponse(403, 'Missing or invalid CSRF token'),
+        new ProblemResponse(404, 'No such todo of this user'),
+        new ProblemResponse(422, 'Validation failed'),
     ],
 )]
 final readonly class SetTodoCompletionController
@@ -35,7 +37,7 @@ final readonly class SetTodoCompletionController
     {
     }
 
-    public function __invoke(string $key, #[CurrentUser] User $user, #[MapRequestPayload] CompletionInput $input): JsonResponse
+    public function __invoke(string $key, #[CurrentUser] User $user, #[MapRequestPayload(acceptFormat: 'json')] CompletionInput $input): JsonResponse
     {
         return new JsonResponse($this->commands->dispatch(new SetTodoCompletionCommand($user->getId(), $key, $input->completed)));
     }

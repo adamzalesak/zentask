@@ -29,14 +29,33 @@ import type {
 
 import { customFetch } from '../http';
 import type { ErrorType } from '../http';
+export type ProblemType = typeof ProblemType[keyof typeof ProblemType];
+
+
+export const ProblemType = {
+  '/problems/malformed-request': '/problems/malformed-request',
+  '/problems/unauthenticated': '/problems/unauthenticated',
+  '/problems/invalid-credentials': '/problems/invalid-credentials',
+  '/problems/forbidden': '/problems/forbidden',
+  '/problems/csrf-token-invalid': '/problems/csrf-token-invalid',
+  '/problems/not-found': '/problems/not-found',
+  '/problems/method-not-allowed': '/problems/method-not-allowed',
+  '/problems/username-taken': '/problems/username-taken',
+  '/problems/unsupported-media-type': '/problems/unsupported-media-type',
+  '/problems/validation-failed': '/problems/validation-failed',
+  '/problems/too-many-login-attempts': '/problems/too-many-login-attempts',
+  '/problems/too-many-requests': '/problems/too-many-requests',
+  '/problems/http-error': '/problems/http-error',
+  '/problems/internal-error': '/problems/internal-error',
+} as const;
+
 export interface ViolationView {
   field: string;
   message: string;
 }
 
 export interface Problem {
-  /** Stable problem type URI `/problems/<slug>`. */
-  type: string;
+  type: ProblemType;
   title: string;
   status: number;
   /** @nullable */

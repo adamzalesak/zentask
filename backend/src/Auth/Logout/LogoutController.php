@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Auth\Logout;
 
-use App\Shared\OpenApi\ProblemView;
-use Nelmio\ApiDocBundle\Attribute\Model;
+use App\Shared\OpenApi\ProblemResponse;
 use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,7 +21,7 @@ use Symfony\Component\Routing\Attribute\Route;
     tags: ['Auth'],
     responses: [
         new OA\Response(response: 204, description: 'Logged out (also when there was no session)'),
-        new OA\Response(response: 403, description: 'Missing or invalid CSRF token', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
+        new ProblemResponse(403, 'Missing or invalid CSRF token'),
     ],
 )]
 #[Security(name: 'csrf')]

@@ -50,6 +50,63 @@ final class OpenApiContractTest extends ApiTestCase
         );
     }
 
+    public function test_problem_responses_are_documented_as_problem_json(): void
+    {
+        $checked = 0;
+        foreach ($this->operations() as $where => $operation) {
+            foreach (self::stringKeyed(\is_array($operation['responses'] ?? null) ? $operation['responses'] : []) as $status => $response) {
+                if ((int) $status < 400 || !\is_array($response)) {
+                    continue;
+                }
+                $content = \is_array($response['content'] ?? null) ? $response['content'] : [];
+                self::assertSame(['application/problem+json'], array_keys($content), "$where $status");
+                ++$checked;
+            }
+        }
+        self::assertGreaterThan(20, $checked);
+    }
+
+    public function test_endpoints_with_a_json_body_document_400_and_415(): void
+    {
+        $operations = $this->operations();
+        foreach (['POST /api/auth/register', 'POST /api/todos', 'PUT /api/todos/{key}', 'PUT /api/todos/{key}/completion'] as $where) {
+            $responses = $operations[$where]['responses'] ?? null;
+            self::assertIsArray($responses, $where);
+            self::assertArrayHasKey('400', $responses, $where);
+            self::assertArrayHasKey('415', $responses, $where);
+        }
+    }
+
+    public function test_problem_types_are_an_enum_in_the_contract(): void
+    {
+        $type = $this->property($this->schemas(), 'Problem', 'type');
+        $enum = $type['enum'] ?? null;
+        if (null === $enum && isset($type['$ref']) && \is_string($type['$ref'])) {
+            $enum = $this->property(['ProblemType' => ['properties' => ['x' => $this->schemas()[basename($type['$ref'])] ?? null]]], 'ProblemType', 'x')['enum'] ?? null;
+        }
+
+        self::assertIsArray($enum);
+        self::assertContains('/problems/forbidden', $enum);
+        self::assertContains('/problems/csrf-token-invalid', $enum);
+    }
+
+    /** @return array<string, array<mixed>> "METHOD /path" => operation */
+    private function operations(): array
+    {
+        $doc = $this->json('GET', '/api/doc.json')['body'];
+        $paths = \is_array($doc['paths'] ?? null) ? $doc['paths'] : [];
+        $operations = [];
+        foreach (self::stringKeyed($paths) as $path => $methods) {
+            foreach (self::stringKeyed(\is_array($methods) ? $methods : []) as $method => $operation) {
+                if (\is_array($operation)) {
+                    $operations[strtoupper($method).' '.$path] = $operation;
+                }
+            }
+        }
+
+        return $operations;
+    }
+
     /** @return array<string, mixed> */
     private function schemas(): array
     {

@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Auth\Login;
 
 use App\Shared\Problem\ProblemException;
+use App\Shared\Problem\ProblemType;
 
 final class TooManyLoginAttempts extends ProblemException
 {
-    public function slug(): string
+    public function type(): ProblemType
     {
-        return 'too-many-login-attempts';
+        return ProblemType::TooManyLoginAttempts;
     }
 
     public function status(): int

@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Todo\DeleteTodo;
 
 use App\Shared\Bus\CommandBus;
-use App\Shared\OpenApi\ProblemView;
+use App\Shared\OpenApi\ProblemResponse;
 use App\User\Domain\User;
-use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -21,9 +20,9 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
     tags: ['Todos'],
     responses: [
         new OA\Response(response: 204, description: 'Deleted'),
-        new OA\Response(response: 401, description: 'Not logged in', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
-        new OA\Response(response: 403, description: 'Missing or invalid CSRF token', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
-        new OA\Response(response: 404, description: 'No such todo of this user', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
+        new ProblemResponse(401, 'Not logged in'),
+        new ProblemResponse(403, 'Missing or invalid CSRF token'),
+        new ProblemResponse(404, 'No such todo of this user'),
     ],
 )]
 final readonly class DeleteTodoController

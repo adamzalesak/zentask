@@ -31,7 +31,8 @@ security:
 
     # Deny by default under /api: only these endpoints are public.
     access_control:
-        - { path: ^/api/doc, roles: PUBLIC_ACCESS }
+        # Anchored: a prefix rule would make any future /api/doc… route public.
+        - { path: ^/api/doc(\.json)?$, roles: PUBLIC_ACCESS }
         - { path: ^/api/auth/(csrf|login|register|logout)$, roles: PUBLIC_ACCESS }
         - { path: ^/api, roles: IS_AUTHENTICATED }
 

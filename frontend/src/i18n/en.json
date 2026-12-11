@@ -63,5 +63,7 @@
   "todo.edit.pageTitle": "Edit {{title}}",
   "form.tooLong": "Use at most {{max}} characters.",
   "form.tooShort": "Use at least {{min}} characters.",
-  "form.invalidUsername": "Use 3–32 characters: letters, digits, dots, underscores or hyphens."
+  "form.invalidUsername": "Use 3–32 characters: letters, digits, dots, underscores or hyphens.",
+  "errors.forbidden": "You are not allowed to do that.",
+  "errors.tooManyRequests": "Too many requests. Please wait a moment and try again."
 }
