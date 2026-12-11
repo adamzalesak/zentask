@@ -25,6 +25,14 @@ final class OpenApiContractTest extends ApiTestCase
             }
         }
 
+        foreach ($this->operations() as $where => $operation) {
+            foreach (\is_array($operation['parameters'] ?? null) ? $operation['parameters'] : [] as $parameter) {
+                if (\is_array($parameter) && \is_array($parameter['schema'] ?? null) && \is_string($parameter['schema']['pattern'] ?? null)) {
+                    $patterns["$where {$this->parameterName($parameter)}"] = $parameter['schema']['pattern'];
+                }
+            }
+        }
+
         self::assertNotEmpty($patterns);
         foreach ($patterns as $where => $pattern) {
             // JSON Schema patterns are not implicitly anchored: without ^…$ they match substrings.
@@ -91,6 +99,12 @@ final class OpenApiContractTest extends ApiTestCase
         self::assertIsArray($enum);
         self::assertContains('/problems/forbidden', $enum);
         self::assertContains('/problems/csrf-token-invalid', $enum);
+    }
+
+    /** @param array<mixed> $parameter */
+    private function parameterName(array $parameter): string
+    {
+        return \is_string($parameter['name'] ?? null) ? $parameter['name'] : '?';
     }
 
     /** @return array<string, array<mixed>> "METHOD /path" => operation */

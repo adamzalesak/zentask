@@ -26,7 +26,7 @@ final class Version20261211203602 extends AbstractMigration
         $this->addSql('CREATE INDEX IDX_5A0EB6A07E3C61F9 ON todo (owner_id)');
         $this->addSql('CREATE TABLE todo_key_sequence (owner_id UUID NOT NULL, next_number INT NOT NULL, PRIMARY KEY (owner_id))');
         $this->addSql('ALTER TABLE todo ADD CONSTRAINT FK_5A0EB6A07E3C61F9 FOREIGN KEY (owner_id) REFERENCES app_user (id) ON DELETE CASCADE NOT DEFERRABLE');
-        // The sequence maps its owner as a scalar id (ADR 0005); the FK lives only here.
+        // The sequence's owner is its identity (OneToOne to app_user, ADR 0005).
         $this->addSql('ALTER TABLE todo_key_sequence ADD CONSTRAINT fk_todo_key_sequence_owner FOREIGN KEY (owner_id) REFERENCES app_user (id) ON DELETE CASCADE NOT DEFERRABLE');
         // Users registered before this feature get their sequence here.
         $this->addSql('INSERT INTO todo_key_sequence (owner_id, next_number) SELECT id, 1 FROM app_user ON CONFLICT DO NOTHING');

@@ -42,4 +42,21 @@ final class GetTodoApiTest extends ApiTestCase
     {
         self::assertSame(401, $this->json('GET', '/api/todos/ZEN00001')['status']);
     }
+
+    public function test_foreign_key_is_not_found_and_unchanged(): void
+    {
+        $owner = $this->registerAndLogin();
+        $this->createTodo('Secret of A');
+        $this->client->getCookieJar()->clear();
+        $this->registerAndLogin();
+
+        $this->json('GET', '/api/todos/ZEN00001');
+        self::assertResponseStatusCodeSame(404);
+
+        $this->client->getCookieJar()->clear();
+        $this->client->loginUser($this->user($owner));
+        $result = $this->json('GET', '/api/todos/ZEN00001');
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame('Secret of A', $result['body']['title']);
+    }
 }

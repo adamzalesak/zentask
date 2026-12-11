@@ -94,8 +94,11 @@ export const CreateTodoResponse = zod.object({
 /**
  * @summary One todo of the logged-in user, by key (exact, case-sensitive)
  */
+export const getTodoPathKeyRegExp = new RegExp('^[A-Za-z0-9]{1,32}$');
+
+
 export const GetTodoParams = zod.object({
-  "key": zod.string()
+  "key": zod.string().regex(getTodoPathKeyRegExp).describe('Todo key, e.g. ZEN00001')
 })
 
 export const GetTodoResponse = zod.object({
@@ -112,8 +115,11 @@ export const GetTodoResponse = zod.object({
 /**
  * @summary Replace title and description (completion is unchanged)
  */
+export const updateTodoPathKeyRegExp = new RegExp('^[A-Za-z0-9]{1,32}$');
+
+
 export const UpdateTodoParams = zod.object({
-  "key": zod.string()
+  "key": zod.string().regex(updateTodoPathKeyRegExp).describe('Todo key, e.g. ZEN00001')
 })
 
 export const updateTodoBodyTitleMax = 200;
@@ -142,8 +148,11 @@ export const UpdateTodoResponse = zod.object({
 /**
  * @summary Delete a todo (its key is never reused)
  */
+export const deleteTodoPathKeyRegExp = new RegExp('^[A-Za-z0-9]{1,32}$');
+
+
 export const DeleteTodoParams = zod.object({
-  "key": zod.string()
+  "key": zod.string().regex(deleteTodoPathKeyRegExp).describe('Todo key, e.g. ZEN00001')
 })
 
 export const DeleteTodoResponse = zod.void()
@@ -152,8 +161,11 @@ export const DeleteTodoResponse = zod.void()
 /**
  * @summary Mark a todo completed or open again (idempotent)
  */
+export const setTodoCompletionPathKeyRegExp = new RegExp('^[A-Za-z0-9]{1,32}$');
+
+
 export const SetTodoCompletionParams = zod.object({
-  "key": zod.string()
+  "key": zod.string().regex(setTodoCompletionPathKeyRegExp).describe('Todo key, e.g. ZEN00001')
 })
 
 export const SetTodoCompletionBody = zod.object({

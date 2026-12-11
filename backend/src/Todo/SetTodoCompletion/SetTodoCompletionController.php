@@ -6,6 +6,7 @@ namespace App\Todo\SetTodoCompletion;
 
 use App\Shared\Bus\CommandBus;
 use App\Shared\OpenApi\ProblemResponse;
+use App\Todo\Domain\TodoKey;
 use App\Todo\TodoView;
 use App\User\Domain\User;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -15,9 +16,10 @@ use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
-#[Route('/api/todos/{key}/completion', name: 'api_todos_completion', methods: ['PUT'])]
+#[Route('/api/todos/{key}/completion', name: 'api_todos_completion', requirements: ['key' => TodoKey::ROUTE_REQUIREMENT], methods: ['PUT'])]
 #[OA\Put(
     operationId: 'setTodoCompletion',
+    parameters: [new OA\PathParameter(name: 'key', description: 'Todo key, e.g. ZEN00001', schema: new OA\Schema(type: 'string', pattern: TodoKey::PATTERN))],
     summary: 'Mark a todo completed or open again (idempotent)',
     security: [['session' => [], 'csrf' => []]],
     tags: ['Todos'],

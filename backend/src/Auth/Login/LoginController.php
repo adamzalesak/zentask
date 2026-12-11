@@ -7,7 +7,6 @@ namespace App\Auth\Login;
 use App\Auth\UserView;
 use App\Shared\OpenApi\ProblemResponse;
 use Nelmio\ApiDocBundle\Attribute\Model;
-use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
@@ -20,6 +19,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/api/auth/login', name: 'api_auth_login', methods: ['POST'])]
 #[OA\Post(
     operationId: 'login',
+    security: [['csrf' => []]],
     summary: 'Log in',
     requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: new Model(type: LoginInput::class))),
     tags: ['Auth'],
@@ -32,7 +32,6 @@ use Symfony\Component\Routing\Attribute\Route;
         new ProblemResponse(429, 'Too many login attempts'),
     ],
 )]
-#[Security(name: 'csrf')]
 final readonly class LoginController
 {
     public function __invoke(): Response

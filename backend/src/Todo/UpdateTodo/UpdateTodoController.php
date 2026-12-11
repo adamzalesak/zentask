@@ -6,6 +6,7 @@ namespace App\Todo\UpdateTodo;
 
 use App\Shared\Bus\CommandBus;
 use App\Shared\OpenApi\ProblemResponse;
+use App\Todo\Domain\TodoKey;
 use App\Todo\TodoInput;
 use App\Todo\TodoView;
 use App\User\Domain\User;
@@ -16,9 +17,10 @@ use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
-#[Route('/api/todos/{key}', name: 'api_todos_update', methods: ['PUT'])]
+#[Route('/api/todos/{key}', name: 'api_todos_update', requirements: ['key' => TodoKey::ROUTE_REQUIREMENT], methods: ['PUT'])]
 #[OA\Put(
     operationId: 'updateTodo',
+    parameters: [new OA\PathParameter(name: 'key', description: 'Todo key, e.g. ZEN00001', schema: new OA\Schema(type: 'string', pattern: TodoKey::PATTERN))],
     summary: 'Replace title and description (completion is unchanged)',
     security: [['session' => [], 'csrf' => []]],
     tags: ['Todos'],

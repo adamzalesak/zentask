@@ -10,8 +10,9 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
- * Builds the services that validate configuration, so the container entrypoint can stop
- * on bad config (e.g. TODO_KEY_PREFIX) at start instead of every request failing later.
+ * The app-wide configuration check run by the container entrypoint: builds every service
+ * that validates configuration (today the Todo module's KeyFormat), so bad config stops
+ * the container at start instead of every request failing later. New checks join here.
  */
 #[AsCommand(name: 'app:config:check', description: 'Validate application configuration')]
 final readonly class CheckConfigCommand

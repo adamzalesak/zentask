@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Problem;
 
+use App\Shared\Http\ApiPath;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Response;
@@ -45,7 +46,7 @@ final readonly class ApiExceptionListener
 
     public function __invoke(ExceptionEvent $event): void
     {
-        if (!str_starts_with($event->getRequest()->getPathInfo(), '/api')) {
+        if (!ApiPath::matches($event->getRequest()->getPathInfo())) {
             return;
         }
 

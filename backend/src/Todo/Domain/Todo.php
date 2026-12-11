@@ -106,6 +106,10 @@ class Todo
 
     private static function validTitle(string $title): string
     {
+        // PostgreSQL cuts strings at NUL: the stored value would differ from the accepted one.
+        if (str_contains($title, "\0")) {
+            throw InvalidTodo::forTitle('This value must not contain NUL characters.');
+        }
         $title = trim($title);
         if ('' === $title) {
             throw InvalidTodo::forTitle('This value should not be blank.');
@@ -119,6 +123,9 @@ class Todo
 
     private static function validDescription(?string $description): ?string
     {
+        if (null !== $description && str_contains($description, "\0")) {
+            throw InvalidTodo::forDescription('This value must not contain NUL characters.');
+        }
         $description = null === $description ? '' : trim($description);
         if ('' === $description) {
             return null;

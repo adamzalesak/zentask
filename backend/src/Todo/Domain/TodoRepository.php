@@ -31,7 +31,6 @@ class TodoRepository extends ServiceEntityRepository
      */
     public function listByOwner(Uuid $ownerId): array
     {
-        /* @var list<Todo> */
         return $this->findBy(['owner' => $ownerId], ['number' => 'ASC']);
     }
 

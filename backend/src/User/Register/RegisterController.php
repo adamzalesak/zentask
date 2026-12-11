@@ -8,7 +8,6 @@ use App\Auth\UserView;
 use App\Shared\Bus\CommandBus;
 use App\Shared\OpenApi\ProblemResponse;
 use Nelmio\ApiDocBundle\Attribute\Model;
-use Nelmio\ApiDocBundle\Attribute\Security as OASecurity;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -19,6 +18,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/api/auth/register', name: 'api_auth_register', methods: ['POST'])]
 #[OA\Post(
     operationId: 'register',
+    security: [['csrf' => []]],
     summary: 'Create an account and log in',
     tags: ['Auth'],
     responses: [
@@ -30,7 +30,6 @@ use Symfony\Component\Routing\Attribute\Route;
         new ProblemResponse(422, 'Validation failed'),
     ],
 )]
-#[OASecurity(name: 'csrf')]
 final readonly class RegisterController
 {
     public function __construct(private CommandBus $commands, private Security $security)

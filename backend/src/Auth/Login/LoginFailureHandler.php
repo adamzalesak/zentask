@@ -21,11 +21,15 @@ final readonly class LoginFailureHandler implements AuthenticationFailureHandler
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): Response
     {
-        $problem = $exception instanceof TooManyLoginAttemptsAuthenticationException
-            ? new TooManyLoginAttempts()
-            : new InvalidCredentials();
+        if ($exception instanceof TooManyLoginAttemptsAuthenticationException) {
+            $response = $this->toResponse(new TooManyLoginAttempts());
+            $minutes = $exception->getMessageData()['%minutes%'] ?? 1;
+            $response->headers->set('Retry-After', (string) (60 * (\is_int($minutes) ? $minutes : 1)));
 
-        return $this->toResponse($problem);
+            return $response;
+        }
+
+        return $this->toResponse(new InvalidCredentials());
     }
 
     private function toResponse(ProblemException $problem): Response
