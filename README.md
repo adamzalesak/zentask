@@ -76,8 +76,16 @@ docs/       ADRs, specs, implementation plans
 - **Edit in quick actions**: the brief lists delete and complete; the prototype's menu
   also has Edit, so it stays.
 - **Log out button** in the top bar (not in the prototype; required by the brief).
-- `tsconfig.json` is unchanged except for the `@/*` path alias; tooling configs are
-  type-checked by an extra `tsconfig.node.json`.
+- `tsconfig.json` is unchanged except for the `@/*` path alias and dropping the
+  scaffold's `@types/svg.d.ts` (it typed SVG imports as `any`; Vite's own types apply);
+  tooling configs are type-checked by an extra `tsconfig.node.json`.
+- **ESLint config extended, not replaced**: the scaffold's `.eslintrc.json` keeps its rules
+  and gains the TanStack Query/Router, jsx-a11y, Testing Library, jest-dom and
+  Playwright recommended sets.
+- **`react-helmet-async` replaced** by TanStack Router's `head()` + `<HeadContent />`: it
+  only supports React ≤ 18 and needed `overrides` to install.
+- **English only**: the scaffold's browser-language detector set `<html lang>` to the
+  visitor's language on English content, so it was removed.
 - **Task not found** has its own screen (unknown or someone else's key — the API answers
   `404` for both, never `403`), and failed optimistic changes surface as toasts.
 
