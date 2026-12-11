@@ -27,7 +27,7 @@ services:
       database:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "curl -s -o /dev/null http://localhost/"]
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost/api/doc.json"]
       interval: 3s
       timeout: 5s
       retries: 40

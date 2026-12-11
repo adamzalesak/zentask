@@ -1,0 +1,117 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Zentask API",
+        "description": "Session-cookie authenticated REST API of Zentask.\nUnsafe methods (POST, PUT, PATCH, DELETE) require the `X-CSRF-Token` header\n(token from `GET /api/auth/csrf`). Errors are RFC 9457 Problem Details.\n",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/auth/csrf": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Get the CSRF token of the current session",
+                "operationId": "getCsrfToken",
+                "responses": {
+                    "200": {
+                        "description": "The token to send as `X-CSRF-Token` on unsafe requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CsrfTokenView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "ViolationView": {
+                "required": [
+                    "field",
+                    "message"
+                ],
+                "properties": {
+                    "field": {
+                        "type": "string",
+                        "example": "title"
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "This value should not be blank."
+                    }
+                },
+                "type": "object"
+            },
+            "Problem": {
+                "required": [
+                    "type",
+                    "title",
+                    "status"
+                ],
+                "properties": {
+                    "type": {
+                        "description": "Stable problem type URI `/problems/<slug>`.",
+                        "type": "string",
+                        "example": "/problems/validation-failed"
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "Validation failed"
+                    },
+                    "status": {
+                        "type": "integer",
+                        "example": 422
+                    },
+                    "detail": {
+                        "type": "string",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "violations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ViolationView"
+                        },
+                        "nullable": true,
+                        "default": null
+                    }
+                },
+                "type": "object"
+            },
+            "CsrfTokenView": {
+                "required": [
+                    "token"
+                ],
+                "properties": {
+                    "token": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "session": {
+                "type": "apiKey",
+                "name": "ZENTASK_SESSID",
+                "in": "cookie"
+            },
+            "csrf": {
+                "type": "apiKey",
+                "name": "X-CSRF-Token",
+                "in": "header"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Auth",
+            "description": "Auth"
+        }
+    ]
+}

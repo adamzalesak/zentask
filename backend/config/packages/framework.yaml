@@ -2,11 +2,24 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
-    # Note that the session will be started ONLY if you read or write from it.
-    session: true
+    # Sessions live in PostgreSQL (ADR 0003); the table is created by a migration.
+    session:
+        handler_id: Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler
+        name: ZENTASK_SESSID
+        cookie_path: /
+        cookie_httponly: true
+        cookie_samesite: lax
+        cookie_secure: '%env(bool:SESSION_COOKIE_SECURE)%'
+        gc_maxlifetime: 604800
 
-    #esi: true
-    #fragments: true
+    # Synchronizer token for the API (ADR 0004). Token id `api` is session-bound (stateful).
+    csrf_protection:
+        enabled: true
+
+    # Problem exceptions are client errors (4xx), not incidents.
+    exceptions:
+        App\Shared\Problem\ProblemException:
+            log_level: info
 
 when@test:
     framework:
