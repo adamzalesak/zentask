@@ -49,6 +49,16 @@ final class ApiExceptionListenerTest extends TestCase
         self::assertSame('/problems/test-conflict', $this->body($response)['type']);
     }
 
+    public function test_handler_failure_is_unwrapped_before_logging(): void
+    {
+        $conflict = new TestConflict();
+        $event = $this->event(new HandlerFailedException(new Envelope(new \stdClass()), [$conflict]), '/api/x');
+
+        (new ApiExceptionListener(new ProblemResponseFactory(), false))->unwrapHandlerFailure($event);
+
+        self::assertSame($conflict, $event->getThrowable());
+    }
+
     public function test_not_found_http_exception_maps_to_not_found(): void
     {
         $response = $this->handle(new NotFoundHttpException('No route found'));

@@ -1,0 +1,97 @@
+import {expect, test} from '@playwright/test';
+import {createTodo, login, logout, register, section} from './helpers';
+
+test('full flow: create, complete, edit, discard, delete, persist across login', async ({page}) => {
+  const username = await register(page);
+  await expect(page.getByText('You are amazing!')).toBeVisible();
+
+  await createTodo(page, 'First');
+  await createTodo(page, 'Second', 'Line one\nLine two');
+  await expect(page.getByText('ZEN00001')).toBeVisible();
+  await expect(page.getByText('ZEN00002')).toBeVisible();
+
+  await page.getByRole('checkbox', {name: 'Toggle First'}).click();
+  await expect(section(page, 'Completed').getByRole('link', {name: 'First'})).toBeVisible();
+
+  // Detail, then edit the title.
+  await page.getByRole('link', {name: 'Second'}).click();
+  await expect(page).toHaveURL('/todos/ZEN00002');
+  await expect(page.getByRole('heading', {name: 'Second'})).toBeVisible();
+  await expect(page.getByText('Line one')).toBeVisible();
+  await page.getByRole('link', {name: /Edit/}).click();
+  await expect(page).toHaveURL('/todos/ZEN00002/edit');
+  await page.getByLabel(/Task name/).fill('Second (edited)');
+  await page.getByRole('button', {name: /Save changes/}).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('link', {name: 'Second (edited)'})).toBeVisible();
+
+  // Discard leaves it unchanged.
+  await page.getByRole('link', {name: 'Second (edited)'}).click();
+  await page.getByRole('link', {name: /Edit/}).click();
+  await page.getByLabel(/Task name/).fill('Should not be saved');
+  await page.getByRole('link', {name: 'Discard changes'}).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('link', {name: 'Second (edited)'})).toBeVisible();
+
+  // Toggle on detail is reflected on the list.
+  await page.getByRole('link', {name: 'Second (edited)'}).click();
+  await page.getByRole('button', {name: 'Mark as completed'}).click();
+  await expect(page.getByRole('button', {name: 'Mark as incomplete'})).toBeVisible();
+  await page.getByRole('button', {name: 'Mark as incomplete'}).click();
+  await expect(page.getByRole('button', {name: 'Mark as completed'})).toBeVisible();
+
+  // Delete from detail: back on the list, and the deleted todo is never fetched again.
+  const detailFetches: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'GET' && request.url().endsWith('/api/todos/ZEN00002')) {
+      detailFetches.push(request.url());
+    }
+  });
+  await page.getByRole('button', {name: 'Delete'}).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('link', {name: 'Second (edited)'})).toBeHidden();
+  await page.waitForTimeout(500);
+  expect(detailFetches).toEqual([]);
+
+  await logout(page);
+  await login(page, username);
+  await expect(section(page, 'Completed').getByRole('link', {name: 'First'})).toBeVisible();
+  await expect(page.getByRole('link', {name: /Second/})).toBeHidden();
+});
+
+test('deep link and refresh load the detail by key; a missing key is "Task not found"', async ({
+  page,
+}) => {
+  await register(page);
+  await createTodo(page, 'Deep linked');
+
+  await page.goto('/todos/ZEN00001');
+  await expect(page.getByRole('heading', {name: 'Deep linked'})).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', {name: 'Deep linked'})).toBeVisible();
+
+  await page.goto('/todos/ZEN99999');
+  await expect(page.getByRole('heading', {name: 'Task not found'})).toBeVisible();
+  await page.goto('/todos/zen00001');
+  await expect(page.getByRole('heading', {name: 'Task not found'})).toBeVisible();
+  await page.getByRole('link', {name: 'Back to tasks'}).click();
+  await expect(page).toHaveURL('/');
+});
+
+test('empty name on edit shows "The field is mandatory" and sends nothing', async ({page}) => {
+  await register(page);
+  await createTodo(page, 'Keep me');
+  await page.goto('/todos/ZEN00001/edit');
+
+  let updates = 0;
+  page.on('request', (request) => {
+    if (request.method() === 'PUT') {
+      updates += 1;
+    }
+  });
+  await page.getByLabel(/Task name/).fill('   ');
+  await page.getByRole('button', {name: /Save changes/}).click();
+
+  await expect(page.getByText('The field is mandatory')).toBeVisible();
+  expect(updates).toBe(0);
+});

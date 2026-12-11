@@ -15,12 +15,12 @@ npm install && npm start # frontend on http://localhost:5173 (proxies /api to :8
 
 No PHP or Composer is needed on the host.
 
-| What                     | URL                                |
-| ------------------------ | ---------------------------------- |
-| App                      | http://localhost:5173              |
-| API                      | http://localhost:8000/api          |
-| Swagger UI               | http://localhost:8000/api/doc      |
-| OpenAPI JSON (live)      | http://localhost:8000/api/doc.json |
+| What                | URL                                 |
+| ------------------- | ----------------------------------- |
+| App                 | http://localhost:5173               |
+| API (e.g.)          | http://localhost:8000/api/auth/csrf |
+| Swagger UI          | http://localhost:8000/api/doc       |
+| OpenAPI JSON (live) | http://localhost:8000/api/doc.json  |
 
 ## OpenAPI schema
 
@@ -31,16 +31,19 @@ and the typed frontend client (`frontend/src/api/generated/`, via orval);
 
 ## Quality gates
 
-| Command             | What                                                                           |
-| ------------------- | ------------------------------------------------------------------------------ |
-| `npm test`          | Jest unit + component tests                                                    |
-| `npm run lint`      | ESLint                                                                         |
-| `npm run format:check` | Prettier                                                                    |
-| `npm run typecheck` | TypeScript (app + tooling configs)                                             |
-| `make be-check`     | PHP-CS-Fixer, PHPStan (max), PHPUnit against PostgreSQL, OpenAPI drift         |
-| `make fe-check`     | the four npm gates above + generated-client drift                              |
-| `make e2e`          | Playwright against the prod stack (+ session cookie flag check)                |
-| `make check`        | all of the above; CI (`.github/workflows/ci.yml`) runs the same on every push  |
+| Command                | What                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| `npm test`             | Jest unit + component tests                                                   |
+| `npm run lint`         | ESLint                                                                        |
+| `npm run format:check` | Prettier                                                                      |
+| `npm run typecheck`    | TypeScript (app + tooling configs)                                            |
+| `make be-check`        | PHP-CS-Fixer, PHPStan (max), PHPUnit against PostgreSQL, OpenAPI drift        |
+| `make fe-check`        | the four npm gates above + generated-client drift                             |
+| `make e2e`             | Playwright against the prod stack (+ session cookie flag check)               |
+| `make check`           | all of the above; CI (`.github/workflows/ci.yml`) runs the same on every push |
+
+Screenshots of every screen are in [`docs/screenshots/`](docs/screenshots/)
+(`make screenshots` regenerates them).
 
 `make help` lists every target (`make up`, `make dev` for live backend editing,
 `make sh`, `make down`, …). All PHP tooling runs inside the `php` container.
@@ -75,6 +78,8 @@ docs/       ADRs, specs, implementation plans
 - **Log out button** in the top bar (not in the prototype; required by the brief).
 - `tsconfig.json` is unchanged except for the `@/*` path alias; tooling configs are
   type-checked by an extra `tsconfig.node.json`.
+- **Task not found** has its own screen (unknown or someone else's key — the API answers
+  `404` for both, never `403`), and failed optimistic changes surface as toasts.
 
 ---
 

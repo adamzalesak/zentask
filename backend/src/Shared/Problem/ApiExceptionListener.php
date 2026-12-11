@@ -21,6 +21,7 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
  * propagation so Symfony's HTML error renderer (priority -128) never runs for /api.
  */
 #[AsEventListener(event: KernelEvents::EXCEPTION, priority: -64)]
+#[AsEventListener(event: KernelEvents::EXCEPTION, method: 'unwrapHandlerFailure', priority: 64)]
 final readonly class ApiExceptionListener
 {
     /** @var array<int, array{string, string}> status => [slug, title] */
@@ -49,6 +50,15 @@ final readonly class ApiExceptionListener
 
         $event->setResponse($this->toResponse(self::unwrap($event->getThrowable())));
         $event->stopPropagation();
+    }
+
+    /**
+     * Runs before error logging (priority 0): a domain exception thrown in a handler is
+     * logged as itself (e.g. a 404 at info level), not as a critical HandlerFailedException.
+     */
+    public function unwrapHandlerFailure(ExceptionEvent $event): void
+    {
+        $event->setThrowable(self::unwrap($event->getThrowable()));
     }
 
     private function toResponse(\Throwable $exception): Response
