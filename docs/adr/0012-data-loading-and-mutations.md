@@ -16,7 +16,8 @@ cache; the router never holds its own copy of server data.
 
 ### Reads
 
-- Route `loader` calls `queryClient.ensureQueryData(xQueryOptions(...))`; the component
+- Route `loader` calls `queryClient.query({...xQueryOptions(...), staleTime: 'static'})` (cached data
+  if present, else fetch — the replacement of the deprecated `ensureQueryData`); the component
   reads with `useSuspenseQuery(sameOptions)` — always defined data, no `isLoading`
   branches in components.
 - `defaultPreload: 'intent'` — hovering/focusing a link preloads the route's data.

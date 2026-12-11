@@ -11,7 +11,10 @@ import {TodoErrorComponent} from './-components/TodoErrorComponent';
 
 export const Route = createFileRoute('/_authenticated/todos/$key/edit')({
   loader: ({context, params}) =>
-    context.queryClient.ensureQueryData(todoOptions(context.queryClient, params.key)),
+    context.queryClient.query({
+      ...todoOptions(context.queryClient, params.key),
+      staleTime: 'static',
+    }),
   errorComponent: TodoErrorComponent,
   component: EditTodoPage,
 });

@@ -8,7 +8,7 @@ import {Topbar} from './_authenticated/-components/Topbar';
 export const Route = createFileRoute('/_authenticated')({
   beforeLoad: async ({context, location}) => {
     try {
-      await context.queryClient.ensureQueryData(meQueryOptions());
+      await context.queryClient.query({...meQueryOptions(), staleTime: 'static'});
     } catch (error) {
       if (isApiError(error) && error.type === ProblemType.unauthenticated) {
         throw redirect({to: '/login', search: {redirect: location.href}});

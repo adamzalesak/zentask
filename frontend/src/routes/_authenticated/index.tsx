@@ -11,7 +11,8 @@ import {TodoList} from './-components/TodoList';
 import {listTodosQueryOptions} from './-lib/list-todos-query';
 
 export const Route = createFileRoute('/_authenticated/')({
-  loader: ({context}) => context.queryClient.ensureQueryData(listTodosQueryOptions()),
+  loader: ({context}) =>
+    context.queryClient.query({...listTodosQueryOptions(), staleTime: 'static'}),
   component: ListPage,
 });
 
