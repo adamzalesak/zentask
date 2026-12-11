@@ -53,5 +53,10 @@
   "list.moreActions": "More actions",
   "todo.complete": "Complete",
   "todo.markIncomplete": "Mark as incomplete",
-  "todo.delete": "Delete"
+  "todo.delete": "Delete",
+  "todo.markCompleted": "Mark as completed",
+  "todo.detail.noDescription": "No description.",
+  "todo.notFound.title": "Task not found",
+  "todo.notFound.text": "It does not exist or it was deleted.",
+  "todo.notFound.back": "Back to tasks"
 }

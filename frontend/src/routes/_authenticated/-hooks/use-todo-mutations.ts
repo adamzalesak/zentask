@@ -4,6 +4,7 @@ import type {ApiError} from '@/api/api-error';
 import {
   createTodo,
   deleteTodo,
+  getGetTodoQueryKey,
   setTodoCompletion,
   type TodoInput,
   type TodoListView,
@@ -13,8 +14,9 @@ import {getErrorMessage} from '@/lib/get-error-message';
 import {listTodosQueryOptions} from '../-lib/list-todos-query';
 
 /*
- * Todo mutations (ADR 0012). Create is pessimistic; toggle and delete are optimistic:
- * cancel in-flight reads, snapshot, patch the cache, roll back + toast on error.
+ * Todo mutations (ADR 0012). Create is pessimistic; toggle, update and delete are
+ * optimistic: cancel in-flight reads, snapshot, patch the list and detail caches,
+ * roll back + toast on error.
  *
  * Mutations of one todo share a scope, so they run one after another in click order
  * (their optimistic patches still apply immediately). The list is refreshed only when
@@ -27,23 +29,44 @@ function listKey() {
   return listTodosQueryOptions().queryKey;
 }
 
-type Snapshot = {list?: TodoListView};
+type Snapshot = {list?: TodoListView; detail?: TodoView};
 
-async function patchList(
+/** Applies `patch` to the todo in the list and detail caches; returns the snapshot. */
+async function patchTodo(
   queryClient: QueryClient,
-  patch: (items: TodoView[]) => TodoView[]
+  key: string,
+  patch: (todo: TodoView) => TodoView
 ): Promise<Snapshot> {
-  await queryClient.cancelQueries({queryKey: listKey()});
+  const detailKey = getGetTodoQueryKey(key);
+  await Promise.all([
+    queryClient.cancelQueries({queryKey: listKey()}),
+    queryClient.cancelQueries({queryKey: detailKey}),
+  ]);
   const list = queryClient.getQueryData<TodoListView>(listKey());
+  const detail = queryClient.getQueryData<TodoView>(detailKey);
   if (list) {
-    queryClient.setQueryData<TodoListView>(listKey(), {...list, items: patch(list.items)});
+    queryClient.setQueryData<TodoListView>(listKey(), {
+      ...list,
+      items: list.items.map((t) => (t.key === key ? patch(t) : t)),
+    });
   }
-  return {list};
+  if (detail) {
+    queryClient.setQueryData<TodoView>(detailKey, patch(detail));
+  }
+  return {list, detail};
 }
 
-function rollback(queryClient: QueryClient, snapshot: Snapshot | undefined, error: unknown) {
+function rollback(
+  queryClient: QueryClient,
+  key: string,
+  snapshot: Snapshot | undefined,
+  error: unknown
+) {
   if (snapshot?.list) {
     queryClient.setQueryData(listKey(), snapshot.list);
+  }
+  if (snapshot?.detail) {
+    queryClient.setQueryData(getGetTodoQueryKey(key), snapshot.detail);
   }
   toast.error(getErrorMessage(error));
 }
@@ -81,15 +104,13 @@ export function useSetCompletionMutation(key: string) {
     mutationFn: ({completed}) => setTodoCompletion(key, {completed}),
     onMutate: ({completed}) => {
       const now = new Date().toISOString();
-      return patchList(queryClient, (items) =>
-        items.map((t) =>
-          t.key === key
-            ? {...t, completed, completedAt: completed ? (t.completedAt ?? now) : null}
-            : t
-        )
-      );
+      return patchTodo(queryClient, key, (t) => ({
+        ...t,
+        completed,
+        completedAt: completed ? (t.completedAt ?? now) : null,
+      }));
     },
-    onError: (error, _variables, snapshot) => rollback(queryClient, snapshot, error),
+    onError: (error, _variables, snapshot) => rollback(queryClient, key, snapshot, error),
     onSettled: () => refreshWhenIdle(queryClient),
   });
 }
@@ -100,8 +121,25 @@ export function useDeleteTodoMutation(key: string) {
   return useMutation<void, ApiError, void, Snapshot>({
     ...todoScope(key),
     mutationFn: () => deleteTodo(key),
-    onMutate: () => patchList(queryClient, (items) => items.filter((t) => t.key !== key)),
-    onError: (error, _variables, snapshot) => rollback(queryClient, snapshot, error),
+    onMutate: async () => {
+      const detailKey = getGetTodoQueryKey(key);
+      await Promise.all([
+        queryClient.cancelQueries({queryKey: listKey()}),
+        queryClient.cancelQueries({queryKey: detailKey}),
+      ]);
+      const list = queryClient.getQueryData<TodoListView>(listKey());
+      const detail = queryClient.getQueryData<TodoView>(detailKey);
+      if (list) {
+        queryClient.setQueryData<TodoListView>(listKey(), {
+          ...list,
+          items: list.items.filter((t) => t.key !== key),
+        });
+      }
+      // Drop the detail entirely so nothing refetches a todo that is being deleted.
+      queryClient.removeQueries({queryKey: detailKey, exact: true});
+      return {list, detail};
+    },
+    onError: (error, _variables, snapshot) => rollback(queryClient, key, snapshot, error),
     onSettled: () => refreshWhenIdle(queryClient),
   });
 }

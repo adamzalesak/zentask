@@ -4,7 +4,7 @@ import type {ReactNode} from 'react';
 import {toast} from 'sonner';
 import {ApiError, ProblemType} from '@/api/api-error';
 import * as api from '@/api/generated/zentask';
-import type {TodoListView, TodoView} from '@/api/generated/zentask';
+import {getGetTodoQueryKey, type TodoListView, type TodoView} from '@/api/generated/zentask';
 import {createTestQueryClient} from '@/test/render-with-router';
 import {todo} from '@/test/todo-fixture';
 import {listTodosQueryOptions} from '../-lib/list-todos-query';
@@ -205,5 +205,50 @@ describe('useDeleteTodoMutation', () => {
 
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(cached(queryClient)?.map((t) => t.key)).toEqual(['ZEN00001', 'ZEN00002']);
+  });
+});
+
+describe('detail cache', () => {
+  const detailKey = getGetTodoQueryKey('ZEN00001');
+
+  it('toggle patches the detail too, and rolls it back on failure', async () => {
+    const queryClient = createTestQueryClient();
+    seed(queryClient, [todo('ZEN00001')]);
+    queryClient.setQueryData(detailKey, todo('ZEN00001'));
+    const response = deferred<TodoView>();
+    jest.mocked(api.setTodoCompletion).mockReturnValue(response.promise);
+    const {result} = renderHook(() => useSetCompletionMutation('ZEN00001'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => result.current.mutate({completed: true}));
+    await waitFor(() =>
+      expect(queryClient.getQueryData<TodoView>(detailKey)?.completed).toBe(true)
+    );
+
+    await act(async () => response.reject(serverError()));
+    await waitFor(() =>
+      expect(queryClient.getQueryData<TodoView>(detailKey)?.completed).toBe(false)
+    );
+  });
+
+  it('delete drops the detail query (no refetch of a deleted todo) and restores it on failure', async () => {
+    const queryClient = createTestQueryClient();
+    seed(queryClient, [todo('ZEN00001')]);
+    queryClient.setQueryData(detailKey, todo('ZEN00001'));
+    const response = deferred<void>();
+    jest.mocked(api.deleteTodo).mockReturnValue(response.promise);
+    const {result} = renderHook(() => useDeleteTodoMutation('ZEN00001'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => result.current.mutate());
+    await waitFor(() =>
+      expect(queryClient.getQueryCache().find({queryKey: detailKey})).toBeUndefined()
+    );
+
+    await act(async () => response.reject(serverError()));
+    await waitFor(() => expect(queryClient.getQueryData(detailKey)).toEqual(todo('ZEN00001')));
+    expect(cached(queryClient)?.map((t) => t.key)).toEqual(['ZEN00001']);
   });
 });
