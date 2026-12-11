@@ -3,8 +3,8 @@ import {act, renderHook, waitFor} from '@testing-library/react';
 import type {ReactNode} from 'react';
 import {toast} from 'sonner';
 import {ApiError, ProblemType} from '@/api/api-error';
-import * as api from '@/api/generated/zentask';
 import {getGetTodoQueryKey, type TodoListView, type TodoView} from '@/api/generated/zentask';
+import {customFetch} from '@/api/http';
 import {createTestQueryClient} from '@/test/render-with-router';
 import {todo} from '@/test/todo-fixture';
 import {listTodosQueryOptions} from '../-lib/list-todos-query';
@@ -15,14 +15,8 @@ import {
   useUpdateTodoMutation,
 } from './use-todo-mutations';
 
-jest.mock('@/api/generated/zentask', () => ({
-  ...jest.requireActual('@/api/generated/zentask'),
-  createTodo: jest.fn(),
-  listTodos: jest.fn(),
-  setTodoCompletion: jest.fn(),
-  deleteTodo: jest.fn(),
-  updateTodo: jest.fn(),
-}));
+// The generated hooks call the API through the mutator, so the tests fake the server there.
+jest.mock('@/api/http', () => ({customFetch: jest.fn()}));
 jest.mock('sonner', () => ({toast: {error: jest.fn()}}));
 
 const listKey = listTodosQueryOptions().queryKey;
@@ -52,30 +46,66 @@ function cached(queryClient: QueryClient) {
   return queryClient.getQueryData<TodoListView>(listKey)?.items;
 }
 
+type Responder = (body: unknown) => Promise<unknown>;
+let routes: Array<{method: string; url: string; respond: Responder}> = [];
+
+/** Answers `method url` with the given responses in order (the last one repeats). */
+function on(method: string, url: string, ...responses: Array<Promise<unknown> | Responder>) {
+  let call = 0;
+  routes.push({
+    method,
+    url,
+    respond: (body) => {
+      const next = responses[Math.min(call++, responses.length - 1)];
+      return typeof next === 'function' ? next(body) : next;
+    },
+  });
+}
+
+/** Bodies sent to `method url`, in order. */
+function sent(method: string, url: string): unknown[] {
+  return jest
+    .mocked(customFetch)
+    .mock.calls.filter(([u, init]) => u === url && (init?.method ?? 'GET') === method)
+    .map(([, init]) => (init?.body ? JSON.parse(String(init.body)) : undefined));
+}
+
 beforeEach(() => {
   jest.clearAllMocks();
-  // Refetches after settling never resolve unless a test says otherwise.
-  jest.mocked(api.listTodos).mockImplementation(() => new Promise(() => {}));
+  routes = [];
+  // Anything not routed (e.g. refetches after settling) never resolves.
+  jest.mocked(customFetch).mockImplementation((url, init) => {
+    const method = init?.method ?? 'GET';
+    const route = routes.find((r) => r.url === url && r.method === method);
+    const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+    return (route ? route.respond(body) : new Promise(() => {})) as never;
+  });
 });
+
+const TODOS = '/api/todos';
+const completion = (key: string) => `/api/todos/${key}/completion`;
+const one = (key: string) => `/api/todos/${key}`;
 
 describe('useCreateTodoMutation', () => {
   it('appends the created todo to a loaded list', async () => {
     const queryClient = createTestQueryClient();
     seed(queryClient, [todo('ZEN00001')]);
-    jest.mocked(api.createTodo).mockResolvedValue(todo('ZEN00002'));
+    on('POST', TODOS, Promise.resolve(todo('ZEN00002')));
     const {result} = renderHook(() => useCreateTodoMutation(), {wrapper: wrapper(queryClient)});
 
-    await act(() => result.current.mutateAsync({title: 'Title ZEN00002', description: null}));
+    await act(() =>
+      result.current.mutateAsync({data: {title: 'Title ZEN00002', description: null}})
+    );
 
     expect(cached(queryClient)?.map((t) => t.key)).toEqual(['ZEN00001', 'ZEN00002']);
   });
 
   it('leaves an unloaded list alone', async () => {
     const queryClient = createTestQueryClient();
-    jest.mocked(api.createTodo).mockResolvedValue(todo('ZEN00001'));
+    on('POST', TODOS, Promise.resolve(todo('ZEN00001')));
     const {result} = renderHook(() => useCreateTodoMutation(), {wrapper: wrapper(queryClient)});
 
-    await act(() => result.current.mutateAsync({title: 'x', description: null}));
+    await act(() => result.current.mutateAsync({data: {title: 'x', description: null}}));
 
     expect(queryClient.getQueryData(listKey)).toBeUndefined();
   });
@@ -86,26 +116,26 @@ describe('useSetCompletionMutation', () => {
     const queryClient = createTestQueryClient();
     seed(queryClient, [todo('ZEN00001')]);
     const response = deferred<TodoView>();
-    jest.mocked(api.setTodoCompletion).mockReturnValue(response.promise);
+    on('PUT', completion('ZEN00001'), response.promise);
     const {result} = renderHook(() => useSetCompletionMutation('ZEN00001'), {
       wrapper: wrapper(queryClient),
     });
 
-    act(() => result.current.mutate({completed: true}));
+    act(() => result.current.mutate({key: 'ZEN00001', data: {completed: true}}));
 
     await waitFor(() => expect(cached(queryClient)?.[0].completed).toBe(true));
-    expect(api.setTodoCompletion).toHaveBeenCalledWith('ZEN00001', {completed: true});
+    expect(sent('PUT', completion('ZEN00001'))).toEqual([{completed: true}]);
   });
 
   it('rolls back and shows a toast when the server fails', async () => {
     const queryClient = createTestQueryClient();
     seed(queryClient, [todo('ZEN00001')]);
-    jest.mocked(api.setTodoCompletion).mockRejectedValue(serverError());
+    on('PUT', completion('ZEN00001'), () => Promise.reject(serverError()));
     const {result} = renderHook(() => useSetCompletionMutation('ZEN00001'), {
       wrapper: wrapper(queryClient),
     });
 
-    act(() => result.current.mutate({completed: true}));
+    act(() => result.current.mutate({key: 'ZEN00001', data: {completed: true}}));
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
@@ -120,10 +150,7 @@ describe('useSetCompletionMutation', () => {
     seed(queryClient, [todo('ZEN00001')]);
     const first = deferred<TodoView>();
     const second = deferred<TodoView>();
-    jest
-      .mocked(api.setTodoCompletion)
-      .mockReturnValueOnce(first.promise)
-      .mockReturnValueOnce(second.promise);
+    on('PUT', completion('ZEN00001'), first.promise, second.promise);
     const states: boolean[] = [];
     queryClient.getQueryCache().subscribe(() => {
       const value = cached(queryClient)?.[0].completed;
@@ -135,19 +162,16 @@ describe('useSetCompletionMutation', () => {
       wrapper: wrapper(queryClient),
     });
 
-    act(() => result.current.mutate({completed: true}));
+    act(() => result.current.mutate({key: 'ZEN00001', data: {completed: true}}));
     await waitFor(() => expect(cached(queryClient)?.[0].completed).toBe(true));
-    act(() => result.current.mutate({completed: false}));
+    act(() => result.current.mutate({key: 'ZEN00001', data: {completed: false}}));
     await waitFor(() => expect(cached(queryClient)?.[0].completed).toBe(false));
 
     // Serialized: the second request waits for the first response.
-    expect(api.setTodoCompletion).toHaveBeenCalledTimes(1);
+    expect(sent('PUT', completion('ZEN00001'))).toHaveLength(1);
     await act(async () => first.resolve(todo('ZEN00001', {completed: true})));
-    await waitFor(() => expect(api.setTodoCompletion).toHaveBeenCalledTimes(2));
-    expect(jest.mocked(api.setTodoCompletion).mock.calls.map((c) => c[1])).toEqual([
-      {completed: true},
-      {completed: false},
-    ]);
+    await waitFor(() => expect(sent('PUT', completion('ZEN00001'))).toHaveLength(2));
+    expect(sent('PUT', completion('ZEN00001'))).toEqual([{completed: true}, {completed: false}]);
     await act(async () => second.resolve(todo('ZEN00001', {completed: false})));
 
     await waitFor(() => expect(queryClient.isMutating()).toBe(0));
@@ -160,19 +184,18 @@ describe('useSetCompletionMutation', () => {
     seed(queryClient, [todo('ZEN00001'), todo('ZEN00002')]);
     const first = deferred<TodoView>();
     const second = deferred<TodoView>();
-    jest
-      .mocked(api.setTodoCompletion)
-      .mockImplementation((key) => (key === 'ZEN00001' ? first.promise : second.promise));
+    on('PUT', completion('ZEN00001'), first.promise);
+    on('PUT', completion('ZEN00002'), second.promise);
     const invalidate = jest.spyOn(queryClient, 'invalidateQueries');
-    const one = renderHook(() => useSetCompletionMutation('ZEN00001'), {
+    const firstHook = renderHook(() => useSetCompletionMutation('ZEN00001'), {
       wrapper: wrapper(queryClient),
     });
-    const two = renderHook(() => useSetCompletionMutation('ZEN00002'), {
+    const secondHook = renderHook(() => useSetCompletionMutation('ZEN00002'), {
       wrapper: wrapper(queryClient),
     });
 
-    act(() => one.result.current.mutate({completed: true}));
-    act(() => two.result.current.mutate({completed: true}));
+    act(() => firstHook.result.current.mutate({key: 'ZEN00001', data: {completed: true}}));
+    act(() => secondHook.result.current.mutate({key: 'ZEN00002', data: {completed: true}}));
     await act(async () => first.resolve(todo('ZEN00001', {completed: true})));
     expect(invalidate).not.toHaveBeenCalled();
 
@@ -185,12 +208,12 @@ describe('useDeleteTodoMutation', () => {
   it('removes the todo immediately', async () => {
     const queryClient = createTestQueryClient();
     seed(queryClient, [todo('ZEN00001'), todo('ZEN00002')]);
-    jest.mocked(api.deleteTodo).mockReturnValue(new Promise(() => {}));
+    on('DELETE', one('ZEN00001'), new Promise(() => {}));
     const {result} = renderHook(() => useDeleteTodoMutation('ZEN00001'), {
       wrapper: wrapper(queryClient),
     });
 
-    act(() => result.current.mutate());
+    act(() => result.current.mutate({key: 'ZEN00001'}));
 
     await waitFor(() => expect(cached(queryClient)?.map((t) => t.key)).toEqual(['ZEN00002']));
   });
@@ -198,12 +221,12 @@ describe('useDeleteTodoMutation', () => {
   it('puts the todo back and shows a toast when the server fails', async () => {
     const queryClient = createTestQueryClient();
     seed(queryClient, [todo('ZEN00001'), todo('ZEN00002')]);
-    jest.mocked(api.deleteTodo).mockRejectedValue(serverError());
+    on('DELETE', one('ZEN00001'), () => Promise.reject(serverError()));
     const {result} = renderHook(() => useDeleteTodoMutation('ZEN00001'), {
       wrapper: wrapper(queryClient),
     });
 
-    act(() => result.current.mutate());
+    act(() => result.current.mutate({key: 'ZEN00001'}));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(cached(queryClient)?.map((t) => t.key)).toEqual(['ZEN00001', 'ZEN00002']);
@@ -218,12 +241,12 @@ describe('detail cache', () => {
     seed(queryClient, [todo('ZEN00001')]);
     queryClient.setQueryData(detailKey, todo('ZEN00001'));
     const response = deferred<TodoView>();
-    jest.mocked(api.setTodoCompletion).mockReturnValue(response.promise);
+    on('PUT', completion('ZEN00001'), response.promise);
     const {result} = renderHook(() => useSetCompletionMutation('ZEN00001'), {
       wrapper: wrapper(queryClient),
     });
 
-    act(() => result.current.mutate({completed: true}));
+    act(() => result.current.mutate({key: 'ZEN00001', data: {completed: true}}));
     await waitFor(() =>
       expect(queryClient.getQueryData<TodoView>(detailKey)?.completed).toBe(true)
     );
@@ -239,12 +262,12 @@ describe('detail cache', () => {
     seed(queryClient, [todo('ZEN00001')]);
     queryClient.setQueryData(detailKey, todo('ZEN00001'));
     const response = deferred<void>();
-    jest.mocked(api.deleteTodo).mockReturnValue(response.promise);
+    on('DELETE', one('ZEN00001'), response.promise);
     const {result} = renderHook(() => useDeleteTodoMutation('ZEN00001'), {
       wrapper: wrapper(queryClient),
     });
 
-    act(() => result.current.mutate());
+    act(() => result.current.mutate({key: 'ZEN00001'}));
     await waitFor(() =>
       expect(queryClient.getQueryCache().find({queryKey: detailKey})).toBeUndefined()
     );
@@ -262,31 +285,33 @@ describe('useUpdateTodoMutation', () => {
     const queryClient = createTestQueryClient();
     seed(queryClient, [todo('ZEN00001', {title: 'Old'})]);
     queryClient.setQueryData(detailKey, todo('ZEN00001', {title: 'Old'}));
-    jest.mocked(api.updateTodo).mockReturnValue(new Promise(() => {}));
+    on('PUT', one('ZEN00001'), new Promise(() => {}));
     const {result} = renderHook(() => useUpdateTodoMutation('ZEN00001'), {
       wrapper: wrapper(queryClient),
     });
 
-    act(() => result.current.mutate({title: ' New ', description: 'Text'}));
+    act(() =>
+      result.current.mutate({key: 'ZEN00001', data: {title: ' New ', description: 'Text'}})
+    );
 
     await waitFor(() => expect(cached(queryClient)?.[0].title).toBe('New'));
     expect(queryClient.getQueryData<TodoView>(detailKey)?.title).toBe('New');
     expect(queryClient.getQueryData<TodoView>(detailKey)?.description).toBe('Text');
-    expect(api.updateTodo).toHaveBeenCalledWith('ZEN00001', {title: ' New ', description: 'Text'});
+    expect(sent('PUT', one('ZEN00001'))).toEqual([{title: ' New ', description: 'Text'}]);
   });
 
   it('restores both caches and shows a toast when the todo is gone (404)', async () => {
     const queryClient = createTestQueryClient();
     seed(queryClient, [todo('ZEN00001', {title: 'Old'})]);
     queryClient.setQueryData(detailKey, todo('ZEN00001', {title: 'Old'}));
-    jest
-      .mocked(api.updateTodo)
-      .mockRejectedValue(new ApiError({status: 404, type: ProblemType.notFound, title: ''}));
+    on('PUT', one('ZEN00001'), () =>
+      Promise.reject(new ApiError({status: 404, type: ProblemType.notFound, title: ''}))
+    );
     const {result} = renderHook(() => useUpdateTodoMutation('ZEN00001'), {
       wrapper: wrapper(queryClient),
     });
 
-    act(() => result.current.mutate({title: 'New', description: null}));
+    act(() => result.current.mutate({key: 'ZEN00001', data: {title: 'New', description: null}}));
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith('Task not found. It may have been deleted.')

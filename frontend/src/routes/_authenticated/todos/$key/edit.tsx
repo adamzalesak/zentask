@@ -38,7 +38,7 @@ function EditTodoPage() {
         submitLabel={t('todo.edit.submit')}
         cancelLabel={t('todo.edit.cancel')}
         onSubmit={async (input) => {
-          update.mutate(input);
+          update.mutate({key, data: input});
           await navigate({to: '/'});
         }}
       />

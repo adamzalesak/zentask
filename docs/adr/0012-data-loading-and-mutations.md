@@ -31,6 +31,11 @@ cache; the router never holds its own copy of server data.
 
 ### Writes
 
+- Mutations build on the orval-generated hooks (`useCreateTodo`, `useSetTodoCompletion`,
+  …, ADR 0006): the request, URL and variables (`{key, data}`) come from the contract; app
+  code adds only behaviour (optimistic patches, rollback, scope, invalidation). The mutator
+  exports `ErrorType = ApiError`, so generated hooks are typed with the error actually
+  thrown.
 - **Optimistic updates** for toggle completion, edit and delete: `onMutate` cancels
   in-flight queries, snapshots and patches the cache (list and detail); `onError`
   restores the snapshot **and shows an error toast**; `onSettled` invalidates.

@@ -1,15 +1,13 @@
 /** @jest-environment jsdom */
 import {screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import * as api from '@/api/generated/zentask';
 import * as csrf from '@/api/csrf';
+import {customFetch} from '@/api/http';
 import {renderWithRouter} from '@/test/render-with-router';
 import {Topbar} from './Topbar';
 
-jest.mock('@/api/generated/zentask', () => ({
-  ...jest.requireActual('@/api/generated/zentask'),
-  logout: jest.fn(),
-}));
+// The generated logout hook calls the API through the mutator.
+jest.mock('@/api/http', () => ({customFetch: jest.fn()}));
 
 const user = {username: 'anette', firstName: 'Anette', lastName: 'Black'};
 
@@ -24,8 +22,11 @@ describe('Topbar', () => {
 
   it('logs out: calls the API, clears the cache and the token, goes to /login', async () => {
     const calls: string[] = [];
-    jest.mocked(api.logout).mockImplementation(async () => {
-      calls.push('logout');
+    jest.mocked(customFetch).mockImplementation(async (url, init) => {
+      if (url === '/api/auth/logout' && init?.method === 'POST') {
+        calls.push('logout');
+      }
+      return undefined as never;
     });
     const reset = jest.spyOn(csrf, 'resetCsrfToken').mockImplementation(() => {
       calls.push('resetCsrfToken');

@@ -1,9 +1,9 @@
-import {useMutation, useQueryClient} from '@tanstack/react-query';
+import {useQueryClient} from '@tanstack/react-query';
 import {useNavigate} from '@tanstack/react-router';
 import {useTranslation} from 'react-i18next';
 import {toast} from 'sonner';
 import {resetCsrfToken} from '@/api/csrf';
-import {logout, type UserView} from '@/api/generated/zentask';
+import {useLogout, type UserView} from '@/api/generated/zentask';
 import {Logo} from '@/components/Logo';
 import {Button} from '@/components/ui/button';
 import {getErrorMessage} from '@/lib/get-error-message';
@@ -14,15 +14,16 @@ export function Topbar({user}: {user: UserView}) {
   const {t} = useTranslation();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const logoutMutation = useMutation({
-    mutationFn: () => logout(),
-    onSuccess: async () => {
-      // The session is gone server-side: drop every cached response and the token.
-      queryClient.clear();
-      resetCsrfToken();
-      await navigate({to: '/login', replace: true});
+  const logoutMutation = useLogout({
+    mutation: {
+      onSuccess: async () => {
+        // The session is gone server-side: drop every cached response and the token.
+        queryClient.clear();
+        resetCsrfToken();
+        await navigate({to: '/login', replace: true});
+      },
+      onError: (error) => toast.error(getErrorMessage(error)),
     },
-    onError: (error) => toast.error(getErrorMessage(error)),
   });
 
   return (

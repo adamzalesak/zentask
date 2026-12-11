@@ -25,7 +25,7 @@ function NewTodoPage() {
         submitLabel={t('todo.new.submit')}
         cancelLabel={t('todo.new.cancel')}
         onSubmit={async (input) => {
-          await mutation.mutateAsync(input);
+          await mutation.mutateAsync({data: input});
           await navigate({to: '/'});
         }}
       />
