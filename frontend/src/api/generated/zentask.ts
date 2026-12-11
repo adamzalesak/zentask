@@ -668,6 +668,181 @@ export const useCreateTodo = <TError = Problem,
       return useMutation(getCreateTodoMutationOptions(options), queryClient);
     }
 
+export const getGetTodoUrl = (key: string,) => {
+
+
+
+
+  return `/api/todos/${key}`
+}
+
+/**
+ * @summary One todo of the logged-in user, by key (exact, case-sensitive)
+ */
+export const getTodo = async (key: string, options?: Parameters<typeof customFetch>[1]): Promise<TodoView> => {
+
+  return customFetch<TodoView>(getGetTodoUrl(key),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTodoQueryKey = (key: string,) => {
+    const queryKey = [
+    `/api/todos/${key}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTodo>>, Problem>;
+    }
+
+
+export const getGetTodoQueryOptions = <TData = Awaited<ReturnType<typeof getTodo>>, TError = Problem>(key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTodoQueryKey(key);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTodo>>> = ({ signal }) => getTodo(key, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: key !== null && key !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTodo>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTodo>>, TError> }
+}
+
+export type GetTodoQueryResult = NonNullable<Awaited<ReturnType<typeof getTodo>>>
+export type GetTodoQueryError = Problem
+
+
+/** @summary One todo of the logged-in user, by key (exact, case-sensitive) */
+export function useGetTodo<TData = Awaited<ReturnType<typeof getTodo>>, TError = Problem>(
+ key: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodo>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTodo>>,
+          TError,
+          Awaited<ReturnType<typeof getTodo>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTodo>>, TError> }
+/** @summary One todo of the logged-in user, by key (exact, case-sensitive) */
+export function useGetTodo<TData = Awaited<ReturnType<typeof getTodo>>, TError = Problem>(
+ key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodo>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTodo>>,
+          TError,
+          Awaited<ReturnType<typeof getTodo>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTodo>>, TError> }
+/** @summary One todo of the logged-in user, by key (exact, case-sensitive) */
+export function useGetTodo<TData = Awaited<ReturnType<typeof getTodo>>, TError = Problem>(
+ key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTodo>>, TError> }
+/** @summary One todo of the logged-in user, by key (exact, case-sensitive) */
+export function useGetTodo<TData = Awaited<ReturnType<typeof getTodo>>, TError = Problem>(
+ key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTodo>>, TError> } {
+
+  const queryOptions = getGetTodoQueryOptions(key,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTodo>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateTodoUrl = (key: string,) => {
+
+
+
+
+  return `/api/todos/${key}`
+}
+
+/**
+ * @summary Replace title and description (completion is unchanged)
+ */
+export const updateTodo = async (key: string,
+    todoInput: TodoInput, options?: Parameters<typeof customFetch>[1]): Promise<TodoView> => {
+
+  return customFetch<TodoView>(getUpdateTodoUrl(key),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(todoInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateTodoMutationKey = () => ['updateTodo'] as const;
+
+export const getUpdateTodoMutationOptions = <TError = Problem,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTodo>>, TError,UpdateTodoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateTodo>>, TError,UpdateTodoMutationVariables, TContext> => {
+
+const mutationKey = getUpdateTodoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateTodo>>, UpdateTodoMutationVariables> = (props) => {
+          const {key,data} = props ?? {};
+
+          return  updateTodo(key,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateTodoMutationResult = NonNullable<Awaited<ReturnType<typeof updateTodo>>>
+    export type UpdateTodoMutationBody = TodoInput
+    export type UpdateTodoMutationError = Problem
+    export type UpdateTodoMutationVariables = {key: string;data: TodoInput}
+
+    /** @summary Replace title and description (completion is unchanged) */
+export const useUpdateTodo = <TError = Problem,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTodo>>, TError,UpdateTodoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateTodo>>,
+        TError,
+        UpdateTodoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateTodoMutationOptions(options), queryClient);
+    }
+
 export const getDeleteTodoUrl = (key: string,) => {
 
 
