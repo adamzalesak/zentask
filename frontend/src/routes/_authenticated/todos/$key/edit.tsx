@@ -37,10 +37,9 @@ function EditTodoPage() {
         initial={{title: todo.title, description: todo.description}}
         submitLabel={t('todo.edit.submit')}
         cancelLabel={t('todo.edit.cancel')}
-        pending={false}
-        onSubmit={(values) => {
-          update.mutate(values);
-          void navigate({to: '/'});
+        onSubmit={async (input) => {
+          update.mutate(input);
+          await navigate({to: '/'});
         }}
       />
     </Card>

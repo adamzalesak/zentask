@@ -4,18 +4,18 @@ import {ApiError, ProblemType} from '@/api/api-error';
 import {renderWithRouter} from '@/test/render-with-router';
 import {TodoForm} from './TodoForm';
 
-function setup(props: Partial<Parameters<typeof TodoForm>[0]> = {}) {
-  const onSubmit = jest.fn();
+function setup(
+  props: Partial<Parameters<typeof TodoForm>[0]> = {},
+  onSubmit = jest.fn().mockResolvedValue(undefined)
+) {
   const result = renderWithRouter(
-    <TodoForm
-      submitLabel="Create task"
-      cancelLabel="Cancel"
-      onSubmit={onSubmit}
-      pending={false}
-      {...props}
-    />
+    <TodoForm submitLabel="Create task" cancelLabel="Cancel" onSubmit={onSubmit} {...props} />
   );
   return {onSubmit, result};
+}
+
+async function typeTitle(value: string) {
+  await userEvent.type(await screen.findByLabelText(/Task name/), value);
 }
 
 const nameField = () => screen.getByLabelText(/Task name/);
@@ -49,6 +49,17 @@ describe('TodoForm', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it('accepts 200 emoji: lengths are counted in code points, like the server', async () => {
+    const {onSubmit} = setup();
+    await screen.findByLabelText(/Task name/);
+    await userEvent.click(nameField());
+    await userEvent.paste('😀'.repeat(200));
+
+    await userEvent.click(submit());
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
   it('sends the title untrimmed and an empty description as null', async () => {
     const {onSubmit} = setup();
     await userEvent.type(await screen.findByLabelText(/Task name/), '  Buy milk ');
@@ -75,24 +86,41 @@ describe('TodoForm', () => {
       title: '',
       violations: [{field: 'title', message: 'Too long'}],
     });
-    setup({error});
+    setup({}, jest.fn().mockRejectedValue(error));
+    await typeTitle('Title');
+
+    await userEvent.click(submit());
 
     expect(await screen.findByText('Too long')).toBeVisible();
     expect(nameField()).toHaveAccessibleDescription('Too long');
   });
 
   it('shows other failures as a form-level alert', async () => {
-    setup({error: new ApiError({status: 0, type: ProblemType.network, title: ''})});
+    setup(
+      {},
+      jest.fn().mockRejectedValue(new ApiError({status: 0, type: ProblemType.network, title: ''}))
+    );
+    await typeTitle('Title');
+
+    await userEvent.click(submit());
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Cannot reach the server. Check your connection.'
     );
   });
 
-  it('disables submit while pending', async () => {
-    setup({pending: true});
+  it('disables submit while the submission is pending; a double click submits once', async () => {
+    let resolve: () => void = () => {};
+    const onSubmit = jest.fn(() => new Promise<void>((r) => (resolve = r)));
+    setup({}, onSubmit);
+    await typeTitle('Title');
 
-    expect(await screen.findByRole('button', {name: /Create task/})).toBeDisabled();
+    await userEvent.dblClick(submit());
+
+    expect(submit()).toBeDisabled();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    resolve();
+    await screen.findByRole('button', {name: /Create task/});
   });
 
   it('is prefilled from initial values', async () => {
