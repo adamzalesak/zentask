@@ -31,3 +31,19 @@ export async function logout(page: Page): Promise<void> {
   await page.getByRole('button', {name: 'Log out'}).click();
   await expect(page).toHaveURL(/\/login$/);
 }
+
+/** Creates a todo through the "New task" screen and waits for the list. */
+export async function createTodo(page: Page, title: string, description?: string): Promise<void> {
+  await page.getByRole('link', {name: /Add task/}).click();
+  await page.getByLabel(/Task name/).fill(title);
+  if (description) {
+    await page.getByLabel('Description (Optional)').fill(description);
+  }
+  await page.getByRole('button', {name: /Create task/}).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('link', {name: title, exact: true})).toBeVisible();
+}
+
+export function section(page: Page, name: 'To-do' | 'Completed') {
+  return page.locator('section').filter({has: page.getByRole('heading', {name, exact: true})});
+}

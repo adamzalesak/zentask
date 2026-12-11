@@ -6,7 +6,7 @@ import {buttonVariants} from '@/components/ui/button';
 import {Card} from '@/components/ui/card';
 import {formatToday} from '@/lib/format-today';
 import {meQueryOptions} from '@/lib/me-query';
-import {TodoItem} from './-components/TodoItem';
+import {TodoRow} from './-components/TodoRow';
 import {TodoList} from './-components/TodoList';
 import {listTodosQueryOptions} from './-lib/list-todos-query';
 
@@ -37,12 +37,7 @@ function ListPage() {
           {t('home.addTask')} +
         </Link>
       </div>
-      <TodoList
-        todos={list.items}
-        renderItem={(todo) => (
-          <TodoItem key={todo.key} todo={todo} onToggle={() => {}} actions={null} />
-        )}
-      />
+      <TodoList todos={list.items} renderItem={(todo) => <TodoRow key={todo.key} todo={todo} />} />
     </Card>
   );
 }

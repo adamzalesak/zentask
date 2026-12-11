@@ -49,5 +49,9 @@
   "list.open": "To-do",
   "list.completed": "Completed",
   "list.empty.title": "You are amazing!",
-  "list.empty.text": "There is no more task to do."
+  "list.empty.text": "There is no more task to do.",
+  "list.moreActions": "More actions",
+  "todo.complete": "Complete",
+  "todo.markIncomplete": "Mark as incomplete",
+  "todo.delete": "Delete"
 }

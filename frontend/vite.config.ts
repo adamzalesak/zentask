@@ -20,6 +20,19 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  // Routes are code-split, so Vite's startup scan misses deps used only in lazy chunks;
+  // pre-bundle them to avoid a mid-session re-optimisation (page reload).
+  optimizeDeps: {
+    include: [
+      '@base-ui/react/button',
+      '@base-ui/react/checkbox',
+      '@base-ui/react/menu',
+      'class-variance-authority',
+      'clsx',
+      'tailwind-merge',
+      'sonner',
+    ],
+  },
   server: {
     // Same origin for SPA and API: no CORS, cookies just work (ADR 0004).
     proxy: {
