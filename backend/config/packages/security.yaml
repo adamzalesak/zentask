@@ -17,9 +17,17 @@ security:
             provider: app_users
             entry_point: App\Auth\UnauthenticatedEntryPoint
             json_login:
-                check_path: /api/auth/login
+                check_path: api_auth_login
                 username_path: username
                 password_path: password
+                success_handler: App\Auth\Login\LoginSuccessHandler
+                failure_handler: App\Auth\Login\LoginFailureHandler
+            # 5 attempts per minute per username + IP (ADR 0003).
+            login_throttling:
+                max_attempts: 5
+                interval: '1 minute'
+            logout:
+                path: api_auth_logout
 
     # Deny by default under /api: only these endpoints are public.
     access_control:
