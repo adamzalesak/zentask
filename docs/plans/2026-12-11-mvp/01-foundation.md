@@ -272,7 +272,7 @@ INTEGER NOT NULL)` + index on `sess_lifetime`; cookie settings from Global Const
 - [ ] **Step 5: Failing tests**
 
 ```ts
-expect(formatToday(new Date('2026-12-11T10:00:00Z'))).toBe('11 December 2026');
+expect(formatToday(new Date("2026-12-11T10:00:00Z"))).toBe("11 December 2026");
 // FormField: required → '*' visible; error → text visible and the input has aria-invalid="true"
 // QueryErrorState: shows getErrorMessage(error); user-event click "Try again" → onRetry called once
 ```
@@ -318,19 +318,25 @@ expect(formatToday(new Date('2026-12-11T10:00:00Z'))).toBe('11 December 2026');
 
 ```ts
 // http.test.ts and csrf.test.ts start with /** @jest-environment node */ and mock global.fetch with real Response objects
-test('adds X-CSRF-Token to POST/PUT/DELETE, not to GET');
-test('fetches the token first when none is cached');
-test('two parallel first unsafe requests trigger exactly one /api/auth/csrf fetch');
-test('on 403 /problems/csrf-token-invalid refreshes the token and retries exactly once');
-test('second csrf failure is thrown as ApiError(403)');
-test('problem JSON becomes ApiError with status, type, title, violations');
-test('non-JSON error body becomes ApiError with that status and type "about:blank"');
-test('network failure becomes ApiError with status 0');
-test('204 resolves to undefined');
-// get-error-message: one case per ProblemType + status 0 + plain Error + unknown value
-expect(getErrorMessage(new ApiError({status: 0, type: 'network', title: ''}))).toBe(
-  'Cannot reach the server. Check your connection.'
+test("adds X-CSRF-Token to POST/PUT/DELETE, not to GET");
+test("fetches the token first when none is cached");
+test(
+  "two parallel first unsafe requests trigger exactly one /api/auth/csrf fetch",
 );
+test(
+  "on 403 /problems/csrf-token-invalid refreshes the token and retries exactly once",
+);
+test("second csrf failure is thrown as ApiError(403)");
+test("problem JSON becomes ApiError with status, type, title, violations");
+test(
+  'non-JSON error body becomes ApiError with that status and type "about:blank"',
+);
+test("network failure becomes ApiError with status 0");
+test("204 resolves to undefined");
+// get-error-message: one case per ProblemType + status 0 + plain Error + unknown value
+expect(
+  getErrorMessage(new ApiError({ status: 0, type: "network", title: "" })),
+).toBe("Cannot reach the server. Check your connection.");
 // query-client
 expect(shouldRetry(0, apiError(500))).toBe(true);
 expect(shouldRetry(1, apiError(500))).toBe(false);

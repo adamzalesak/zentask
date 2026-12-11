@@ -34,7 +34,7 @@ describe('createQueryClient', () => {
   });
 });
 
-describe('offline mutations (ADR 0018)', () => {
+describe('offline mutations (ADR 0012)', () => {
   afterEach(() => onlineManager.setOnline(true));
 
   it('fail immediately instead of pausing while the browser is offline', async () => {

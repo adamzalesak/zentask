@@ -18,7 +18,9 @@ All error responses are `application/problem+json` (RFC 9457, successor of RFC 7
   "title": "Validation failed",
   "status": 422,
   "detail": "…",
-  "violations": [{"field": "title", "message": "This value should not be blank."}]
+  "violations": [
+    { "field": "title", "message": "This value should not be blank." }
+  ]
 }
 ```
 
