@@ -26,6 +26,42 @@
                     }
                 }
             }
+        },
+        "/api/auth/me": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "The logged-in user",
+                "operationId": "getMe",
+                "responses": {
+                    "200": {
+                        "description": "The current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserView"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -89,6 +125,25 @@
                 ],
                 "properties": {
                     "token": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "UserView": {
+                "required": [
+                    "username",
+                    "firstName",
+                    "lastName"
+                ],
+                "properties": {
+                    "username": {
+                        "type": "string"
+                    },
+                    "firstName": {
+                        "type": "string"
+                    },
+                    "lastName": {
                         "type": "string"
                     }
                 },
