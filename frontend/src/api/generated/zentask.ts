@@ -58,6 +58,10 @@ export interface TodoInput {
   description?: string | null;
 }
 
+export interface CompletionInput {
+  completed: boolean;
+}
+
 export interface RegisterInput {
   /** @maxLength 50 */
   firstName: string;
@@ -662,6 +666,151 @@ export const useCreateTodo = <TError = Problem,
         TContext
       > => {
       return useMutation(getCreateTodoMutationOptions(options), queryClient);
+    }
+
+export const getDeleteTodoUrl = (key: string,) => {
+
+
+
+
+  return `/api/todos/${key}`
+}
+
+/**
+ * @summary Delete a todo (its key is never reused)
+ */
+export const deleteTodo = async (key: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteTodoUrl(key),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteTodoMutationKey = () => ['deleteTodo'] as const;
+
+export const getDeleteTodoMutationOptions = <TError = Problem,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTodo>>, TError,DeleteTodoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteTodo>>, TError,DeleteTodoMutationVariables, TContext> => {
+
+const mutationKey = getDeleteTodoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteTodo>>, DeleteTodoMutationVariables> = (props) => {
+          const {key} = props ?? {};
+
+          return  deleteTodo(key,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteTodoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTodo>>>
+
+    export type DeleteTodoMutationError = Problem
+    export type DeleteTodoMutationVariables = {key: string}
+
+    /** @summary Delete a todo (its key is never reused) */
+export const useDeleteTodo = <TError = Problem,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTodo>>, TError,DeleteTodoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteTodo>>,
+        TError,
+        DeleteTodoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteTodoMutationOptions(options), queryClient);
+    }
+
+export const getSetTodoCompletionUrl = (key: string,) => {
+
+
+
+
+  return `/api/todos/${key}/completion`
+}
+
+/**
+ * @summary Mark a todo completed or open again (idempotent)
+ */
+export const setTodoCompletion = async (key: string,
+    completionInput: CompletionInput, options?: Parameters<typeof customFetch>[1]): Promise<TodoView> => {
+
+  return customFetch<TodoView>(getSetTodoCompletionUrl(key),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(completionInput)
+  }
+);}
+
+
+
+
+
+export const getSetTodoCompletionMutationKey = () => ['setTodoCompletion'] as const;
+
+export const getSetTodoCompletionMutationOptions = <TError = Problem,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setTodoCompletion>>, TError,SetTodoCompletionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setTodoCompletion>>, TError,SetTodoCompletionMutationVariables, TContext> => {
+
+const mutationKey = getSetTodoCompletionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setTodoCompletion>>, SetTodoCompletionMutationVariables> = (props) => {
+          const {key,data} = props ?? {};
+
+          return  setTodoCompletion(key,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetTodoCompletionMutationResult = NonNullable<Awaited<ReturnType<typeof setTodoCompletion>>>
+    export type SetTodoCompletionMutationBody = CompletionInput
+    export type SetTodoCompletionMutationError = Problem
+    export type SetTodoCompletionMutationVariables = {key: string;data: CompletionInput}
+
+    /** @summary Mark a todo completed or open again (idempotent) */
+export const useSetTodoCompletion = <TError = Problem,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setTodoCompletion>>, TError,SetTodoCompletionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setTodoCompletion>>,
+        TError,
+        SetTodoCompletionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetTodoCompletionMutationOptions(options), queryClient);
     }
 
 export const getRegisterUrl = () => {
