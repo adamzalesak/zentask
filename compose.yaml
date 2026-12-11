@@ -1,0 +1,37 @@
+services:
+  database:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      # Dev-only credentials (local stack, never exposed outside the compose network).
+      POSTGRES_PASSWORD: app
+    volumes:
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "app", "-d", "app"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  php:
+    build:
+      context: ./backend
+      target: prod
+    ports:
+      - "8000:80"
+    environment:
+      APP_ENV: prod
+      DATABASE_URL: postgresql://app:app@database:5432/app?serverVersion=18&charset=utf8
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null http://localhost/"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+      start_period: 10s
+
+volumes:
+  db_data:

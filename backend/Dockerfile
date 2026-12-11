@@ -1,0 +1,40 @@
+# ---- base: FrankenPHP (Caddy + PHP 8.4) with the extensions we need ----
+FROM dunglas/frankenphp:1-php8.4 AS base
+
+RUN install-php-extensions pdo_pgsql opcache zip
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+ENV SERVER_NAME=:80 \
+    COMPOSER_ALLOW_SUPERUSER=1
+
+WORKDIR /app
+
+COPY docker/entrypoint.sh /usr/local/bin/app-entrypoint
+RUN chmod +x /usr/local/bin/app-entrypoint
+
+ENTRYPOINT ["app-entrypoint"]
+CMD ["--config", "/etc/frankenphp/Caddyfile", "--adapter", "caddyfile"]
+
+# ---- dev: code is bind-mounted (compose.dev.yaml) ----
+FROM base AS dev
+
+ENV APP_ENV=dev
+
+# ---- prod: code and vendor/ baked into the image (compose.yaml) ----
+FROM base AS prod
+
+ENV APP_ENV=prod
+
+RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
+COPY composer.json composer.lock symfony.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --no-progress --no-interaction
+
+COPY . .
+RUN rm -f .env.local .env.local.php \
+    && composer dump-autoload --no-dev --classmap-authoritative \
+    && bin/console cache:clear --no-warmup \
+    && bin/console cache:warmup \
+    && bin/console assets:install public \
+    && chown -R www-data:www-data var
