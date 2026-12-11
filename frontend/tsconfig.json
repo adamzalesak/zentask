@@ -21,6 +21,5 @@
     }
   },
   "include": ["./src/**/*"],
-  "exclude": ["node_modules"],
-  "files": ["./@types/svg.d.ts"]
+  "exclude": ["node_modules"]
 }
