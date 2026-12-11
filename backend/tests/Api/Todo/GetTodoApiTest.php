@@ -15,7 +15,7 @@ final class GetTodoApiTest extends ApiTestCase
 
         $result = $this->json('GET', '/api/todos/ZEN00001');
 
-        self::assertSame(200, $result['status']);
+        self::assertResponseStatusCodeSame(200);
         self::assertSame($created, $result['body']);
         self::assertSame("Line one\nLine two", $result['body']['description']);
     }
@@ -27,7 +27,7 @@ final class GetTodoApiTest extends ApiTestCase
 
         $result = $this->json('GET', '/api/todos/zen00001');
 
-        self::assertSame(404, $result['status']);
+        self::assertResponseStatusCodeSame(404);
         self::assertSame('/problems/not-found', $result['body']['type']);
     }
 

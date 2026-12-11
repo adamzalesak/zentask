@@ -7,6 +7,7 @@ import {getGetTodoQueryKey, type TodoListView, type TodoView} from '@/api/genera
 import {customFetch} from '@/api/http';
 import {createTestQueryClient} from '@/test/render-with-router';
 import {todo} from '@/test/todo-fixture';
+import {resetSession} from '@/lib/session';
 import {listTodosQueryOptions} from '../-lib/list-todos-query';
 import {
   useCreateTodoMutation,
@@ -187,20 +188,87 @@ describe('useSetCompletionMutation', () => {
     on('PUT', completion('ZEN00001'), first.promise);
     on('PUT', completion('ZEN00002'), second.promise);
     const invalidate = jest.spyOn(queryClient, 'invalidateQueries');
-    const firstHook = renderHook(() => useSetCompletionMutation('ZEN00001'), {
+    const {result: firstToggle} = renderHook(() => useSetCompletionMutation('ZEN00001'), {
       wrapper: wrapper(queryClient),
     });
-    const secondHook = renderHook(() => useSetCompletionMutation('ZEN00002'), {
+    const {result: secondToggle} = renderHook(() => useSetCompletionMutation('ZEN00002'), {
       wrapper: wrapper(queryClient),
     });
 
-    act(() => firstHook.result.current.mutate({key: 'ZEN00001', data: {completed: true}}));
-    act(() => secondHook.result.current.mutate({key: 'ZEN00002', data: {completed: true}}));
+    act(() => firstToggle.current.mutate({key: 'ZEN00001', data: {completed: true}}));
+    act(() => secondToggle.current.mutate({key: 'ZEN00002', data: {completed: true}}));
     await act(async () => first.resolve(todo('ZEN00001', {completed: true})));
     expect(invalidate).not.toHaveBeenCalled();
 
     await act(async () => second.resolve(todo('ZEN00002', {completed: true})));
     await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe('session safety', () => {
+  it('a rollback after the session was reset writes nothing back', async () => {
+    const queryClient = createTestQueryClient();
+    seed(queryClient, [todo('ZEN00001', {title: 'Secret of user A'})]);
+    queryClient.setQueryData(
+      getGetTodoQueryKey('ZEN00001'),
+      todo('ZEN00001', {title: 'Secret of user A'})
+    );
+    const response = deferred<TodoView>();
+    on('PUT', completion('ZEN00001'), response.promise);
+    const {result} = renderHook(() => useSetCompletionMutation('ZEN00001'), {
+      wrapper: wrapper(queryClient),
+    });
+    act(() => result.current.mutate({key: 'ZEN00001', data: {completed: true}}));
+    await waitFor(() => expect(cached(queryClient)?.[0].completed).toBe(true));
+
+    // Session expires / user logs out while the request is in flight.
+    act(() => resetSession(queryClient));
+    await act(async () =>
+      response.reject(new ApiError({status: 401, type: ProblemType.unauthenticated, title: ''}))
+    );
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(queryClient.getQueryData(listKey)).toBeUndefined();
+    expect(queryClient.getQueryData(getGetTodoQueryKey('ZEN00001'))).toBeUndefined();
+  });
+
+  it('a failed toggle of one todo does not undo a successful toggle of another', async () => {
+    const queryClient = createTestQueryClient();
+    seed(queryClient, [todo('ZEN00001'), todo('ZEN00002')]);
+    const slowFailure = deferred<TodoView>();
+    on('PUT', completion('ZEN00001'), slowFailure.promise);
+    on('PUT', completion('ZEN00002'), Promise.resolve(todo('ZEN00002', {completed: true})));
+    const {result: a} = renderHook(() => useSetCompletionMutation('ZEN00001'), {
+      wrapper: wrapper(queryClient),
+    });
+    const {result: b} = renderHook(() => useSetCompletionMutation('ZEN00002'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => a.current.mutate({key: 'ZEN00001', data: {completed: true}}));
+    act(() => b.current.mutate({key: 'ZEN00002', data: {completed: true}}));
+    await waitFor(() => expect(b.current.isSuccess).toBe(true));
+    await act(async () => slowFailure.reject(serverError()));
+    await waitFor(() => expect(a.current.isError).toBe(true));
+
+    expect(cached(queryClient)?.map((t) => [t.key, t.completed])).toEqual([
+      ['ZEN00001', false],
+      ['ZEN00002', true],
+    ]);
+  });
+
+  it('a failed delete puts the todo back at its position', async () => {
+    const queryClient = createTestQueryClient();
+    seed(queryClient, [todo('ZEN00001'), todo('ZEN00002'), todo('ZEN00003')]);
+    on('DELETE', one('ZEN00002'), () => Promise.reject(serverError()));
+    const {result} = renderHook(() => useDeleteTodoMutation('ZEN00002'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => result.current.mutate({key: 'ZEN00002'}));
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(cached(queryClient)?.map((t) => t.key)).toEqual(['ZEN00001', 'ZEN00002', 'ZEN00003']);
   });
 });
 

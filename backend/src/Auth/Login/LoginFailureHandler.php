@@ -30,6 +30,6 @@ final readonly class LoginFailureHandler implements AuthenticationFailureHandler
 
     private function toResponse(ProblemException $problem): Response
     {
-        return $this->problems->create($problem->slug(), $problem->status(), $problem->title());
+        return $this->problems->create($problem->type(), $problem->status(), $problem->title());
     }
 }

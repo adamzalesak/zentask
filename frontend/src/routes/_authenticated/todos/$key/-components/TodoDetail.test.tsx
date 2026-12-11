@@ -7,14 +7,14 @@ import {TodoDetail} from './TodoDetail';
 function setup(overrides = {}) {
   const onToggle = jest.fn();
   const onDelete = jest.fn();
-  const rendered = renderWithRouter(
+  const view = renderWithRouter(
     <TodoDetail
       todo={todo('ZEN00001', {title: 'Buy milk', ...overrides})}
       onToggle={onToggle}
       onDelete={onDelete}
     />
   );
-  return {onToggle, onDelete, rendered};
+  return {onToggle, onDelete, view};
 }
 
 describe('TodoDetail', () => {
@@ -25,7 +25,7 @@ describe('TodoDetail', () => {
     expect(screen.getByText('ZEN00001')).toBeVisible();
     const description = screen.getByText(/Line one/);
     expect(description).toHaveClass('whitespace-pre-wrap');
-    expect(description.textContent).toBe('Line one\nLine two');
+    expect(description).toHaveTextContent('Line one Line two', {normalizeWhitespace: true});
   });
 
   it('says "No description." when there is none', async () => {

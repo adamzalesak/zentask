@@ -33,7 +33,8 @@ generated `routeTree.gen.ts`).
   the **deepest route that is a common ancestor of all its usages**. The `-` prefix
   excludes these folders from route generation.
 - Only things used across (almost) the whole app go to `src/components/` (and
-  primitives to `src/components/ui/`).
+  primitives to `src/components/ui/`); the same holds for `src/lib/` — utilities used by
+  both the guest routes and the authenticated ones (forms, errors, the query client).
 - Rationale: maximise cohesion, minimise unnecessary coupling; deleting a route deletes
   its private code.
 

@@ -12,11 +12,11 @@ final class RegisterApiTest extends ApiTestCase
     {
         $result = $this->register('anette');
 
-        self::assertSame(201, $result['status']);
+        self::assertResponseStatusCodeSame(201);
         self::assertSame(['username' => 'anette', 'firstName' => 'Anette', 'lastName' => 'Black'], $result['body']);
 
         $me = $this->json('GET', '/api/auth/me');
-        self::assertSame(200, $me['status']);
+        self::assertResponseStatusCodeSame(200);
         self::assertSame('anette', $me['body']['username']);
     }
 
@@ -24,7 +24,7 @@ final class RegisterApiTest extends ApiTestCase
     {
         $result = $this->register('Anette');
 
-        self::assertSame(201, $result['status']);
+        self::assertResponseStatusCodeSame(201);
         self::assertSame('anette', $result['body']['username']);
     }
 
@@ -35,20 +35,20 @@ final class RegisterApiTest extends ApiTestCase
 
         $result = $this->register('ANETTE');
 
-        self::assertSame(409, $result['status']);
+        self::assertResponseStatusCodeSame(409);
         self::assertSame('/problems/username-taken', $result['body']['type']);
     }
 
     public function test_username_with_a_trailing_newline_is_rejected(): void
     {
-        $result = $this->json('POST', '/api/auth/register', [
+        $this->json('POST', '/api/auth/register', [
             'firstName' => 'Anette',
             'lastName' => 'Black',
             'username' => "anette\n",
             'password' => 'password123',
         ]);
 
-        self::assertSame(422, $result['status']);
+        self::assertResponseStatusCodeSame(422);
     }
 
     public function test_register_validates_fields(): void
@@ -60,7 +60,7 @@ final class RegisterApiTest extends ApiTestCase
             'password' => 'short',
         ]);
 
-        self::assertSame(422, $result['status']);
+        self::assertResponseStatusCodeSame(422);
         self::assertSame('/problems/validation-failed', $result['body']['type']);
         self::assertIsArray($result['body']['violations']);
         $fields = [];
@@ -76,7 +76,7 @@ final class RegisterApiTest extends ApiTestCase
     {
         $result = $this->register('anette black');
 
-        self::assertSame(422, $result['status']);
+        self::assertResponseStatusCodeSame(422);
     }
 
     public function test_register_requires_csrf_token(): void
@@ -85,7 +85,7 @@ final class RegisterApiTest extends ApiTestCase
             'firstName' => 'Anette', 'lastName' => 'Black', 'username' => 'anette', 'password' => self::PASSWORD,
         ], csrf: false);
 
-        self::assertSame(403, $result['status']);
+        self::assertResponseStatusCodeSame(403);
         self::assertSame('/problems/csrf-token-invalid', $result['body']['type']);
     }
 

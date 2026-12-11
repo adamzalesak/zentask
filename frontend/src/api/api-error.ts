@@ -1,20 +1,32 @@
-/** Problem types the API can answer with (ADR 0013), plus the client-side `network`. */
+import type {ProblemType as ApiProblemType, ViolationView} from './generated/zentask';
+
+/** The client-side type of a request that never got an answer (`status 0`). */
+export const NETWORK = 'network';
+
+/**
+ * Readable aliases of the problem types. The list itself is generated from the backend's
+ * enum (ADR 0013); `satisfies` makes a typo or a removed type a type error.
+ */
 export const ProblemType = {
-  network: 'network',
+  network: NETWORK,
   malformedRequest: '/problems/malformed-request',
   methodNotAllowed: '/problems/method-not-allowed',
   unsupportedMediaType: '/problems/unsupported-media-type',
   validationFailed: '/problems/validation-failed',
   unauthenticated: '/problems/unauthenticated',
   invalidCredentials: '/problems/invalid-credentials',
+  forbidden: '/problems/forbidden',
   csrfTokenInvalid: '/problems/csrf-token-invalid',
   notFound: '/problems/not-found',
   usernameTaken: '/problems/username-taken',
   tooManyLoginAttempts: '/problems/too-many-login-attempts',
+  tooManyRequests: '/problems/too-many-requests',
+  httpError: '/problems/http-error',
   internalError: '/problems/internal-error',
-} as const;
+} as const satisfies Record<string, ApiProblemType | typeof NETWORK>;
 
-export type Violation = {field: string; message: string};
+/** One field error of a `422` problem (generated from the contract). */
+export type Violation = ViolationView;
 
 type ApiErrorInit = {
   status: number;
@@ -22,6 +34,7 @@ type ApiErrorInit = {
   title: string;
   detail?: string;
   violations?: Violation[];
+  cause?: unknown;
 };
 
 /**
@@ -35,8 +48,8 @@ export class ApiError extends Error {
   readonly detail?: string;
   readonly violations: Violation[];
 
-  constructor({status, type, title, detail, violations = []}: ApiErrorInit) {
-    super(detail || title || `HTTP ${status}`);
+  constructor({status, type, title, detail, violations = [], cause}: ApiErrorInit) {
+    super(detail || title || `HTTP ${status}`, {cause});
     this.name = 'ApiError';
     this.status = status;
     this.type = type;
@@ -88,9 +101,7 @@ export async function responseToApiError(response: Response): Promise<ApiError> 
 }
 
 export function networkError(cause: unknown): ApiError {
-  const error = new ApiError({status: 0, type: ProblemType.network, title: 'Network error'});
-  (error as {cause?: unknown}).cause = cause;
-  return error;
+  return new ApiError({status: 0, type: ProblemType.network, title: 'Network error', cause});
 }
 
 export function isAbortError(error: unknown): boolean {

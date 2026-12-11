@@ -1,7 +1,8 @@
-import {render, screen} from '@testing-library/react';
+import {render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {ApiError, ProblemType} from '@/api/api-error';
-import {AuthForm} from './AuthForm';
+import {LoginForm} from './LoginForm';
+import {RegisterForm} from './RegisterForm';
 
 async function fillRegister(overrides: Partial<Record<string, string>> = {}) {
   const values = {
@@ -19,20 +20,21 @@ async function fillRegister(overrides: Partial<Record<string, string>> = {}) {
 
 const rejecting = (error: unknown) => jest.fn().mockRejectedValue(error);
 
-describe('AuthForm', () => {
+describe('LoginForm and RegisterForm', () => {
   it('register: empty submit marks all four fields mandatory and sends nothing', async () => {
     const onSubmit = jest.fn().mockResolvedValue(undefined);
-    render(<AuthForm mode="register" onSubmit={onSubmit} />);
+    render(<RegisterForm onSubmit={onSubmit} />);
 
     await userEvent.click(screen.getByRole('button', {name: /Register/}));
 
     expect(screen.getAllByText('The field is mandatory')).toHaveLength(4);
     expect(onSubmit).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByLabelText(/First name/)).toHaveFocus());
   });
 
   it('register: whitespace-only names count as empty', async () => {
     const onSubmit = jest.fn().mockResolvedValue(undefined);
-    render(<AuthForm mode="register" onSubmit={onSubmit} />);
+    render(<RegisterForm onSubmit={onSubmit} />);
 
     await userEvent.type(screen.getByLabelText(/First name/), '   ');
     await userEvent.type(screen.getByLabelText(/Last name/), 'Black');
@@ -46,7 +48,7 @@ describe('AuthForm', () => {
 
   it('register: submits the values', async () => {
     const onSubmit = jest.fn().mockResolvedValue(undefined);
-    render(<AuthForm mode="register" onSubmit={onSubmit} />);
+    render(<RegisterForm onSubmit={onSubmit} />);
 
     await userEvent.type(screen.getByLabelText(/First name/), 'Anette');
     await userEvent.type(screen.getByLabelText(/Last name/), 'Black');
@@ -64,7 +66,7 @@ describe('AuthForm', () => {
 
   it('register: validates the username with the anchored pattern from the contract', async () => {
     const onSubmit = jest.fn().mockResolvedValue(undefined);
-    render(<AuthForm mode="register" onSubmit={onSubmit} />);
+    render(<RegisterForm onSubmit={onSubmit} />);
     await fillRegister({username: 'bad name'});
 
     await userEvent.click(screen.getByRole('button', {name: /Register/}));
@@ -77,7 +79,7 @@ describe('AuthForm', () => {
 
   it('register: a taken username shows a form-level alert', async () => {
     const error = new ApiError({status: 409, type: ProblemType.usernameTaken, title: 'Taken'});
-    render(<AuthForm mode="register" onSubmit={rejecting(error)} />);
+    render(<RegisterForm onSubmit={rejecting(error)} />);
     await fillRegister();
 
     await userEvent.click(screen.getByRole('button', {name: /Register/}));
@@ -92,7 +94,7 @@ describe('AuthForm', () => {
       title: '',
       violations: [{field: 'username', message: 'Use 3–32 characters'}],
     });
-    render(<AuthForm mode="register" onSubmit={rejecting(error)} />);
+    render(<RegisterForm onSubmit={rejecting(error)} />);
     await fillRegister();
 
     await userEvent.click(screen.getByRole('button', {name: /Register/}));
@@ -104,7 +106,7 @@ describe('AuthForm', () => {
 
   it('login: has only username and password and shows invalid credentials', async () => {
     const error = new ApiError({status: 401, type: ProblemType.invalidCredentials, title: ''});
-    render(<AuthForm mode="login" onSubmit={rejecting(error)} />);
+    render(<LoginForm onSubmit={rejecting(error)} />);
 
     expect(screen.queryByLabelText(/First name/)).not.toBeInTheDocument();
     expect(screen.getByRole('heading', {name: 'It’s good to have you back!'})).toBeVisible();
@@ -116,7 +118,7 @@ describe('AuthForm', () => {
 
   it('login: empty submit marks both fields mandatory', async () => {
     const onSubmit = jest.fn().mockResolvedValue(undefined);
-    render(<AuthForm mode="login" onSubmit={onSubmit} />);
+    render(<LoginForm onSubmit={onSubmit} />);
 
     await userEvent.click(screen.getByRole('button', {name: /Log in/}));
 
@@ -126,7 +128,7 @@ describe('AuthForm', () => {
 
   it('login: the invalid-credentials alert stays while the user corrects the password', async () => {
     const error = new ApiError({status: 401, type: ProblemType.invalidCredentials, title: ''});
-    render(<AuthForm mode="login" onSubmit={rejecting(error)} />);
+    render(<LoginForm onSubmit={rejecting(error)} />);
     await userEvent.type(screen.getByLabelText(/Username/), 'anette');
     await userEvent.type(screen.getByLabelText(/^\*?\s*Password/), 'x');
     await userEvent.click(screen.getByRole('button', {name: /Log in/}));
@@ -146,7 +148,7 @@ describe('AuthForm', () => {
       violations: [{field: 'firstName', message: 'Hidden'}],
     });
     const onSubmit = jest.fn().mockRejectedValue(error);
-    render(<AuthForm mode="login" onSubmit={onSubmit} />);
+    render(<LoginForm onSubmit={onSubmit} />);
     await userEvent.type(screen.getByLabelText(/Username/), 'anette');
     await userEvent.type(screen.getByLabelText(/^\*?\s*Password/), 'x');
     await userEvent.click(screen.getByRole('button', {name: /Log in/}));
@@ -160,7 +162,7 @@ describe('AuthForm', () => {
 
   it('login: submits only username and password', async () => {
     const onSubmit = jest.fn().mockResolvedValue(undefined);
-    render(<AuthForm mode="login" onSubmit={onSubmit} />);
+    render(<LoginForm onSubmit={onSubmit} />);
     await userEvent.type(screen.getByLabelText(/Username/), 'Anette');
     await userEvent.type(screen.getByLabelText(/^\*?\s*Password/), 'secret');
 
@@ -172,7 +174,7 @@ describe('AuthForm', () => {
   it('a pending submission disables the button; a double click submits once', async () => {
     let resolve: () => void = () => {};
     const onSubmit = jest.fn(() => new Promise<void>((r) => (resolve = r)));
-    render(<AuthForm mode="login" onSubmit={onSubmit} />);
+    render(<LoginForm onSubmit={onSubmit} />);
     await userEvent.type(screen.getByLabelText(/Username/), 'anette');
     await userEvent.type(screen.getByLabelText(/^\*?\s*Password/), 'x');
 

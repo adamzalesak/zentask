@@ -16,10 +16,10 @@ final class ProblemResponseFactory
     /**
      * @param list<array{field: string, message: string}> $violations
      */
-    public function create(string $slug, int $status, string $title, ?string $detail = null, array $violations = []): JsonResponse
+    public function create(ProblemType $type, int $status, string $title, ?string $detail = null, array $violations = []): JsonResponse
     {
         $body = [
-            'type' => '/problems/'.$slug,
+            'type' => $type->value,
             'title' => $title,
             'status' => $status,
         ];

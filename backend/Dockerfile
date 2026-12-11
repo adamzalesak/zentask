@@ -27,14 +27,26 @@ FROM base AS prod
 ENV APP_ENV=prod
 
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY docker/php/app.prod.ini "$PHP_INI_DIR/conf.d/zz-app.prod.ini"
 
 COPY composer.json composer.lock symfony.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --no-progress --no-interaction
 
 COPY . .
-RUN rm -f .env.local .env.local.php \
+# dump-env compiles .env into .env.local.php, so .env is not parsed on every request;
+# real environment variables (compose) still take precedence.
+RUN rm -f .env.local \
     && composer dump-autoload --no-dev --classmap-authoritative \
+    && composer dump-env prod \
     && bin/console cache:clear --no-warmup \
     && bin/console cache:warmup \
-    && bin/console assets:install public \
-    && chown -R www-data:www-data var
+    && bin/console assets:install public
+
+# Run as a non-root user (FrankenPHP's documented setup): it may bind port 80 through a
+# capability and write only to var/ and Caddy's data/config dirs; the code stays
+# root-owned, i.e. read-only for the server.
+RUN useradd --no-create-home --shell /usr/sbin/nologin app \
+    && setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
+    && chown -R app:app /config/caddy /data/caddy var
+
+USER app

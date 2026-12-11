@@ -20,6 +20,12 @@ cache; the router never holds its own copy of server data.
   if present, else fetch — the replacement of the deprecated `ensureQueryData`); the component
   reads with `useSuspenseQuery(sameOptions)` — always defined data, no `isLoading`
   branches in components.
+- These query options are small hand-written `queryOptions()` over the generated request
+  functions and query keys (`listTodosQueryOptions`, `meQueryOptions`, `todoOptions`):
+  orval's generated `get…QueryOptions` may carry `skipToken` and do not typecheck with
+  `useSuspenseQuery`, and its suspense variants drop the typed key (`DataTag`).
+- A missing todo (API `404`) is the router's `notFound()`, thrown by the shared loader and
+  rendered by the route's `notFoundComponent`; `errorComponent` handles real failures.
 - `defaultPreload: 'intent'` — hovering/focusing a link preloads the route's data.
 - `defaultPreloadStaleTime: 0` — recommended when an external cache is used, so the
   router always defers freshness to Query.

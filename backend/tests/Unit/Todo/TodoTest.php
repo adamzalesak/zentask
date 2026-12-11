@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Todo;
 
+use App\Shared\Problem\ProblemType;
 use App\Todo\Domain\InvalidTodo;
 use App\Todo\Domain\KeyFormat;
 use App\Todo\Domain\Todo;
@@ -36,7 +37,7 @@ final class TodoTest extends TestCase
             self::fail('Expected InvalidTodo');
         } catch (InvalidTodo $e) {
             self::assertSame(422, $e->status());
-            self::assertSame('validation-failed', $e->slug());
+            self::assertSame(ProblemType::ValidationFailed, $e->type());
             self::assertSame('title', $e->violations()[0]['field']);
         }
     }

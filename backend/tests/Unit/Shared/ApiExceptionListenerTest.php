@@ -6,15 +6,19 @@ namespace App\Tests\Unit\Shared;
 
 use App\Shared\Problem\ApiExceptionListener;
 use App\Shared\Problem\ProblemResponseFactory;
+use App\Shared\Problem\ProblemType;
 use App\Tests\Fixtures\TestConflict;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\Messenger\Envelope;
@@ -32,7 +36,7 @@ final class ApiExceptionListenerTest extends TestCase
         self::assertSame(409, $response->getStatusCode());
         self::assertSame('application/problem+json', $response->headers->get('Content-Type'));
         $body = $this->body($response);
-        self::assertSame('/problems/test-conflict', $body['type']);
+        self::assertSame(ProblemType::UsernameTaken->value, $body['type']);
         self::assertSame('Test conflict', $body['title']);
         self::assertSame(409, $body['status']);
     }
@@ -46,7 +50,7 @@ final class ApiExceptionListenerTest extends TestCase
         $response = $this->handle($outer);
 
         self::assertSame(409, $response->getStatusCode());
-        self::assertSame('/problems/test-conflict', $this->body($response)['type']);
+        self::assertSame(ProblemType::UsernameTaken->value, $this->body($response)['type']);
     }
 
     public function test_handler_failure_is_unwrapped_before_logging(): void
@@ -82,6 +86,33 @@ final class ApiExceptionListenerTest extends TestCase
 
         self::assertSame(415, $response->getStatusCode());
         self::assertSame('/problems/unsupported-media-type', $this->body($response)['type']);
+    }
+
+    public function test_access_denied_maps_to_forbidden(): void
+    {
+        $response = $this->handle(new AccessDeniedHttpException('Access Denied.'));
+
+        self::assertSame(403, $response->getStatusCode());
+        self::assertSame('/problems/forbidden', $this->body($response)['type']);
+    }
+
+    public function test_a_generic_429_is_not_reported_as_a_login_problem(): void
+    {
+        $response = $this->handle(new TooManyRequestsHttpException(60));
+
+        self::assertSame(429, $response->getStatusCode());
+        self::assertSame('/problems/too-many-requests', $this->body($response)['type']);
+        self::assertSame('60', $response->headers->get('Retry-After'));
+    }
+
+    public function test_any_other_http_exception_keeps_its_status(): void
+    {
+        $response = $this->handle(new ConflictHttpException('Taken'));
+
+        self::assertSame(409, $response->getStatusCode());
+        $body = $this->body($response);
+        self::assertSame('/problems/http-error', $body['type']);
+        self::assertSame('Conflict', $body['title']);
     }
 
     public function test_bad_request_maps_to_malformed_request(): void

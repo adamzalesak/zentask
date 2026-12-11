@@ -7,13 +7,16 @@ namespace App\User\Domain;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bridge\Doctrine\Security\User\UserLoaderInterface;
+use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
  * @extends ServiceEntityRepository<User>
  */
-class UserRepository extends ServiceEntityRepository implements UserLoaderInterface
+class UserRepository extends ServiceEntityRepository implements UserLoaderInterface, PasswordUpgraderInterface
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -23,6 +26,13 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
     public function get(Uuid $id): User
     {
         return $this->find($id) ?? throw new \RuntimeException(\sprintf('User %s does not exist.', $id->toRfc4122()));
+    }
+
+    /** The user as a lazy reference: enough to point a relation at, without a SELECT. */
+    public function reference(Uuid $id): User
+    {
+        return $this->getEntityManager()->getReference(User::class, $id)
+            ?? throw new \RuntimeException(\sprintf('User %s does not exist.', $id->toRfc4122()));
     }
 
     public function findByUsername(string $username): ?User
@@ -43,5 +53,15 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
     public function loadUserByIdentifier(string $identifier): User
     {
         return $this->findByUsername($identifier) ?? throw new UserNotFoundException();
+    }
+
+    /** Called by Security on login when the hasher settings changed (auto hasher). */
+    public function upgradePassword(PasswordAuthenticatedUserInterface $user, string $newHashedPassword): void
+    {
+        if (!$user instanceof User) {
+            throw new UnsupportedUserException(\sprintf('Unsupported user "%s".', $user::class));
+        }
+        $user->upgradePasswordHash($newHashedPassword);
+        $this->getEntityManager()->flush();
     }
 }

@@ -1,3 +1,4 @@
+import type {ParseKeys} from 'i18next';
 import {z} from 'zod';
 import type {TodoInput} from '@/api/generated/zentask';
 import {
@@ -33,12 +34,12 @@ type TextRule = {
   required?: boolean;
   min?: number;
   max?: number;
-} & ({pattern?: undefined} | {pattern: RegExp; patternMessageKey: string});
+} & ({pattern?: undefined} | {pattern: RegExp; patternMessageKey: ParseKeys});
 
 function text(rule: TextRule) {
   const {trim = false, required = false, min, max} = rule;
   return z.string().superRefine((raw, ctx) => {
-    const fail = (key: string, options?: Record<string, unknown>) =>
+    const fail = (key: ParseKeys, options?: Record<string, unknown>) =>
       ctx.addIssue({code: 'custom', message: i18n.t(key, options)});
 
     // Blank means what it means on the server: after trimming where the server trims.

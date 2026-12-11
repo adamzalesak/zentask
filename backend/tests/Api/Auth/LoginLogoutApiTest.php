@@ -15,7 +15,7 @@ final class LoginLogoutApiTest extends ApiTestCase
 
         $result = $this->json('POST', '/api/auth/login', ['username' => 'ANETTE', 'password' => self::PASSWORD]);
 
-        self::assertSame(200, $result['status']);
+        self::assertResponseStatusCodeSame(200);
         self::assertSame(['username' => $username, 'firstName' => 'Anette', 'lastName' => 'Black'], $result['body']);
         self::assertSame(200, $this->json('GET', '/api/auth/me')['status']);
     }
@@ -28,7 +28,7 @@ final class LoginLogoutApiTest extends ApiTestCase
         $wrongPassword = $this->json('POST', '/api/auth/login', ['username' => 'anette', 'password' => 'wrong password']);
         $unknownUser = $this->json('POST', '/api/auth/login', ['username' => 'nobody', 'password' => 'wrong password']);
 
-        self::assertSame(401, $wrongPassword['status']);
+        self::assertResponseStatusCodeSame(401);
         self::assertSame('/problems/invalid-credentials', $wrongPassword['body']['type']);
         self::assertSame($wrongPassword, $unknownUser);
     }
@@ -37,7 +37,7 @@ final class LoginLogoutApiTest extends ApiTestCase
     {
         $result = $this->json('POST', '/api/auth/login', ['username' => 'anette']);
 
-        self::assertSame(400, $result['status']);
+        self::assertResponseStatusCodeSame(400);
         self::assertSame('/problems/malformed-request', $result['body']['type']);
     }
 
@@ -60,12 +60,12 @@ final class LoginLogoutApiTest extends ApiTestCase
         $this->json('POST', '/api/auth/logout');
 
         for ($i = 1; $i <= 5; ++$i) {
-            $result = $this->json('POST', '/api/auth/login', ['username' => 'anette', 'password' => 'wrong password']);
-            self::assertSame(401, $result['status'], "attempt $i");
+            $this->json('POST', '/api/auth/login', ['username' => 'anette', 'password' => 'wrong password']);
+            self::assertResponseStatusCodeSame(401);
         }
         $sixth = $this->json('POST', '/api/auth/login', ['username' => 'anette', 'password' => self::PASSWORD]);
 
-        self::assertSame(429, $sixth['status']);
+        self::assertResponseStatusCodeSame(429);
         self::assertSame('/problems/too-many-login-attempts', $sixth['body']['type']);
     }
 
@@ -90,9 +90,9 @@ final class LoginLogoutApiTest extends ApiTestCase
     {
         $this->registerAndLogin();
 
-        $result = $this->json('POST', '/api/auth/logout');
+        $this->json('POST', '/api/auth/logout');
 
-        self::assertSame(204, $result['status']);
+        self::assertResponseStatusCodeSame(204);
         self::assertSame(401, $this->json('GET', '/api/auth/me')['status']);
     }
 
@@ -115,7 +115,7 @@ final class LoginLogoutApiTest extends ApiTestCase
 
         $result = $this->json('GET', '/api/auth/logout');
 
-        self::assertSame(405, $result['status']);
+        self::assertResponseStatusCodeSame(405);
         self::assertSame('/problems/method-not-allowed', $result['body']['type']);
         self::assertSame(200, $this->json('GET', '/api/auth/me')['status']);
     }

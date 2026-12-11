@@ -4,3 +4,10 @@ var/
 .env.*.local
 .phpunit.cache/
 .php-cs-fixer.cache
+
+# Not needed at runtime in the prod image.
+tests/
+.env.test
+phpunit.dist.xml
+phpstan.dist.neon
+.php-cs-fixer.dist.php

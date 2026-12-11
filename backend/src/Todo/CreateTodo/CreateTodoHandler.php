@@ -35,7 +35,7 @@ final readonly class CreateTodoHandler
         $number = $this->sequences->getForUpdate($command->ownerId)->take();
 
         $todo = Todo::create(
-            $this->users->get($command->ownerId),
+            $this->users->reference($command->ownerId),
             $number,
             TodoKey::create($this->keyFormat, $number),
             $command->title,

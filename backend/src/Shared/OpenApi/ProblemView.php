@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\OpenApi;
 
+use App\Shared\Problem\ProblemType;
 use OpenApi\Attributes as OA;
 
 /**
@@ -17,8 +18,8 @@ final readonly class ProblemView
      * @param list<ViolationView>|null $violations
      */
     public function __construct(
-        #[OA\Property(description: 'Stable problem type URI `/problems/<slug>`.', example: '/problems/validation-failed')]
-        public string $type,
+        #[OA\Property(description: 'Stable problem type URI.', example: '/problems/validation-failed')]
+        public ProblemType $type,
         #[OA\Property(example: 'Validation failed')]
         public string $title,
         #[OA\Property(example: 422)]

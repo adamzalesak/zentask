@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\User\Domain;
 
 use App\Shared\Problem\ProblemException;
+use App\Shared\Problem\ProblemType;
 
 final class UsernameTaken extends ProblemException
 {
-    public function slug(): string
+    public function type(): ProblemType
     {
-        return 'username-taken';
+        return ProblemType::UsernameTaken;
     }
 
     public function status(): int

@@ -21,7 +21,7 @@ final readonly class TodoKeySequenceRepository
      */
     public function getForUpdate(Uuid $ownerId): TodoKeySequence
     {
-        return $this->em->find(TodoKeySequence::class, $ownerId, LockMode::PESSIMISTIC_WRITE)
+        return $this->em->find(TodoKeySequence::class, ['owner' => $ownerId], LockMode::PESSIMISTIC_WRITE)
             ?? throw new \LogicException(\sprintf('User %s has no todo key sequence.', $ownerId->toRfc4122()));
     }
 

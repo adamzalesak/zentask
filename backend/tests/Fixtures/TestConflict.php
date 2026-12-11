@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Tests\Fixtures;
 
 use App\Shared\Problem\ProblemException;
+use App\Shared\Problem\ProblemType;
 
 final class TestConflict extends ProblemException
 {
-    public function slug(): string
+    public function type(): ProblemType
     {
-        return 'test-conflict';
+        return ProblemType::UsernameTaken;
     }
 
     public function status(): int

@@ -23,4 +23,11 @@ nelmio_api_doc:
     areas:
         default:
             path_patterns:
-                - ^/api(?!/doc)
+                - ^/api(?!/doc(\.json)?$)
+
+when@prod:
+    nelmio_api_doc:
+        # Without a cache the document is rebuilt by reflection on every request (the compose
+        # healthcheck hits it every few seconds). Dev stays uncached, so it is always fresh.
+        cache:
+            pool: cache.app

@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Api\Foundation;
 
 use App\Tests\Api\ApiTestCase;
-use App\User\Register\RegisterInput;
+use App\User\Domain\User;
+use PHPUnit\Framework\Attributes\TestWith;
 
 /**
  * The frontend generates its form validation from openapi.json (ADR 0017), so the
@@ -45,16 +46,75 @@ final class OpenApiContractTest extends ApiTestCase
         self::assertSame(50, $this->property($schemas, 'RegisterInput', 'lastName')['maxLength'] ?? null);
         // The exported pattern is the very rule the server applies.
         self::assertSame(
-            RegisterInput::USERNAME_PATTERN,
+            User::USERNAME_PATTERN,
             $this->property($schemas, 'RegisterInput', 'username')['pattern'] ?? null,
         );
+    }
+
+    public function test_problem_responses_are_documented_as_problem_json(): void
+    {
+        $checked = 0;
+        foreach ($this->operations() as $where => $operation) {
+            foreach (self::stringKeyed(\is_array($operation['responses'] ?? null) ? $operation['responses'] : []) as $status => $response) {
+                if ((int) $status < 400 || !\is_array($response)) {
+                    continue;
+                }
+                $content = \is_array($response['content'] ?? null) ? $response['content'] : [];
+                self::assertSame(['application/problem+json'], array_keys($content), "$where $status");
+                ++$checked;
+            }
+        }
+        self::assertGreaterThan(20, $checked);
+    }
+
+    #[TestWith(['POST /api/auth/register'])]
+    #[TestWith(['POST /api/todos'])]
+    #[TestWith(['PUT /api/todos/{key}'])]
+    #[TestWith(['PUT /api/todos/{key}/completion'])]
+    public function test_endpoints_with_a_json_body_document_400_and_415(string $operation): void
+    {
+        $responses = $this->operations()[$operation]['responses'] ?? null;
+
+        self::assertIsArray($responses);
+        self::assertArrayHasKey('400', $responses);
+        self::assertArrayHasKey('415', $responses);
+    }
+
+    public function test_problem_types_are_an_enum_in_the_contract(): void
+    {
+        $type = $this->property($this->schemas(), 'Problem', 'type');
+        $enum = $type['enum'] ?? null;
+        if (null === $enum && isset($type['$ref']) && \is_string($type['$ref'])) {
+            $enum = $this->property(['ProblemType' => ['properties' => ['x' => $this->schemas()[basename($type['$ref'])] ?? null]]], 'ProblemType', 'x')['enum'] ?? null;
+        }
+
+        self::assertIsArray($enum);
+        self::assertContains('/problems/forbidden', $enum);
+        self::assertContains('/problems/csrf-token-invalid', $enum);
+    }
+
+    /** @return array<string, array<mixed>> "METHOD /path" => operation */
+    private function operations(): array
+    {
+        $doc = $this->json('GET', '/api/doc.json')['body'];
+        $paths = \is_array($doc['paths'] ?? null) ? $doc['paths'] : [];
+        $operations = [];
+        foreach (self::stringKeyed($paths) as $path => $methods) {
+            foreach (self::stringKeyed(\is_array($methods) ? $methods : []) as $method => $operation) {
+                if (\is_array($operation)) {
+                    $operations[strtoupper($method).' '.$path] = $operation;
+                }
+            }
+        }
+
+        return $operations;
     }
 
     /** @return array<string, mixed> */
     private function schemas(): array
     {
         $result = $this->json('GET', '/api/doc.json');
-        self::assertSame(200, $result['status']);
+        self::assertResponseStatusCodeSame(200);
         $components = $result['body']['components'] ?? null;
         self::assertIsArray($components);
         $schemas = $components['schemas'] ?? null;

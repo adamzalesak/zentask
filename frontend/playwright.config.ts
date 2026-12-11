@@ -18,7 +18,8 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', {open: 'never'}]] : 'list',
   use: {
     baseURL: 'http://localhost:5173',
-    trace: 'off',
+    // CI retries once; the retry records a trace that the uploaded report can replay.
+    trace: 'on-first-retry',
     launchOptions: process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {},
   },
   projects: [{name: 'chromium', use: {...devices['Desktop Chrome']}}],

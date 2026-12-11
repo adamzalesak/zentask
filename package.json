@@ -1,7 +1,7 @@
 {
   "name": "zentask",
   "private": true,
-  "description": "Zentask — full-stack entry task (npm workspace root; the React app lives in frontend/).",
+  "description": "Zentask \u2014 full-stack entry task (npm workspace root; the React app lives in frontend/).",
   "workspaces": [
     "frontend"
   ],
@@ -20,8 +20,6 @@
     "node": ">=22.18.0"
   },
   "overrides": {
-    "typescript": "^5.9.3",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "typescript": "^5.9.3"
   }
 }

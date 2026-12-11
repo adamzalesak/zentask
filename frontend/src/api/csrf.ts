@@ -1,3 +1,4 @@
+import type {CsrfTokenView} from './generated/zentask';
 import {isAbortError, networkError, responseToApiError} from './api-error';
 
 /*
@@ -24,7 +25,7 @@ async function fetchToken(forGeneration: number): Promise<string> {
   if (!response.ok) {
     throw await responseToApiError(response);
   }
-  const body = (await response.json()) as {token: string};
+  const body = (await response.json()) as CsrfTokenView;
   if (forGeneration === generation) {
     token = body.token;
   }

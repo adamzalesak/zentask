@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Api;
 
+use App\Shared\Bus\CommandBus;
+use App\User\Register\RegisterCommand;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -42,17 +44,16 @@ abstract class ApiTestCase extends WebTestCase
      */
     protected function json(string $method, string $uri, ?array $body = null, bool $csrf = true): array
     {
-        $server = ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'];
+        $server = [];
         if ($csrf && !\in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
             $server['HTTP_X_CSRF_TOKEN'] = $this->csrfToken();
         }
 
-        $this->client->request(
-            $method,
-            $uri,
-            server: $server,
-            content: null === $body ? null : json_encode($body, \JSON_THROW_ON_ERROR),
-        );
+        if (null === $body) {
+            $this->client->request($method, $uri, server: $server + ['HTTP_ACCEPT' => 'application/json']);
+        } else {
+            $this->client->jsonRequest($method, $uri, $body, $server);
+        }
         $response = $this->client->getResponse();
         $content = (string) $response->getContent();
 
@@ -63,18 +64,35 @@ abstract class ApiTestCase extends WebTestCase
     }
 
     /**
-     * Registers a user (which also logs the browser in) and returns the username.
+     * Creates a user through the real registration command (so the key sequence exists)
+     * and logs the browser in with KernelBrowser::loginUser(). Registration over HTTP is
+     * covered by RegisterApiTest. Returns the username.
      */
     protected function registerAndLogin(?string $username = null): string
     {
         $username ??= 'user'.bin2hex(random_bytes(6));
-        $result = $this->json('POST', '/api/auth/register', [
+        $user = static::getContainer()->get(CommandBus::class)->dispatch(
+            new RegisterCommand('Anette', 'Black', $username, self::PASSWORD),
+        );
+        $this->client->loginUser($user);
+
+        return $user->getUsername();
+    }
+
+    /**
+     * Registers over HTTP (which logs the browser in), for tests about the endpoint's own
+     * side effects. Returns the username.
+     */
+    protected function registerViaHttp(?string $username = null): string
+    {
+        $username ??= 'user'.bin2hex(random_bytes(6));
+        $this->json('POST', '/api/auth/register', [
             'firstName' => 'Anette',
             'lastName' => 'Black',
             'username' => $username,
             'password' => self::PASSWORD,
         ]);
-        self::assertSame(201, $result['status'], (string) json_encode($result['body']));
+        self::assertResponseStatusCodeSame(201);
 
         return strtolower($username);
     }
@@ -87,7 +105,7 @@ abstract class ApiTestCase extends WebTestCase
     protected function createTodo(string $title, ?string $description = null): array
     {
         $result = $this->json('POST', '/api/todos', ['title' => $title, 'description' => $description]);
-        self::assertSame(201, $result['status'], (string) json_encode($result['body']));
+        self::assertResponseStatusCodeSame(201);
 
         return $result['body'];
     }

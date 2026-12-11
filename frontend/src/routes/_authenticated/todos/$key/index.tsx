@@ -1,26 +1,20 @@
 import {useQueryClient, useSuspenseQuery} from '@tanstack/react-query';
-import {Link, createFileRoute} from '@tanstack/react-router';
-import {Helmet} from 'react-helmet-async';
-import {useTranslation} from 'react-i18next';
+import {createFileRoute} from '@tanstack/react-router';
 import {Card} from '@/components/ui/card';
-import {buttonVariants} from '@/components/ui/button';
 import {useDeleteTodoMutation, useSetCompletionMutation} from '../../-hooks/use-todo-mutations';
-import {todoOptions} from '../-lib/todo-options';
+import {loadTodo, todoOptions} from './-lib/todo-options';
 import {TodoDetail} from './-components/TodoDetail';
-import {TodoErrorComponent} from './-components/TodoErrorComponent';
+import {TodoNotFound} from './-components/TodoNotFound';
+import {pageTitle} from '@/lib/page-title';
 
 export const Route = createFileRoute('/_authenticated/todos/$key/')({
-  loader: ({context, params}) =>
-    context.queryClient.query({
-      ...todoOptions(context.queryClient, params.key),
-      staleTime: 'static',
-    }),
-  errorComponent: TodoErrorComponent,
+  loader: ({context, params}) => loadTodo(context.queryClient, params.key),
+  head: ({loaderData}) => ({meta: [{title: pageTitle(loaderData?.title)}]}),
+  notFoundComponent: TodoNotFound,
   component: TodoDetailPage,
 });
 
 function TodoDetailPage() {
-  const {t} = useTranslation();
   const {key} = Route.useParams();
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
@@ -30,20 +24,8 @@ function TodoDetailPage() {
 
   return (
     <Card>
-      <Helmet>
-        <title>{todo.title}</title>
-      </Helmet>
       <TodoDetail
         todo={todo}
-        editAction={
-          <Link
-            to="/todos/$key/edit"
-            params={{key}}
-            className={buttonVariants({variant: 'primary'})}
-          >
-            {t('todo.edit')} &rarr;
-          </Link>
-        }
         onToggle={() => setCompletion.mutate({key, data: {completed: !todo.completed}})}
         onDelete={async () => {
           // Leave first, so the screen never renders a missing todo.

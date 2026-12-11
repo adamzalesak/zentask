@@ -1,4 +1,4 @@
-import {fireEvent, screen} from '@testing-library/react';
+import {fireEvent, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {ApiError, ProblemType} from '@/api/api-error';
 import {renderWithRouter} from '@/test/render-with-router';
@@ -8,10 +8,10 @@ function setup(
   props: Partial<Parameters<typeof TodoForm>[0]> = {},
   onSubmit = jest.fn().mockResolvedValue(undefined)
 ) {
-  const result = renderWithRouter(
+  const view = renderWithRouter(
     <TodoForm submitLabel="Create task" cancelLabel="Cancel" onSubmit={onSubmit} {...props} />
   );
-  return {onSubmit, result};
+  return {onSubmit, view};
 }
 
 async function typeTitle(value: string) {
@@ -182,12 +182,22 @@ describe('TodoForm', () => {
     setup({}, onSubmit);
     await typeTitle('Title');
 
-    const form = nameField().closest('form')!;
-    fireEvent.submit(form);
-    fireEvent.submit(form);
+    // A submit event from a field bubbles to the form, like pressing Enter twice.
+    fireEvent.submit(nameField());
+    fireEvent.submit(nameField());
     await screen.findByRole('button', {name: /Create task/});
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks the name as required and focuses it when the submit is invalid', async () => {
+    setup();
+    await screen.findByLabelText(/Task name/);
+    expect(nameField()).toHaveAttribute('aria-required', 'true');
+
+    await userEvent.click(submit());
+
+    await waitFor(() => expect(nameField()).toHaveFocus());
   });
 
   it('is prefilled from initial values', async () => {

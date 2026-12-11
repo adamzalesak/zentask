@@ -1,28 +1,27 @@
-import type {ReactNode} from 'react';
+import {Link} from '@tanstack/react-router';
 import {useTranslation} from 'react-i18next';
 import type {TodoView} from '@/api/generated/zentask';
 import checkIcon from '@/assets/icons/icon-check.svg';
 import {Icon} from '@/components/Icon';
-import {Button} from '@/components/ui/button';
+import {Button, buttonVariants} from '@/components/ui/button';
 import {cn} from '@/lib/utils';
+import {TodoKey} from '../../../-components/TodoKey';
 import {FormHeader} from '../../-components/FormHeader';
 
 type TodoDetailProps = {
   todo: TodoView;
   onToggle: () => void;
   onDelete: () => void;
-  /** Primary action before the toggle ("Edit →"). */
-  editAction?: ReactNode;
 };
 
 /** The todo in full (prototype `viewDetail`). */
-export function TodoDetail({todo, onToggle, onDelete, editAction}: TodoDetailProps) {
+export function TodoDetail({todo, onToggle, onDelete}: TodoDetailProps) {
   const {t} = useTranslation();
 
   return (
     <>
       <FormHeader title={todo.title}>
-        <span className="shrink-0 font-mono text-[11px] text-text-tertiary">{todo.key}</span>
+        <TodoKey value={todo.key} className="shrink-0" />
       </FormHeader>
       {todo.description ? (
         <p className="mb-6 text-small whitespace-pre-wrap [overflow-wrap:anywhere]">
@@ -32,7 +31,13 @@ export function TodoDetail({todo, onToggle, onDelete, editAction}: TodoDetailPro
         <p className="mb-6 text-small text-text-tertiary">{t('todo.detail.noDescription')}</p>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        {editAction}
+        <Link
+          to="/todos/$key/edit"
+          params={{key: todo.key}}
+          className={buttonVariants({variant: 'primary'})}
+        >
+          {t('todo.edit')} <span aria-hidden="true">&rarr;</span>
+        </Link>
         <button
           type="button"
           onClick={onToggle}

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Auth;
 
 use App\Shared\Problem\ProblemResponseFactory;
+use App\Shared\Problem\ProblemType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
@@ -19,6 +20,6 @@ final readonly class UnauthenticatedEntryPoint implements AuthenticationEntryPoi
 
     public function start(Request $request, ?AuthenticationException $authException = null): Response
     {
-        return $this->problems->create('unauthenticated', Response::HTTP_UNAUTHORIZED, 'Authentication required');
+        return $this->problems->create(ProblemType::Unauthenticated, Response::HTTP_UNAUTHORIZED, 'Authentication required');
     }
 }

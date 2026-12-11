@@ -44,6 +44,42 @@ export async function createTodo(page: Page, title: string, description?: string
   await expect(page.getByRole('link', {name: title, exact: true})).toBeVisible();
 }
 
+/** A list section ("To-do" / "Completed"), a region labelled by its heading. */
 export function section(page: Page, name: 'To-do' | 'Completed') {
-  return page.locator('section').filter({has: page.getByRole('heading', {name, exact: true})});
+  return page.getByRole('region', {name, exact: true});
+}
+
+/** The list item of a todo within a section. */
+export function row(page: Page, name: 'To-do' | 'Completed', title: string) {
+  return section(page, name).getByRole('listitem').filter({hasText: title});
+}
+
+/**
+ * Registers (and logs in) through the API, sharing the page's cookie jar — for tests that
+ * are not about registration. One UI registration test stays in auth.spec.ts.
+ */
+export async function registerViaApi(
+  page: Page,
+  {firstName = 'Anette', lastName = 'Black', username = uniqueUsername()} = {}
+): Promise<string> {
+  const response = await page.request.post('/api/auth/register', {
+    headers: {'X-CSRF-Token': await csrfToken(page)},
+    data: {firstName, lastName, username, password: PASSWORD},
+  });
+  expect(response.status()).toBe(201);
+  return username;
+}
+
+/** Creates a todo through the API (after registerViaApi). */
+export async function createTodoViaApi(page: Page, title: string): Promise<void> {
+  const response = await page.request.post('/api/todos', {
+    headers: {'X-CSRF-Token': await csrfToken(page)},
+    data: {title},
+  });
+  expect(response.status()).toBe(201);
+}
+
+async function csrfToken(page: Page): Promise<string> {
+  const response = await page.request.get('/api/auth/csrf');
+  return ((await response.json()) as {token: string}).token;
 }

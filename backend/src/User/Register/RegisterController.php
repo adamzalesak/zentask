@@ -6,7 +6,7 @@ namespace App\User\Register;
 
 use App\Auth\UserView;
 use App\Shared\Bus\CommandBus;
-use App\Shared\OpenApi\ProblemView;
+use App\Shared\OpenApi\ProblemResponse;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use Nelmio\ApiDocBundle\Attribute\Security as OASecurity;
 use OpenApi\Attributes as OA;
@@ -23,9 +23,11 @@ use Symfony\Component\Routing\Attribute\Route;
     tags: ['Auth'],
     responses: [
         new OA\Response(response: 201, description: 'Registered and logged in (session cookie set)', content: new Model(type: UserView::class)),
-        new OA\Response(response: 403, description: 'Missing or invalid CSRF token', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
-        new OA\Response(response: 409, description: 'Username taken', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
-        new OA\Response(response: 422, description: 'Validation failed', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
+        new ProblemResponse(400, 'Malformed JSON body'),
+        new ProblemResponse(415, 'Body is not JSON'),
+        new ProblemResponse(403, 'Missing or invalid CSRF token'),
+        new ProblemResponse(409, 'Username taken'),
+        new ProblemResponse(422, 'Validation failed'),
     ],
 )]
 #[OASecurity(name: 'csrf')]
@@ -35,7 +37,7 @@ final readonly class RegisterController
     {
     }
 
-    public function __invoke(#[MapRequestPayload] RegisterInput $input): JsonResponse
+    public function __invoke(#[MapRequestPayload(acceptFormat: 'json')] RegisterInput $input): JsonResponse
     {
         $user = $this->commands->dispatch(new RegisterCommand(
             $input->firstName,

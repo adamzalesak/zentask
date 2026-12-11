@@ -1,14 +1,16 @@
 import {Link, createFileRoute} from '@tanstack/react-router';
-import {Helmet} from 'react-helmet-async';
 import {useTranslation} from 'react-i18next';
 import {useRegister} from '@/api/generated/zentask';
-import {AuthForm} from './-components/AuthForm';
+import {RegisterForm} from './-components/RegisterForm';
 import {AuthLayout} from './-components/AuthLayout';
 import {redirectIfLoggedIn} from './-lib/guest-guard';
 import {useAuthSuccess} from './-lib/use-auth-success';
+import i18n from '@/i18n/i18n';
+import {pageTitle} from '@/lib/page-title';
 
 export const Route = createFileRoute('/register')({
   beforeLoad: ({context}) => redirectIfLoggedIn(context.queryClient),
+  head: () => ({meta: [{title: pageTitle(i18n.t('auth.register.pageTitle'))}]}),
   component: RegisterPage,
 });
 
@@ -30,11 +32,7 @@ function RegisterPage() {
         </>
       }
     >
-      <Helmet>
-        <title>{t('auth.register.pageTitle')}</title>
-      </Helmet>
-      <AuthForm
-        mode="register"
+      <RegisterForm
         onSubmit={async (values) => {
           await mutation.mutateAsync({data: values});
         }}

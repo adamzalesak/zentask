@@ -14,7 +14,8 @@ const LOREM =
 test.use({viewport: {width: 1280, height: 800}});
 
 async function shot(page: Page, name: string) {
-  // Let menus, fonts and the route transition settle.
+  // Let menus, fonts and the route transition settle (screenshots only, not assertions).
+  // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(300);
   await page.screenshot({path: path.join(DIR, `${name}.png`), fullPage: true});
 }

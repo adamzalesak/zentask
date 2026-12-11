@@ -55,7 +55,10 @@ test('visiting /login logged out asks for the session exactly once', async ({pag
 
   await page.goto('/login');
   await expect(page.getByRole('heading', {name: 'It’s good to have you back!'})).toBeVisible();
-  await page.waitForTimeout(500);
+  // No request may follow (a redirect loop would keep asking).
+  // The point is that no further request follows; networkidle is exactly that signal.
+  // eslint-disable-next-line playwright/no-networkidle
+  await page.waitForLoadState('networkidle');
 
   expect(meRequests).toHaveLength(1);
 });

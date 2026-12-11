@@ -7,7 +7,7 @@ import {TodoQuickActions} from './TodoQuickActions';
 async function setup(completed = false) {
   const onToggle = jest.fn();
   const onDelete = jest.fn();
-  const rendered = await renderWithRouter(
+  const view = await renderWithRouter(
     <TodoQuickActions
       todo={todo('ZEN00001', {completed})}
       onToggle={onToggle}
@@ -15,7 +15,7 @@ async function setup(completed = false) {
     />
   );
   const trigger = await screen.findByRole('button', {name: 'More actions'});
-  return {onToggle, onDelete, trigger, ...rendered};
+  return {onToggle, onDelete, trigger, ...view};
 }
 
 describe('TodoQuickActions', () => {
@@ -47,6 +47,17 @@ describe('TodoQuickActions', () => {
     await userEvent.click(trigger);
     await userEvent.click(await screen.findByRole('menuitem', {name: 'Delete'}));
     expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it('works from the keyboard: open with Enter, move with arrows, choose with Enter', async () => {
+    const {trigger, onDelete} = await setup(false);
+
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    await screen.findByRole('menuitem', {name: 'Complete'});
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{Enter}');
+
+    await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1));
   });
 
   it('closes on Escape', async () => {

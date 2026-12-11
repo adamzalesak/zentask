@@ -10,8 +10,7 @@ namespace App\Shared\Problem;
  */
 abstract class ProblemException extends \RuntimeException
 {
-    /** Stable slug: the problem type is `/problems/<slug>`. */
-    abstract public function slug(): string;
+    abstract public function type(): ProblemType;
 
     abstract public function status(): int;
 

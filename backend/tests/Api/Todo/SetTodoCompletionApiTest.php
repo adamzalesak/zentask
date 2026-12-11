@@ -14,12 +14,12 @@ final class SetTodoCompletionApiTest extends ApiTestCase
         $this->createTodo('Title');
 
         $completed = $this->json('PUT', '/api/todos/ZEN00001/completion', ['completed' => true]);
-        self::assertSame(200, $completed['status']);
+        self::assertResponseStatusCodeSame(200);
         self::assertTrue($completed['body']['completed']);
         self::assertIsString($completed['body']['completedAt']);
 
         $reopened = $this->json('PUT', '/api/todos/ZEN00001/completion', ['completed' => false]);
-        self::assertSame(200, $reopened['status']);
+        self::assertResponseStatusCodeSame(200);
         self::assertFalse($reopened['body']['completed']);
         self::assertNull($reopened['body']['completedAt']);
     }
@@ -32,7 +32,7 @@ final class SetTodoCompletionApiTest extends ApiTestCase
         $first = $this->json('PUT', '/api/todos/ZEN00001/completion', ['completed' => true]);
         $second = $this->json('PUT', '/api/todos/ZEN00001/completion', ['completed' => true]);
 
-        self::assertSame(200, $second['status']);
+        self::assertResponseStatusCodeSame(200);
         self::assertSame($first['body']['completedAt'], $second['body']['completedAt']);
     }
 
@@ -53,7 +53,7 @@ final class SetTodoCompletionApiTest extends ApiTestCase
 
         $this->registerAndLogin();
         $result = $this->json('PUT', '/api/todos/ZEN00001/completion', ['completed' => true]);
-        self::assertSame(404, $result['status']);
+        self::assertResponseStatusCodeSame(404);
         self::assertSame('/problems/not-found', $result['body']['type']);
         self::assertSame(404, $this->json('DELETE', '/api/todos/ZEN00001')['status']);
         self::assertSame(['items' => []], $this->json('GET', '/api/todos')['body']);

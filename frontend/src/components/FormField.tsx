@@ -5,6 +5,7 @@ type ControlProps = {
   id?: string;
   'aria-invalid'?: boolean;
   'aria-describedby'?: string;
+  'aria-required'?: boolean;
 };
 
 type FormFieldProps = {
@@ -34,6 +35,8 @@ export function FormField({label, htmlFor, required, error, children}: FormField
         id: htmlFor,
         'aria-invalid': error ? true : undefined,
         'aria-describedby': error ? errorId : undefined,
+        // The `*` is decorative; assistive tech learns "required" from this.
+        'aria-required': required || undefined,
       })}
       {error && (
         <p id={errorId} className="mt-1 text-xs text-text-danger">

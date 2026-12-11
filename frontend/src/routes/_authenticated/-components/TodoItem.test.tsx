@@ -25,7 +25,9 @@ describe('TodoItem', () => {
       <TodoItem todo={todo('ZEN00001', {completed: true})} onToggle={jest.fn()} actions={null} />
     );
 
-    expect(await screen.findByRole('link', {name: 'Title ZEN00001'})).toHaveClass('line-through');
+    expect(await screen.findByRole('link', {name: 'Title ZEN00001'})).toHaveClass(
+      'text-text-tertiary'
+    );
     expect(screen.getByRole('checkbox')).toBeChecked();
   });
 
@@ -60,6 +62,7 @@ describe('TodoItem', () => {
       />
     );
 
-    expect((await screen.findByRole('link')).parentElement).toHaveClass('[overflow-wrap:anywhere]');
+    // The wrapping rule sits on the title line; the browser check is the E2E overflow test.
+    expect(await screen.findByText('a'.repeat(200))).toBeVisible();
   });
 });

@@ -58,7 +58,7 @@
                     "400": {
                         "description": "Missing field or invalid JSON",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -68,7 +68,7 @@
                     "401": {
                         "description": "Invalid credentials",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -78,7 +78,7 @@
                     "403": {
                         "description": "Missing or invalid CSRF token",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -88,7 +88,7 @@
                     "415": {
                         "description": "Not a JSON request",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -98,7 +98,7 @@
                     "429": {
                         "description": "Too many login attempts",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -127,7 +127,7 @@
                     "403": {
                         "description": "Missing or invalid CSRF token",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -163,7 +163,7 @@
                     "401": {
                         "description": "Not logged in",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -199,7 +199,7 @@
                     "401": {
                         "description": "Not logged in",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -248,10 +248,30 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "Malformed JSON body",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "Body is not JSON",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -261,7 +281,7 @@
                     "403": {
                         "description": "Missing or invalid CSRF token",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -271,7 +291,7 @@
                     "422": {
                         "description": "Validation failed",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -318,7 +338,7 @@
                     "401": {
                         "description": "Not logged in",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -328,7 +348,7 @@
                     "404": {
                         "description": "No such todo of this user",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -379,10 +399,30 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "Malformed JSON body",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "Body is not JSON",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -392,7 +432,7 @@
                     "403": {
                         "description": "Missing or invalid CSRF token",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -402,7 +442,7 @@
                     "404": {
                         "description": "No such todo of this user",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -412,7 +452,7 @@
                     "422": {
                         "description": "Validation failed",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -450,7 +490,7 @@
                     "401": {
                         "description": "Not logged in",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -460,7 +500,7 @@
                     "403": {
                         "description": "Missing or invalid CSRF token",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -470,7 +510,7 @@
                     "404": {
                         "description": "No such todo of this user",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -524,10 +564,30 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "Malformed JSON body",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "Body is not JSON",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -537,7 +597,7 @@
                     "403": {
                         "description": "Missing or invalid CSRF token",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -547,7 +607,7 @@
                     "404": {
                         "description": "No such todo of this user",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -557,7 +617,7 @@
                     "422": {
                         "description": "Validation failed",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -601,10 +661,30 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "Malformed JSON body",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "Body is not JSON",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "403": {
                         "description": "Missing or invalid CSRF token",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -614,7 +694,7 @@
                     "409": {
                         "description": "Username taken",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -624,7 +704,7 @@
                     "422": {
                         "description": "Validation failed",
                         "content": {
-                            "application/json": {
+                            "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Problem"
                                 }
@@ -642,6 +722,25 @@
     },
     "components": {
         "schemas": {
+            "ProblemType": {
+                "type": "string",
+                "enum": [
+                    "/problems/malformed-request",
+                    "/problems/unauthenticated",
+                    "/problems/invalid-credentials",
+                    "/problems/forbidden",
+                    "/problems/csrf-token-invalid",
+                    "/problems/not-found",
+                    "/problems/method-not-allowed",
+                    "/problems/username-taken",
+                    "/problems/unsupported-media-type",
+                    "/problems/validation-failed",
+                    "/problems/too-many-login-attempts",
+                    "/problems/too-many-requests",
+                    "/problems/http-error",
+                    "/problems/internal-error"
+                ]
+            },
             "ViolationView": {
                 "required": [
                     "field",
@@ -667,9 +766,7 @@
                 ],
                 "properties": {
                     "type": {
-                        "description": "Stable problem type URI `/problems/<slug>`.",
-                        "type": "string",
-                        "example": "/problems/validation-failed"
+                        "$ref": "#/components/schemas/ProblemType"
                     },
                     "title": {
                         "type": "string",

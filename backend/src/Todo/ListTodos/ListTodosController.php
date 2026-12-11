@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Todo\ListTodos;
 
 use App\Shared\Bus\QueryBus;
-use App\Shared\OpenApi\ProblemView;
+use App\Shared\OpenApi\ProblemResponse;
 use App\Todo\TodoListView;
 use App\User\Domain\User;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -22,7 +22,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
     tags: ['Todos'],
     responses: [
         new OA\Response(response: 200, description: 'The user\'s todos', content: new Model(type: TodoListView::class)),
-        new OA\Response(response: 401, description: 'Not logged in', content: new OA\JsonContent(ref: new Model(type: ProblemView::class))),
+        new ProblemResponse(401, 'Not logged in'),
     ],
 )]
 #[Security(name: 'session')]

@@ -7,6 +7,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLinkItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
@@ -32,9 +33,9 @@ export function TodoQuickActions({todo, onToggle, onDelete}: TodoQuickActionsPro
         <DropdownMenuItem onClick={onToggle}>
           {todo.completed ? t('todo.markIncomplete') : t('todo.complete')}
         </DropdownMenuItem>
-        <DropdownMenuItem render={<Link to="/todos/$key/edit" params={{key: todo.key}} />}>
+        <DropdownMenuLinkItem render={<Link to="/todos/$key/edit" params={{key: todo.key}} />}>
           {t('todo.edit')}
-        </DropdownMenuItem>
+        </DropdownMenuLinkItem>
         <DropdownMenuItem variant="danger" onClick={onDelete}>
           {t('todo.delete')}
         </DropdownMenuItem>

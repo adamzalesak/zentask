@@ -1,7 +1,13 @@
-import {ProblemType, isApiError} from '@/api/api-error';
+import {NETWORK, ProblemType, isApiError} from '@/api/api-error';
+import type {ProblemType as ApiProblemType} from '@/api/generated/zentask';
+import type {ParseKeys} from 'i18next';
 import i18n from '@/i18n/i18n';
 
-const MESSAGE_KEYS: Record<string, string> = {
+/**
+ * One message per problem type. Typed over the generated enum, so a type added on the
+ * backend fails `typecheck` here until it gets a message.
+ */
+const MESSAGE_KEYS: Record<ApiProblemType | typeof NETWORK, ParseKeys> = {
   [ProblemType.network]: 'errors.network',
   [ProblemType.malformedRequest]: 'errors.badRequest',
   [ProblemType.methodNotAllowed]: 'errors.badRequest',
@@ -13,6 +19,9 @@ const MESSAGE_KEYS: Record<string, string> = {
   [ProblemType.notFound]: 'errors.notFound',
   [ProblemType.usernameTaken]: 'errors.usernameTaken',
   [ProblemType.tooManyLoginAttempts]: 'errors.tooManyLoginAttempts',
+  [ProblemType.forbidden]: 'errors.forbidden',
+  [ProblemType.tooManyRequests]: 'errors.tooManyRequests',
+  [ProblemType.httpError]: 'errors.unknown',
   [ProblemType.internalError]: 'errors.server',
 };
 
@@ -22,7 +31,10 @@ const MESSAGE_KEYS: Record<string, string> = {
  */
 export function getErrorMessage(error: unknown): string {
   if (isApiError(error)) {
-    const key = error.status === 0 ? 'errors.network' : MESSAGE_KEYS[error.type];
+    const key =
+      error.status === 0
+        ? MESSAGE_KEYS.network
+        : MESSAGE_KEYS[error.type as keyof typeof MESSAGE_KEYS];
     if (key) {
       return i18n.t(key);
     }

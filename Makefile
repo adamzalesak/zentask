@@ -4,7 +4,7 @@ DC_DEV = docker compose -f compose.yaml -f compose.dev.yaml
 PHP    = $(DC_DEV) exec -T php
 
 .DEFAULT_GOAL := help
-.PHONY: help up dev down sh be-test openapi be-cs be-cs-fix be-stan be-check openapi-check client-check fe-check e2e check screenshots
+.PHONY: help up dev down sh be-test openapi be-cs be-cs-fix be-stan be-schema be-check openapi-check client-check fe-check e2e check screenshots
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -41,7 +41,10 @@ be-stan: dev ## PHPStan, level max
 	$(PHP) bin/console cache:warmup --env=dev -q
 	$(PHP) vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
-be-check: dev be-cs be-stan be-test openapi-check ## Every backend gate
+be-check: dev be-cs be-stan be-schema be-test openapi-check ## Every backend gate
+
+be-schema: dev ## Fail if the entity mapping and the migrated schema differ (migration drift)
+	$(PHP) bin/console doctrine:schema:validate
 
 openapi-check: dev ## Fail if openapi.json is not what the code produces (drift check)
 	@tmp=$$(mktemp); $(PHP) bin/console nelmio:apidoc:dump --format=json > $$tmp; \
