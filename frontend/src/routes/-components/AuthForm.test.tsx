@@ -1,4 +1,4 @@
-import {render, screen} from '@testing-library/react';
+import {render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {ApiError, ProblemType} from '@/api/api-error';
 import {AuthForm} from './AuthForm';
@@ -28,6 +28,7 @@ describe('AuthForm', () => {
 
     expect(screen.getAllByText('The field is mandatory')).toHaveLength(4);
     expect(onSubmit).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByLabelText(/First name/)).toHaveFocus());
   });
 
   it('register: whitespace-only names count as empty', async () => {

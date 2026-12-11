@@ -4,6 +4,7 @@ import {useTranslation} from 'react-i18next';
 import type {TodoView} from '@/api/generated/zentask';
 import {Checkbox} from '@/components/ui/checkbox';
 import {cn} from '@/lib/utils';
+import {TodoKey} from './TodoKey';
 
 type TodoItemProps = {
   todo: TodoView;
@@ -39,9 +40,7 @@ export function TodoItem({todo, onToggle, actions}: TodoItemProps) {
           >
             {todo.title}
           </Link>
-          <span className="ml-2 font-mono text-[11px] font-normal text-text-tertiary">
-            {todo.key}
-          </span>
+          <TodoKey value={todo.key} className="ml-2 font-normal" />
         </div>
         {todo.description && (
           <p className="mt-0.5 truncate text-xs text-text-tertiary">{todo.description}</p>

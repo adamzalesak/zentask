@@ -49,6 +49,17 @@ describe('TodoQuickActions', () => {
     expect(onDelete).toHaveBeenCalledTimes(1);
   });
 
+  it('works from the keyboard: open with Enter, move with arrows, choose with Enter', async () => {
+    const {trigger, onDelete} = await setup(false);
+
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    await screen.findByRole('menuitem', {name: 'Complete'});
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{Enter}');
+
+    await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1));
+  });
+
   it('closes on Escape', async () => {
     const {trigger} = await setup();
 

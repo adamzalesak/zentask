@@ -62,4 +62,24 @@ function DropdownMenuItem({
   );
 }
 
-export {DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem};
+/** A menu item that navigates (renders an `<a>`, e.g. a router `Link` via `render`). */
+function DropdownMenuLinkItem({className, ...props}: MenuPrimitive.LinkItem.Props) {
+  return (
+    <MenuPrimitive.LinkItem
+      data-slot="dropdown-menu-link-item"
+      className={cn(
+        'flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-left text-small outline-none select-none data-highlighted:bg-fill-gray',
+        className
+      )}
+      {...props}
+    />
+  );
+}
+
+export {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLinkItem,
+};

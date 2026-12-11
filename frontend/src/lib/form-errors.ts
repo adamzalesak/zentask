@@ -63,3 +63,14 @@ export function useSubmitErrors(fieldNames: readonly string[]) {
       }),
   };
 }
+
+/**
+ * After an invalid submit, move focus to the first field with an error, so keyboard and
+ * screen-reader users land on what needs fixing. Waits a frame: the error attributes are
+ * rendered after validation.
+ */
+export function focusFirstInvalid(form: HTMLFormElement | null): void {
+  requestAnimationFrame(() => {
+    form?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  });
+}

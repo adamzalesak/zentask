@@ -7,6 +7,7 @@ import {useUpdateTodoMutation} from '../../-hooks/use-todo-mutations';
 import {FormHeader} from '../-components/FormHeader';
 import {TodoForm} from '../-components/TodoForm';
 import {loadTodo, todoOptions} from './-lib/todo-options';
+import {TodoKey} from '../../-components/TodoKey';
 import {TodoNotFound} from './-components/TodoNotFound';
 
 export const Route = createFileRoute('/_authenticated/todos/$key/edit')({
@@ -30,7 +31,7 @@ function EditTodoPage() {
         <title>{t('todo.edit.pageTitle', {title: todo.title})}</title>
       </Helmet>
       <FormHeader title={todo.title}>
-        <span className="shrink-0 font-mono text-[11px] text-text-tertiary">{todo.key}</span>
+        <TodoKey value={todo.key} className="shrink-0" />
       </FormHeader>
       <TodoForm
         initial={{title: todo.title, description: todo.description}}

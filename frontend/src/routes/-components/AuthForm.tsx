@@ -1,5 +1,5 @@
 import {revalidateLogic, useForm} from '@tanstack/react-form';
-import type {FormEvent} from 'react';
+import {useRef, type FormEvent} from 'react';
 import {useTranslation} from 'react-i18next';
 import {z} from 'zod';
 import {FormField} from '@/components/FormField';
@@ -7,7 +7,7 @@ import {PasswordInput} from '@/components/PasswordInput';
 import {Alert} from '@/components/ui/alert';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
-import {firstError, useSubmitErrors} from '@/lib/form-errors';
+import {firstError, focusFirstInvalid, useSubmitErrors} from '@/lib/form-errors';
 import {loginFormSchema, registerFormSchema} from '@/lib/form-schemas';
 
 export type LoginValues = {username: string; password: string};
@@ -46,10 +46,12 @@ export function AuthForm(props: AuthFormProps) {
   const {mode} = props;
   const {t} = useTranslation();
   const submitErrors = useSubmitErrors(FIELDS[mode]);
+  const formRef = useRef<HTMLFormElement>(null);
   const form = useForm({
     defaultValues: EMPTY,
     // Validate on submit, then on every change, so a message disappears only when fixed.
     validationLogic: revalidateLogic(),
+    onSubmitInvalid: () => focusFirstInvalid(formRef.current),
     validators: {onDynamic: SCHEMAS[mode]},
     onSubmit: async ({value}) => {
       try {
@@ -78,7 +80,7 @@ export function AuthForm(props: AuthFormProps) {
     <>
       <h1 className="text-h3 font-h1 [overflow-wrap:anywhere]">{t(`auth.${mode}.title`)}</h1>
       <p className="mt-2 mb-6 text-small text-text-secondary">{t(`auth.${mode}.intro`)}</p>
-      <form noValidate onSubmit={handleSubmit}>
+      <form ref={formRef} noValidate onSubmit={handleSubmit}>
         {submitErrors.form && <Alert className="mb-4">{submitErrors.form}</Alert>}
         {FIELDS[mode].map((name) => (
           <form.Field key={name} name={name}>
