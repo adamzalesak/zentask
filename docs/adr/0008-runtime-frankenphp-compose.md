@@ -21,14 +21,16 @@ PHP — everything PHP runs in containers.
 - `database` — `postgres:18-alpine` (latest stable major, ≥ 18), named volume, `pg_isready` healthcheck.
 - `php` — built from `backend/Dockerfile` (FrankenPHP image, PHP 8.4, Composer install
   at build time), `depends_on: database: condition: service_healthy`, serves plain
-  HTTP on container port 80 (`SERVER_NAME=:80`, no automatic HTTPS locally), published
+  HTTP on container port 8080 (`SERVER_NAME=:8080`, no automatic HTTPS locally), published
   as **`localhost:8000`**.
 - The entrypoint waits for the database, runs `doctrine:migrations:migrate
 --no-interaction`, then starts the server. No manual steps after `docker compose up`.
 - The base `compose.yaml` is what reviewers run: `APP_ENV=prod`, no bind mount,
   `vendor/` baked into the image.
-- The prod image runs as a non-root user `app` (FrankenPHP's documented setup): port 80
-  through `CAP_NET_BIND_SERVICE`, write access only to `var/` and Caddy's data/config;
+- The prod image runs as a non-root user `app` with no capabilities (FrankenPHP's
+  documented setup for an unprivileged port — `CAP_NET_BIND_SERVICE` would be ignored
+  under `no-new-privileges` and by some rootless Dockers), write access only to `var/`
+  and Caddy's data/config;
   the code is root-owned and read-only for the server. Production PHP settings
   (`docker/php/app.prod.ini`): OPcache without timestamp checks and with preloading.
   `composer dump-env prod` compiles `.env`.

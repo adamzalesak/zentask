@@ -5,7 +5,8 @@ RUN install-php-extensions pdo_pgsql opcache zip
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-ENV SERVER_NAME=:80 \
+# An unprivileged port: the prod image runs as non-root without any capability.
+ENV SERVER_NAME=:8080 \
     COMPOSER_ALLOW_SUPERUSER=1
 
 WORKDIR /app
@@ -42,11 +43,12 @@ RUN rm -f .env.local \
     && bin/console cache:warmup \
     && bin/console assets:install public
 
-# Run as a non-root user (FrankenPHP's documented setup): it may bind port 80 through a
-# capability and write only to var/ and Caddy's data/config dirs; the code stays
+# Run as a non-root user without capabilities (FrankenPHP's documented setup for ports
+# above 1024 — file capabilities are ignored under no-new-privileges and some rootless
+# Dockers): it writes only to var/ and Caddy's data/config dirs; the code stays
 # root-owned, i.e. read-only for the server.
 RUN useradd --no-create-home --shell /usr/sbin/nologin app \
-    && setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
+    && setcap -r /usr/local/bin/frankenphp \
     && chown -R app:app /config/caddy /data/caddy var
 
 USER app
