@@ -29,7 +29,8 @@ specificity battles).
   design, no theming API to fight.
 - **Only behaviour is a dependency**: Base UI provides unstyled, accessible primitives
   (menu, checkbox, focus management, keyboard navigation, ARIA). Base UI is the default
-  base for new shadcn projects (since July 2026) and is maintained by the MUI team.
+  base for new shadcn projects (shadcn changelog, July 2026: "New projects default to
+  Base UI"; package `@base-ui/react`) and is maintained by the MUI team.
 - **Scales to a company design system**: the same model lifts into an internal npm
   package or a private **shadcn registry**, giving consistency across apps without
   locking apps into a heavy library.

@@ -28,12 +28,13 @@ backend/src/
     CreateTodo/          CreateTodoController, CreateTodoInput, CreateTodoCommand, CreateTodoHandler
     ListTodos/           ListTodosController, ListTodosQuery, ListTodosHandler
     GetTodo/  UpdateTodo/  DeleteTodo/  SetTodoCompletion/
+    OnUserRegistered/    StartKeySequence (event handler, ADR 0016)
     TodoView.php         shared response DTO
   User/
-    Domain/              User, UserRepository
+    Domain/              User, UserRepository, UserRegistered (domain event)
     Register/            RegisterController, RegisterInput, RegisterCommand, RegisterHandler
-  Auth/                  Me/, Csrf/, CsrfTokenListener, login/logout via security config
-  Shared/                Messenger buses, Problem Details, exception listener, …
+  Auth/                  Me/, Csrf/, Login/, Logout/, entry point
+  Shared/                Messenger buses, domain-event trait, Problem Details, exception listener
 ```
 
 - **Slices**: one folder per use case — invokable single-action controller (idiomatic
@@ -44,16 +45,19 @@ backend/src/
   invariants and throw domain exceptions. Doctrine hydrates private state via reflection.
   Invariants are specified in the design documents (`docs/specs/`).
 - **Ownership** is enforced by querying through the owner
-  (`TodoRepository::getByOwnerAndId`, `getByOwnerAndKey`) — another user's todo is indistinguishable
+  (`TodoRepository::getByOwnerAndKey`) — another user's todo is indistinguishable
   from a non-existent one (`404`, never `403`), and is never loaded.
 - **Symfony Messenger** as synchronous CQRS buses (MediatR-like):
   - `command.bus` — middleware `doctrine_transaction` (every command is atomic; key
     generation relies on it, ADR 0005).
   - `query.bus` — no transaction middleware.
+  - `event.bus` — domain events, synchronous, handled inside the command's transaction
+    (ADR 0016).
   - Thin typed wrappers `CommandBus::dispatch()` / `QueryBus::ask()` using
     `HandleTrait`, with PHPStan `@template` generics so return types are known
     statically.
-  - The exception listener **unwraps `HandlerFailedException`** to map domain
+  - The exception listener **unwraps `HandlerFailedException`** (recursively — events
+    dispatched from a command handler nest it) to map domain
     exceptions to HTTP (otherwise everything becomes 500).
   - No `validation` middleware: HTTP input is validated by `#[MapRequestPayload]`
     (→ 422 and documented in OpenAPI), domain invariants by aggregates. A third layer

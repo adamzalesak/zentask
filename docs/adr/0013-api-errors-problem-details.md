@@ -25,8 +25,9 @@ All error responses are `application/problem+json` (RFC 9457, successor of RFC 7
 - One `Shared` exception listener produces them (unwrapping Messenger's
   `HandlerFailedException`, ADR 0007).
 - Problem types are stable relative URIs `/problems/<slug>` (the frontend switches on
-  them): `malformed-request` (400), `validation-failed` (422), `unauthenticated` (401), `invalid-credentials` (401),
-  `csrf-token-invalid` (403), `not-found` (404), `username-taken` (409), `id-conflict` (409),
+  them): `malformed-request` (400), `method-not-allowed` (405),
+  `unsupported-media-type` (415), `validation-failed` (422), `unauthenticated` (401), `invalid-credentials` (401),
+  `csrf-token-invalid` (403), `not-found` (404), `username-taken` (409),
   `too-many-login-attempts` (429), `internal-error` (500).
 - 500 responses never leak exception messages or traces outside `APP_ENV=dev`.
 - Every endpoint documents its possible problem responses in OpenAPI.

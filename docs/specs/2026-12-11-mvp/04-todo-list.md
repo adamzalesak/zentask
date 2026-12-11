@@ -15,13 +15,14 @@ ADRs: [0007](../../adr/0007-backend-vertical-slices.md),
 
 ## API
 
-| Method | Path                            | operationId         | Body                   | Success                                 | Problems           |
-| ------ | ------------------------------- | ------------------- | ---------------------- | --------------------------------------- | ------------------ |
-| GET    | `/api/todos` 🔒                 | `listTodos`         | —                      | 200 `{items: TodoView[]}` by number asc | 401                |
-| PUT    | `/api/todos/{id}/completion` 🔒 | `setTodoCompletion` | `{completed: boolean}` | 200 `TodoView` (idempotent)             | 401, 403, 404, 422 |
-| DELETE | `/api/todos/{id}` 🔒            | `deleteTodo`        | —                      | 204                                     | 401, 403, 404      |
+`listTodos` exists from feature 03.
 
-Unknown or foreign `id` → `404 not-found`.
+| Method | Path                             | operationId         | Body                   | Success                     | Problems           |
+| ------ | -------------------------------- | ------------------- | ---------------------- | --------------------------- | ------------------ |
+| PUT    | `/api/todos/{key}/completion` 🔒 | `setTodoCompletion` | `{completed: boolean}` | 200 `TodoView` (idempotent) | 401, 403, 404, 422 |
+| DELETE | `/api/todos/{key}` 🔒            | `deleteTodo`        | —                      | 204                         | 401, 403, 404      |
+
+Key lookup is exact (case-sensitive); unknown or foreign key → `404 not-found`.
 
 ## Frontend
 
@@ -29,7 +30,7 @@ Unknown or foreign `id` → `404 not-found`.
 | --- | ------ | ------ |
 | `/` | user   | List   |
 
-- Prototype `viewApp`: card with "Hello {username}!", today's date (`formatToday`),
+- Prototype `viewApp`: card with "Hello {firstName}!", today's date (`formatToday`),
   primary "Add task +" → `/todos/new`.
 - Section "To-do" (open) and "Completed" (hidden when empty), each ordered by key
   number ascending.
@@ -54,6 +55,6 @@ Unknown or foreign `id` → `404 not-found`.
    deleted one).
 5. The menu is keyboard accessible and closes on Escape and outside click.
 6. Long titles/descriptions without spaces do not break the layout.
-7. User B calling `listTodos`, `setTodoCompletion` or `deleteTodo` with user A's todo
-   `id` gets `404` (or an empty list without it) and A's todo is unchanged.
-8. Toggling a todo created a moment ago (response not yet arrived) works.
+7. User B calling `setTodoCompletion` or `deleteTodo` with user A's key gets `404`, B's
+   `listTodos` never contains A's todos, and A's todo is unchanged.
+8. Lower-case key (`zen00001`) → `404`.

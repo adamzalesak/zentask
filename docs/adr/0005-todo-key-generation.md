@@ -24,24 +24,26 @@ reading the same "last number"; reuse after delete if the next number is derived
 
 **Option 1** — a dedicated `TodoKeySequence` aggregate in the Todo module.
 
-- Table `todo_key_sequence(owner_id PK/FK, next_number INT NOT NULL)`, created
-  together with the user at registration (`next_number = 1`).
+- Table `todo_key_sequence(owner_id PK/FK, next_number INT NOT NULL)`. The row is
+  created when a user registers: the Todo module reacts to the User module's
+  `UserRegistered` domain event (ADR 0016), so User knows nothing about keys. The
+  owner is mapped as a scalar `uuid` primary key (FK in the migration), not a Doctrine
+  association. A migration backfills rows for users that existed before.
 - In the `CreateTodo` command (wrapped in a transaction by the Messenger
   `doctrine_transaction` middleware, ADR 0007):
   1. `SELECT … FROM todo_key_sequence WHERE owner_id = :id FOR UPDATE`
      (Doctrine `LockMode::PESSIMISTIC_WRITE`) — concurrent creates for the same user
      serialize here; other users are unaffected.
-  2. If a todo with the request's ID already exists for this user, return it without
-     taking a number (idempotent create, ADR 0015).
-  3. `number = sequence.take()` → returns `next_number` and increments it.
-  4. Build `TodoKey(prefix, number, digits)`, persist the todo, commit.
+  2. `number = sequence.take()` → returns `next_number` and increments it.
+  3. Build `TodoKey(prefix, number, digits)`, persist the todo, commit.
 - The counter is **never decremented**; deleting a todo does not touch it → keys are
   never reused.
 - Stored on `todo`: `number INT` and `key VARCHAR` (the formatted string, immutable).
+  If the transaction fails, the counter increment rolls back with it — no gaps.
   Unique constraints `(owner_id, number)` and `(owner_id, key)` are a second line of
   defence.
 - Config: env `TODO_KEY_PREFIX` (default `ZEN`), `TODO_KEY_DIGITS` (default `5`),
-  injected as parameters; validated at boot (prefix `^[A-Z]{1,10}$`, digits 1–12).
+  injected as parameters; validated when the `KeyFormat` service is first built — fails fast with a clear error (prefix `^[A-Z]{1,10}$`, digits 1–12).
 - Formatting: `prefix + zero-padded number`. If a number exceeds the configured digit
   count it is **not truncated** (`ZEN100000`) — uniqueness beats cosmetics.
 - Changing the config later affects only new keys; existing keys are stored strings

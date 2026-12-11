@@ -53,7 +53,7 @@ it is still set (ADR 0003).
 
 ## Consequences
 
-- One extra request on app start (`GET /api/auth/csrf`), done in parallel with
-  `GET /api/auth/me`.
+- One extra request (`GET /api/auth/csrf`), made lazily before the first unsafe
+  request; concurrent first requests share one in-flight fetch.
 - All CSRF handling on the frontend lives in one place: the orval fetch mutator
   (ADR 0006).

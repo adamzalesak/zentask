@@ -45,3 +45,6 @@ horizontal scaling.
 
 - Each authenticated request reads the session row; negligible at this scale.
 - Requires CSRF protection, since browsers attach cookies automatically (ADR 0004).
+- Accepted risk — username enumeration: registration answers `409 username-taken`,
+  which is inherent to choosing a username. Login returns the same error for unknown
+  user and wrong password, and login throttling limits guessing.

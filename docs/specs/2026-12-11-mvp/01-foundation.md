@@ -30,8 +30,11 @@ ADRs: [0001](../../adr/0001-backend-framework-symfony.md),
 
 **Backend shared infrastructure**
 
-- `command.bus` / `query.bus` and their typed wrappers.
-- Problem Details for every error under `/api`, including unknown routes (`404 not-found`), wrong method (`405`), malformed JSON (`400 malformed-request`) and
+- `command.bus` / `query.bus` and their typed wrappers; synchronous `event.bus` and the
+  `RecordsDomainEvents` trait (ADR 0016).
+- Problem Details for every error under `/api`, including unknown routes
+  (`404 not-found`), wrong method (`405 method-not-allowed`), wrong content type
+  (`415 unsupported-media-type`), malformed JSON (`400 malformed-request`) and
   unhandled exceptions (`500 internal-error`, no details outside dev).
 - Sessions stored in PostgreSQL (`sessions` table via migration; excluded from Doctrine
   schema diff). Session cookie `ZENTASK_SESSID`, `HttpOnly`, `SameSite=Lax`, `Secure`
@@ -41,7 +44,8 @@ ADRs: [0001](../../adr/0001-backend-framework-symfony.md),
   title "Zentask API"; session cookie and `X-CSRF-Token` declared as security schemes.
   Export committed as `openapi.json` at the repo root.
 
-**Frontend shell**
+**Frontend shell** (all paths relative to `frontend/`; the scaffold moves there as an npm
+workspace, see the MVP README)
 
 - Tailwind v4 + `src/styles/theme.css` (tokens from `tokens.ts` 1:1, shadcn semantic
   variables mapped onto them); `tokens.ts`, `GlobalStyles.tsx`, `src/pages/` removed.
@@ -72,10 +76,10 @@ ADRs: [0001](../../adr/0001-backend-framework-symfony.md),
   (`@Symfony`), PHPUnit with a `*_test` PostgreSQL database.
 - Frontend: existing lint/format/typecheck/Jest scripts keep passing; Jest ignores
   `e2e/`; generated files excluded from lint/format.
-- Drift checks: regenerated `openapi.json` and regenerated `src/api/generated/` must
-  equal the committed ones.
+- Drift checks: regenerated `openapi.json` and regenerated `frontend/src/api/generated/`
+  must equal the committed ones.
 - Playwright configured (`e2e/`, chromium, `webServer` = `npm start`); first spec: the
-  login page renders.
+  app shell renders (logo visible).
 - `Makefile` targets per gate + `make check`; GitHub Actions jobs backend / frontend /
   e2e.
 - `AGENTS.md` and `README.md` updated (setup, URLs, OpenAPI location, gates,
@@ -84,8 +88,9 @@ ADRs: [0001](../../adr/0001-backend-framework-symfony.md),
 ## Acceptance criteria
 
 1. On a clean machine, `docker compose up` brings up the API and database within
-   5 minutes with no manual steps; `npm install && npm start` serves the app on
-   `:5173`, which reaches the API through the proxy.
+   5 minutes with no manual steps; `npm install && npm start` **from the repo root**
+   serves the app on `:5173`, which reaches the API through the proxy; `npm test`,
+   `npm run lint`, `npm run format:check`, `npm run typecheck` work from the root.
 2. `GET /api/auth/csrf` → `200 {token}` and starts a session (cookie with the flags
    above).
 3. Any unsafe request to `/api/*` without a valid `X-CSRF-Token` → `403`

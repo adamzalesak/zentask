@@ -34,9 +34,10 @@ cache; the router never holds its own copy of server data.
 - **Optimistic updates** for toggle completion, edit and delete: `onMutate` cancels
   in-flight queries, snapshots and patches the cache (list and detail); `onError`
   restores the snapshot **and shows an error toast**; `onSettled` invalidates.
-- **Create is optimistic too**: the client generates the todo's UUIDv7 (ADR 0015), the
-  todo appears in the list immediately with a key placeholder, the server's response
-  fills in the key. Retrying the same create is idempotent.
+- **Create is pessimistic**: the server assigns the key (and ID, ADR 0015), so there is
+  nothing meaningful to show before it answers. The submit button is disabled while
+  pending (no double submit); server validation errors appear under the fields; on
+  success the list cache is updated and the user navigates to the list.
 - Form validation errors from the API (422 `violations`) map to field errors.
 
 ## Consequences

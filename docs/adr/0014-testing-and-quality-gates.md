@@ -44,6 +44,10 @@ toggle → edit → delete → logout → login; and data isolation between two 
 
 ## Consequences
 
+- PHPUnit runs with Symfony's mock session storage (test env), so the PostgreSQL
+  session handler and the real cookie name are covered by E2E and a `curl` check
+  against the prod stack, not by PHPUnit.
+
 - **Definition of done** for every agent task: tests for the change written and passing;
   the relevant `make` gates green (`openapi-check` when the API changed); no ADR
   contradicted (a needed change is proposed as a new ADR); README updated when setup or

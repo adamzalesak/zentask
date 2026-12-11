@@ -19,6 +19,9 @@ ADRs: [0003](../../adr/0003-session-based-authentication.md),
 | `passwordHash` | Symfony `auto` hasher                          |
 | `createdAt`    |                                                |
 
+`User::register(...)` records the domain event `UserRegistered(userId)` (ADR 0016); it
+has no reaction yet in this feature (feature 03 adds one).
+
 Rules: username 3–32 chars `[a-z0-9._-]` after lowercasing (input is lowercased on
 register and login, so `Anette` and `anette` are the same account); password 8–128
 chars (input only, never stored). Uniqueness is checked by the handler for a friendly error and also enforced by
@@ -26,12 +29,12 @@ the unique index (a concurrent duplicate registration still yields `409`).
 
 ## API
 
-| Method | Path                 | operationId | Body                                        | Success                           | Problems                                                           |
-| ------ | -------------------- | ----------- | ------------------------------------------- | --------------------------------- | ------------------------------------------------------------------ |
-| POST   | `/api/auth/register` | `register`  | `{firstName, lastName, username, password}` | 201 `UserView`, session logged in | 403, 409 `username-taken`, 422                                     |
-| POST   | `/api/auth/login`    | `login`     | `{username, password}`                      | 200 `UserView`                    | 401 `invalid-credentials`, 403, 422, 429 `too-many-login-attempts` |
-| POST   | `/api/auth/logout`   | `logout`    | —                                           | 204 (also without a session)      | 403                                                                |
-| GET    | `/api/auth/me` 🔒    | `getMe`     | —                                           | 200 `UserView`                    | 401 `unauthenticated`                                              |
+| Method | Path                 | operationId | Body                                        | Success                           | Problems                                                                                                                |
+| ------ | -------------------- | ----------- | ------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/auth/register` | `register`  | `{firstName, lastName, username, password}` | 201 `UserView`, session logged in | 403, 409 `username-taken`, 422                                                                                          |
+| POST   | `/api/auth/login`    | `login`     | `{username, password}`                      | 200 `UserView`                    | 400 `malformed-request` (missing field or non-JSON body), 401 `invalid-credentials`, 403, 429 `too-many-login-attempts` |
+| POST   | `/api/auth/logout`   | `logout`    | —                                           | 204 (also without a session)      | 403                                                                                                                     |
+| GET    | `/api/auth/me` 🔒    | `getMe`     | —                                           | 200 `UserView`                    | 401 `unauthenticated`                                                                                                   |
 
 `UserView = {username: string; firstName: string; lastName: string}`.
 

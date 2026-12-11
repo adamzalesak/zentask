@@ -13,11 +13,10 @@ ADRs: [0007](../../adr/0007-backend-vertical-slices.md),
 
 ## API
 
-| Method | Path                         | operationId    | Body                              | Success        | Problems           |
-| ------ | ---------------------------- | -------------- | --------------------------------- | -------------- | ------------------ |
-| GET    | `/api/todos/by-key/{key}` 🔒 | `getTodoByKey` | —                                 | 200 `TodoView` | 401, 404           |
-| GET    | `/api/todos/{id}` 🔒         | `getTodo`      | —                                 | 200 `TodoView` | 401, 404           |
-| PUT    | `/api/todos/{id}` 🔒         | `updateTodo`   | `TodoInput {title, description?}` | 200 `TodoView` | 401, 403, 404, 422 |
+| Method | Path                  | operationId  | Body                              | Success        | Problems           |
+| ------ | --------------------- | ------------ | --------------------------------- | -------------- | ------------------ |
+| GET    | `/api/todos/{key}` 🔒 | `getTodo`    | —                                 | 200 `TodoView` | 401, 404           |
+| PUT    | `/api/todos/{key}` 🔒 | `updateTodo` | `TodoInput {title, description?}` | 200 `TodoView` | 401, 403, 404, 422 |
 
 Key lookup is exact (case-sensitive: `zen00001` → `404`). `PUT` replaces title and
 description; completion changes only via `/completion`
@@ -38,6 +37,8 @@ description; completion changes only via `/completion`
   feature 03.
 - Data for detail/edit is seeded from the list cache when present (instant navigation
   from the list), otherwise loaded.
+- The form mirrors the server limits client-side (title 1–200 after trim, description
+  ≤ 5000), so a `422` on save is unexpected and shows as a toast.
 - Toggle, edit and delete are optimistic (list and detail caches both patched); rollback and an error
   toast on failure. Delete from detail navigates to `/`.
 - Unknown or foreign key → "Task not found" state with a link to the list.
@@ -55,3 +56,5 @@ description; completion changes only via `/completion`
 8. `/todos/ZEN99999` (missing) and another user's key → "Task not found".
 9. E2E: register → create two todos (`ZEN00001`, `ZEN00002`) → complete one → open
    detail → edit title → delete → log out → log in → data persisted. Second spec: user
+   B (separate browser context) opening `/todos/ZEN00001` sees "Task not found", and
+   B's list is empty.
