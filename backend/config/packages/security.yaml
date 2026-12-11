@@ -16,6 +16,10 @@ security:
             lazy: true
             provider: app_users
             entry_point: App\Auth\UnauthenticatedEntryPoint
+            json_login:
+                check_path: /api/auth/login
+                username_path: username
+                password_path: password
 
     # Deny by default under /api: only these endpoints are public.
     access_control:

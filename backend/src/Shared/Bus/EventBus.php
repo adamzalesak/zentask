@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Bus;
 
-use Symfony\Component\DependencyInjection\Attribute\Target;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
@@ -13,7 +13,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
  */
 class EventBus
 {
-    public function __construct(#[Target('event.bus')] private readonly MessageBusInterface $eventBus)
+    public function __construct(#[Autowire(service: 'event.bus')] private readonly MessageBusInterface $eventBus)
     {
     }
 

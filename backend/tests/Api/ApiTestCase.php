@@ -13,6 +13,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
  */
 abstract class ApiTestCase extends WebTestCase
 {
+    protected const PASSWORD = 'correct horse battery';
+
     protected KernelBrowser $client;
 
     protected function setUp(): void
@@ -58,6 +60,23 @@ abstract class ApiTestCase extends WebTestCase
             'status' => $response->getStatusCode(),
             'body' => '' === $content ? [] : $this->decode($content),
         ];
+    }
+
+    /**
+     * Registers a user (which also logs the browser in) and returns the username.
+     */
+    protected function registerAndLogin(?string $username = null): string
+    {
+        $username ??= 'user'.bin2hex(random_bytes(6));
+        $result = $this->json('POST', '/api/auth/register', [
+            'firstName' => 'Anette',
+            'lastName' => 'Black',
+            'username' => $username,
+            'password' => self::PASSWORD,
+        ]);
+        self::assertSame(201, $result['status'], (string) json_encode($result['body']));
+
+        return strtolower($username);
     }
 
     /**

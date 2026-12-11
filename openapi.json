@@ -62,6 +62,72 @@
                     }
                 ]
             }
+        },
+        "/api/auth/register": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Create an account and log in",
+                "operationId": "register",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RegisterInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Registered and logged in (session cookie set)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserView"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Missing or invalid CSRF token",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Username taken",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "csrf": []
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -115,6 +181,34 @@
                         },
                         "nullable": true,
                         "default": null
+                    }
+                },
+                "type": "object"
+            },
+            "RegisterInput": {
+                "required": [
+                    "firstName",
+                    "lastName",
+                    "username",
+                    "password"
+                ],
+                "properties": {
+                    "firstName": {
+                        "type": "string",
+                        "maxLength": 50
+                    },
+                    "lastName": {
+                        "type": "string",
+                        "maxLength": 50
+                    },
+                    "username": {
+                        "type": "string",
+                        "pattern": "[A-Za-z0-9._-]{3,32}"
+                    },
+                    "password": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "minLength": 8
                     }
                 },
                 "type": "object"

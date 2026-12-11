@@ -40,6 +40,20 @@ export interface Problem {
   violations?: ViolationView[] | null;
 }
 
+export interface RegisterInput {
+  /** @maxLength 50 */
+  firstName: string;
+  /** @maxLength 50 */
+  lastName: string;
+  /** @pattern [A-Za-z0-9._-]{3,32} */
+  username: string;
+  /**
+     * @minLength 8
+     * @maxLength 128
+     */
+  password: string;
+}
+
 export interface CsrfTokenView {
   token: string;
 }
@@ -52,6 +66,26 @@ export interface UserView {
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -263,6 +297,108 @@ export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Pro
   const queryOptions = getGetMeQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMe>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRegisterUrl = () => {
+
+
+
+
+  return `/api/auth/register`
+}
+
+/**
+ * @summary Create an account and log in
+ */
+export const register = async (registerInput: RegisterInput, options?: Parameters<typeof customFetch>[1]): Promise<UserView> => {
+
+  return customFetch<UserView>(getRegisterUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(registerInput)
+  }
+);}
+
+
+
+
+
+export const getRegisterQueryKey = (registerInput?: RegisterInput,) => {
+    const queryKey = [
+    'POST', `/api/auth/register`, registerInput
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof register>>, Problem>;
+    }
+
+
+export const getRegisterQueryOptions = <TData = Awaited<ReturnType<typeof register>>, TError = Problem>(registerInput: RegisterInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof register>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRegisterQueryKey(registerInput);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof register>>> = ({ signal }) => register(registerInput, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof register>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof register>>, TError> }
+}
+
+export type RegisterQueryResult = NonNullable<Awaited<ReturnType<typeof register>>>
+export type RegisterQueryError = Problem
+
+
+/** @summary Create an account and log in */
+export function useRegister<TData = Awaited<ReturnType<typeof register>>, TError = Problem>(
+ registerInput: RegisterInput, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof register>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof register>>,
+          TError,
+          Awaited<ReturnType<typeof register>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof register>>, TError> }
+/** @summary Create an account and log in */
+export function useRegister<TData = Awaited<ReturnType<typeof register>>, TError = Problem>(
+ registerInput: RegisterInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof register>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof register>>,
+          TError,
+          Awaited<ReturnType<typeof register>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof register>>, TError> }
+/** @summary Create an account and log in */
+export function useRegister<TData = Awaited<ReturnType<typeof register>>, TError = Problem>(
+ registerInput: RegisterInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof register>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof register>>, TError> }
+/** @summary Create an account and log in */
+export function useRegister<TData = Awaited<ReturnType<typeof register>>, TError = Problem>(
+ registerInput: RegisterInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof register>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof register>>, TError> } {
+
+  const queryOptions = getRegisterQueryOptions(registerInput,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof register>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

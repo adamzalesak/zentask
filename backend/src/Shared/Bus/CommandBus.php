@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Bus;
 
-use Symfony\Component\DependencyInjection\Attribute\Target;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\HandleTrait;
 use Symfony\Component\Messenger\MessageBusInterface;
 
@@ -15,7 +15,7 @@ final class CommandBus
 {
     use HandleTrait;
 
-    public function __construct(#[Target('command.bus')] MessageBusInterface $commandBus)
+    public function __construct(#[Autowire(service: 'command.bus')] MessageBusInterface $commandBus)
     {
         $this->messageBus = $commandBus;
     }
