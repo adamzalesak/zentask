@@ -1,5 +1,4 @@
 import {Link, createFileRoute} from '@tanstack/react-router';
-import {Helmet} from 'react-helmet-async';
 import {useTranslation} from 'react-i18next';
 import {useLogin} from '@/api/generated/zentask';
 import {AuthForm} from './-components/AuthForm';
@@ -7,8 +6,11 @@ import {AuthLayout} from './-components/AuthLayout';
 import {redirectIfLoggedIn} from './-lib/guest-guard';
 import {loginSearchSchema} from './-lib/login-search';
 import {useAuthSuccess} from './-lib/use-auth-success';
+import i18n from '@/i18n/i18n';
+import {pageTitle} from '@/lib/page-title';
 
 export const Route = createFileRoute('/login')({
+  head: () => ({meta: [{title: pageTitle(i18n.t('auth.login.pageTitle'))}]}),
   validateSearch: loginSearchSchema,
   beforeLoad: ({context}) => redirectIfLoggedIn(context.queryClient),
   component: LoginPage,
@@ -33,9 +35,6 @@ function LoginPage() {
         </>
       }
     >
-      <Helmet>
-        <title>{t('auth.login.pageTitle')}</title>
-      </Helmet>
       <AuthForm
         mode="login"
         onSubmit={async (values) => {

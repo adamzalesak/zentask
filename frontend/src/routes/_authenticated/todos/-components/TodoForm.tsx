@@ -101,7 +101,7 @@ export function TodoForm({initial, submitLabel, cancelLabel, onSubmit}: TodoForm
         <form.Subscribe selector={(state) => state.isSubmitting}>
           {(isSubmitting) => (
             <Button type="submit" disabled={isSubmitting}>
-              {submitLabel} &rarr;
+              {submitLabel} <span aria-hidden="true">&rarr;</span>
             </Button>
           )}
         </form.Subscribe>

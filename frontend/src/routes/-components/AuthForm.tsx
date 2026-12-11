@@ -114,7 +114,7 @@ export function AuthForm(props: AuthFormProps) {
         <form.Subscribe selector={(state) => state.isSubmitting}>
           {(isSubmitting) => (
             <Button type="submit" className="mt-2 w-full" disabled={isSubmitting}>
-              {t(`auth.${mode}.submit`)} &rarr;
+              {t(`auth.${mode}.submit`)} <span aria-hidden="true">&rarr;</span>
             </Button>
           )}
         </form.Subscribe>

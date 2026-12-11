@@ -37,7 +37,7 @@ export function Topbar({user}: {user: UserView}) {
             {initials(user.firstName, user.lastName)}
           </span>
           <span className="truncate">
-            {user.firstName} {user.lastName}
+            {t('topbar.fullName', {firstName: user.firstName, lastName: user.lastName})}
           </span>
         </div>
         <Button

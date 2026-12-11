@@ -1,6 +1,5 @@
 import {useQueryClient, useSuspenseQuery} from '@tanstack/react-query';
 import {createFileRoute} from '@tanstack/react-router';
-import {Helmet} from 'react-helmet-async';
 import {useTranslation} from 'react-i18next';
 import {Card} from '@/components/ui/card';
 import {useUpdateTodoMutation} from '../../-hooks/use-todo-mutations';
@@ -9,9 +8,16 @@ import {TodoForm} from '../-components/TodoForm';
 import {loadTodo, todoOptions} from './-lib/todo-options';
 import {TodoKey} from '../../-components/TodoKey';
 import {TodoNotFound} from './-components/TodoNotFound';
+import i18n from '@/i18n/i18n';
+import {pageTitle} from '@/lib/page-title';
 
 export const Route = createFileRoute('/_authenticated/todos/$key/edit')({
   loader: ({context, params}) => loadTodo(context.queryClient, params.key),
+  head: ({loaderData}) => ({
+    meta: [
+      {title: pageTitle(loaderData && i18n.t('todo.edit.pageTitle', {title: loaderData.title}))},
+    ],
+  }),
   notFoundComponent: TodoNotFound,
   component: EditTodoPage,
 });
@@ -27,9 +33,6 @@ function EditTodoPage() {
 
   return (
     <Card>
-      <Helmet>
-        <title>{t('todo.edit.pageTitle', {title: todo.title})}</title>
-      </Helmet>
       <FormHeader title={todo.title}>
         <TodoKey value={todo.key} className="shrink-0" />
       </FormHeader>

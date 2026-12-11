@@ -1,12 +1,13 @@
 import {NETWORK, ProblemType, isApiError} from '@/api/api-error';
 import type {ProblemType as ApiProblemType} from '@/api/generated/zentask';
+import type {ParseKeys} from 'i18next';
 import i18n from '@/i18n/i18n';
 
 /**
  * One message per problem type. Typed over the generated enum, so a type added on the
  * backend fails `typecheck` here until it gets a message.
  */
-const MESSAGE_KEYS: Record<ApiProblemType | typeof NETWORK, string> = {
+const MESSAGE_KEYS: Record<ApiProblemType | typeof NETWORK, ParseKeys> = {
   [ProblemType.network]: 'errors.network',
   [ProblemType.malformedRequest]: 'errors.badRequest',
   [ProblemType.methodNotAllowed]: 'errors.badRequest',

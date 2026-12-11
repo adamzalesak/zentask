@@ -36,7 +36,7 @@ export function TodoDetail({todo, onToggle, onDelete}: TodoDetailProps) {
           params={{key: todo.key}}
           className={buttonVariants({variant: 'primary'})}
         >
-          {t('todo.edit')} &rarr;
+          {t('todo.edit')} <span aria-hidden="true">&rarr;</span>
         </Link>
         <button
           type="button"

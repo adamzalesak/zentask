@@ -1,5 +1,6 @@
 {
   "app.title": "Zentask",
+  "app.pageTitle": "{{page}} - Zentask",
   "app.description": "Zentask — full-stack entry task.",
   "common.mandatory": "The field is mandatory",
   "common.tryAgain": "Try again",
@@ -34,6 +35,7 @@
   "auth.showPassword": "Show password",
   "auth.hidePassword": "Hide password",
   "topbar.logout": "Log out",
+  "topbar.fullName": "{{firstName}} {{lastName}}",
   "home.greeting": "Hello {{firstName}}!",
   "home.pageTitle": "Tasks",
   "common.back": "Back",
