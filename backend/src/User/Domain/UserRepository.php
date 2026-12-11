@@ -28,6 +28,13 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
         return $this->find($id) ?? throw new \RuntimeException(\sprintf('User %s does not exist.', $id->toRfc4122()));
     }
 
+    /** The user as a lazy reference: enough to point a relation at, without a SELECT. */
+    public function reference(Uuid $id): User
+    {
+        return $this->getEntityManager()->getReference(User::class, $id)
+            ?? throw new \RuntimeException(\sprintf('User %s does not exist.', $id->toRfc4122()));
+    }
+
     public function findByUsername(string $username): ?User
     {
         return $this->findOneBy(['username' => User::normalizeUsername($username)]);

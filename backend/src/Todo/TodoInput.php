@@ -17,10 +17,10 @@ final readonly class TodoInput
     public function __construct(
         #[Assert\NotBlank(normalizer: 'trim')]
         #[Assert\Length(max: Todo::TITLE_MAX, normalizer: 'trim')]
-        #[OA\Property(description: 'Trimmed; 1–200 characters.', example: 'Meeting with the contributors')]
+        #[OA\Property(description: 'Trimmed; 1–'.Todo::TITLE_MAX.' characters.', example: 'Meeting with the contributors')]
         public string $title,
         #[Assert\Length(max: Todo::DESCRIPTION_MAX, normalizer: 'trim')]
-        #[OA\Property(description: 'Trimmed; up to 5000 characters. Empty or whitespace-only clears it.', example: 'Prepare the agenda.')]
+        #[OA\Property(description: 'Trimmed; up to '.Todo::DESCRIPTION_MAX.' characters. Empty or whitespace-only clears it.', example: 'Prepare the agenda.')]
         public ?string $description = null,
     ) {
     }
