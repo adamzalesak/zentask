@@ -1,4 +1,5 @@
 import {ApiError, ProblemType} from '@/api/api-error';
+import {onlineManager} from '@tanstack/react-query';
 import {createQueryClient, shouldRetry} from './query-client';
 
 function apiError(status: number) {
@@ -30,6 +31,25 @@ describe('createQueryClient', () => {
     expect(options?.staleTime).toBe(30_000);
     expect(options?.refetchOnWindowFocus).toBe(true);
     expect(options?.retry).toBe(shouldRetry);
+  });
+});
+
+describe('offline mutations (ADR 0012)', () => {
+  afterEach(() => onlineManager.setOnline(true));
+
+  it('fail immediately instead of pausing while the browser is offline', async () => {
+    onlineManager.setOnline(false);
+    const queryClient = createQueryClient();
+    const networkError = new ApiError({status: 0, type: 'network', title: ''});
+    const mutationFn = jest.fn().mockRejectedValue(networkError);
+
+    const result = queryClient
+      .getMutationCache()
+      .build(queryClient, {mutationFn})
+      .execute(undefined);
+
+    await expect(result).rejects.toBe(networkError);
+    expect(mutationFn).toHaveBeenCalledTimes(1);
   });
 });
 
