@@ -80,6 +80,19 @@ abstract class ApiTestCase extends WebTestCase
     }
 
     /**
+     * Creates a todo as the logged-in user and returns the response body.
+     *
+     * @return array<mixed>
+     */
+    protected function createTodo(string $title, ?string $description = null): array
+    {
+        $result = $this->json('POST', '/api/todos', ['title' => $title, 'description' => $description]);
+        self::assertSame(201, $result['status'], (string) json_encode($result['body']));
+
+        return $result['body'];
+    }
+
+    /**
      * @return array<mixed>
      */
     protected function decode(string $json): array

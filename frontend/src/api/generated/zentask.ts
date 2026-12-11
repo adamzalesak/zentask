@@ -44,6 +44,20 @@ export interface Problem {
   violations?: ViolationView[] | null;
 }
 
+export interface TodoInput {
+  /**
+     * Trimmed; 1–200 characters.
+     * @maxLength 200
+     */
+  title: string;
+  /**
+     * Trimmed; up to 5000 characters. Empty or whitespace-only clears it.
+     * @maxLength 5000
+     * @nullable
+     */
+  description?: string | null;
+}
+
 export interface RegisterInput {
   /** @maxLength 50 */
   firstName: string;
@@ -71,6 +85,22 @@ export interface UserView {
   username: string;
   firstName: string;
   lastName: string;
+}
+
+export interface TodoView {
+  key: string;
+  title: string;
+  /** @nullable */
+  description: string | null;
+  completed: boolean;
+  /** @nullable */
+  completedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TodoListView {
+  items: TodoView[];
 }
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -459,6 +489,180 @@ export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Pro
 
 
 
+
+export const getListTodosUrl = () => {
+
+
+
+
+  return `/api/todos`
+}
+
+/**
+ * @summary All todos of the logged-in user, ordered by number
+ */
+export const listTodos = async ( options?: Parameters<typeof customFetch>[1]): Promise<TodoListView> => {
+
+  return customFetch<TodoListView>(getListTodosUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListTodosQueryKey = () => {
+    const queryKey = [
+    `/api/todos`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listTodos>>, Problem>;
+    }
+
+
+export const getListTodosQueryOptions = <TData = Awaited<ReturnType<typeof listTodos>>, TError = Problem>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTodos>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListTodosQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTodos>>> = ({ signal }) => listTodos({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTodos>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTodos>>, TError> }
+}
+
+export type ListTodosQueryResult = NonNullable<Awaited<ReturnType<typeof listTodos>>>
+export type ListTodosQueryError = Problem
+
+
+/** @summary All todos of the logged-in user, ordered by number */
+export function useListTodos<TData = Awaited<ReturnType<typeof listTodos>>, TError = Problem>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTodos>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTodos>>,
+          TError,
+          Awaited<ReturnType<typeof listTodos>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTodos>>, TError> }
+/** @summary All todos of the logged-in user, ordered by number */
+export function useListTodos<TData = Awaited<ReturnType<typeof listTodos>>, TError = Problem>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTodos>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTodos>>,
+          TError,
+          Awaited<ReturnType<typeof listTodos>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTodos>>, TError> }
+/** @summary All todos of the logged-in user, ordered by number */
+export function useListTodos<TData = Awaited<ReturnType<typeof listTodos>>, TError = Problem>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTodos>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTodos>>, TError> }
+/** @summary All todos of the logged-in user, ordered by number */
+export function useListTodos<TData = Awaited<ReturnType<typeof listTodos>>, TError = Problem>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTodos>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTodos>>, TError> } {
+
+  const queryOptions = getListTodosQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTodos>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateTodoUrl = () => {
+
+
+
+
+  return `/api/todos`
+}
+
+/**
+ * @summary Create a todo; it gets the next key of the user's sequence
+ */
+export const createTodo = async (todoInput: TodoInput, options?: Parameters<typeof customFetch>[1]): Promise<TodoView> => {
+
+  return customFetch<TodoView>(getCreateTodoUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(todoInput)
+  }
+);}
+
+
+
+
+
+export const getCreateTodoMutationKey = () => ['createTodo'] as const;
+
+export const getCreateTodoMutationOptions = <TError = Problem,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTodo>>, TError,CreateTodoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createTodo>>, TError,CreateTodoMutationVariables, TContext> => {
+
+const mutationKey = getCreateTodoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTodo>>, CreateTodoMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createTodo(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateTodoMutationResult = NonNullable<Awaited<ReturnType<typeof createTodo>>>
+    export type CreateTodoMutationBody = TodoInput
+    export type CreateTodoMutationError = Problem
+    export type CreateTodoMutationVariables = {data: TodoInput}
+
+    /** @summary Create a todo; it gets the next key of the user's sequence */
+export const useCreateTodo = <TError = Problem,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTodo>>, TError,CreateTodoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createTodo>>,
+        TError,
+        CreateTodoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateTodoMutationOptions(options), queryClient);
+    }
 
 export const getRegisterUrl = () => {
 
