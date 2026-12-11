@@ -102,6 +102,15 @@ describe('TodoForm', () => {
     expect(descriptionField()).toHaveValue('Details');
   });
 
+  it('edit mode: clearing the description submits null', async () => {
+    const {onSubmit} = setup({initial: {title: 'Existing', description: 'Details'}});
+    await userEvent.clear(await screen.findByLabelText('Description (Optional)'));
+
+    await userEvent.click(submit());
+
+    expect(onSubmit).toHaveBeenCalledWith({title: 'Existing', description: null});
+  });
+
   it('cancel links back to the list', async () => {
     setup();
 

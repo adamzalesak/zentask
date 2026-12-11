@@ -69,6 +69,19 @@ describe('TodoQuickActions', () => {
     await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
   });
 
+  it('"Edit" links to the edit screen, between toggle and Delete', async () => {
+    const {trigger} = await setup();
+
+    await userEvent.click(trigger);
+
+    const items = await screen.findAllByRole('menuitem');
+    expect(items.map((item) => item.textContent)).toEqual(['Complete', 'Edit', 'Delete']);
+    expect(screen.getByRole('menuitem', {name: 'Edit'})).toHaveAttribute(
+      'href',
+      '/todos/ZEN00001/edit'
+    );
+  });
+
   it('opening the menu does not navigate', async () => {
     const {trigger, router} = await setup();
 

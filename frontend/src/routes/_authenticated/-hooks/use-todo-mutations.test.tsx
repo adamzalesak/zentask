@@ -12,6 +12,7 @@ import {
   useCreateTodoMutation,
   useDeleteTodoMutation,
   useSetCompletionMutation,
+  useUpdateTodoMutation,
 } from './use-todo-mutations';
 
 jest.mock('@/api/generated/zentask', () => ({
@@ -20,6 +21,7 @@ jest.mock('@/api/generated/zentask', () => ({
   listTodos: jest.fn(),
   setTodoCompletion: jest.fn(),
   deleteTodo: jest.fn(),
+  updateTodo: jest.fn(),
 }));
 jest.mock('sonner', () => ({toast: {error: jest.fn()}}));
 
@@ -250,5 +252,46 @@ describe('detail cache', () => {
     await act(async () => response.reject(serverError()));
     await waitFor(() => expect(queryClient.getQueryData(detailKey)).toEqual(todo('ZEN00001')));
     expect(cached(queryClient)?.map((t) => t.key)).toEqual(['ZEN00001']);
+  });
+});
+
+describe('useUpdateTodoMutation', () => {
+  const detailKey = getGetTodoQueryKey('ZEN00001');
+
+  it('shows the new title in list and detail immediately', async () => {
+    const queryClient = createTestQueryClient();
+    seed(queryClient, [todo('ZEN00001', {title: 'Old'})]);
+    queryClient.setQueryData(detailKey, todo('ZEN00001', {title: 'Old'}));
+    jest.mocked(api.updateTodo).mockReturnValue(new Promise(() => {}));
+    const {result} = renderHook(() => useUpdateTodoMutation('ZEN00001'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => result.current.mutate({title: ' New ', description: 'Text'}));
+
+    await waitFor(() => expect(cached(queryClient)?.[0].title).toBe('New'));
+    expect(queryClient.getQueryData<TodoView>(detailKey)?.title).toBe('New');
+    expect(queryClient.getQueryData<TodoView>(detailKey)?.description).toBe('Text');
+    expect(api.updateTodo).toHaveBeenCalledWith('ZEN00001', {title: ' New ', description: 'Text'});
+  });
+
+  it('restores both caches and shows a toast when the todo is gone (404)', async () => {
+    const queryClient = createTestQueryClient();
+    seed(queryClient, [todo('ZEN00001', {title: 'Old'})]);
+    queryClient.setQueryData(detailKey, todo('ZEN00001', {title: 'Old'}));
+    jest
+      .mocked(api.updateTodo)
+      .mockRejectedValue(new ApiError({status: 404, type: ProblemType.notFound, title: ''}));
+    const {result} = renderHook(() => useUpdateTodoMutation('ZEN00001'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => result.current.mutate({title: 'New', description: null}));
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('Task not found. It may have been deleted.')
+    );
+    expect(cached(queryClient)?.[0].title).toBe('Old');
+    expect(queryClient.getQueryData<TodoView>(detailKey)?.title).toBe('Old');
   });
 });

@@ -6,6 +6,7 @@ import {
   deleteTodo,
   getGetTodoQueryKey,
   setTodoCompletion,
+  updateTodo,
   type TodoInput,
   type TodoListView,
   type TodoView,
@@ -141,5 +142,27 @@ export function useDeleteTodoMutation(key: string) {
     },
     onError: (error, _variables, snapshot) => rollback(queryClient, key, snapshot, error),
     onSettled: () => refreshWhenIdle(queryClient),
+  });
+}
+
+export function useUpdateTodoMutation(key: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation<TodoView, ApiError, TodoInput, Snapshot>({
+    ...todoScope(key),
+    mutationFn: (input) => updateTodo(key, input),
+    // Show what the server will store: it trims, and blank descriptions become null.
+    onMutate: ({title, description}) =>
+      patchTodo(queryClient, key, (t) => ({
+        ...t,
+        title: title.trim(),
+        description: description?.trim() || null,
+        updatedAt: new Date().toISOString(),
+      })),
+    onError: (error, _variables, snapshot) => rollback(queryClient, key, snapshot, error),
+    onSettled: async () => {
+      await queryClient.invalidateQueries({queryKey: getGetTodoQueryKey(key), exact: true});
+      await refreshWhenIdle(queryClient);
+    },
   });
 }

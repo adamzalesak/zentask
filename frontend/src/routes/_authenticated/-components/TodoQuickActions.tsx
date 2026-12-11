@@ -1,3 +1,4 @@
+import {Link} from '@tanstack/react-router';
 import {useTranslation} from 'react-i18next';
 import type {TodoView} from '@/api/generated/zentask';
 import moreIcon from '@/assets/icons/icon-more.svg';
@@ -15,7 +16,7 @@ type TodoQuickActionsProps = {
   onDelete: () => void;
 };
 
-/** "⋮" menu on a list item (prototype `.menu`): toggle completion, delete. */
+/** "⋮" menu on a list item (prototype `.menu`): toggle completion, edit, delete. */
 export function TodoQuickActions({todo, onToggle, onDelete}: TodoQuickActionsProps) {
   const {t} = useTranslation();
 
@@ -30,6 +31,9 @@ export function TodoQuickActions({todo, onToggle, onDelete}: TodoQuickActionsPro
       <DropdownMenuContent>
         <DropdownMenuItem onClick={onToggle}>
           {todo.completed ? t('todo.markIncomplete') : t('todo.complete')}
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<Link to="/todos/$key/edit" params={{key: todo.key}} />}>
+          {t('todo.edit')}
         </DropdownMenuItem>
         <DropdownMenuItem variant="danger" onClick={onDelete}>
           {t('todo.delete')}

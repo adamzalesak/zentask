@@ -15,6 +15,7 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedTodosNewRouteImport } from './routes/_authenticated/todos/new'
 import { Route as AuthenticatedTodosKeyIndexRouteImport } from './routes/_authenticated/todos/$key/index'
+import { Route as AuthenticatedTodosKeyEditRouteImport } from './routes/_authenticated/todos/$key/edit'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
@@ -46,12 +47,19 @@ const AuthenticatedTodosKeyIndexRoute =
     path: '/todos/$key/',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedTodosKeyEditRoute =
+  AuthenticatedTodosKeyEditRouteImport.update({
+    id: '/todos/$key/edit',
+    path: '/todos/$key/edit',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/todos/new': typeof AuthenticatedTodosNewRoute
+  '/todos/$key/edit': typeof AuthenticatedTodosKeyEditRoute
   '/todos/$key/': typeof AuthenticatedTodosKeyIndexRoute
 }
 export interface FileRoutesByTo {
@@ -59,6 +67,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/': typeof AuthenticatedIndexRoute
   '/todos/new': typeof AuthenticatedTodosNewRoute
+  '/todos/$key/edit': typeof AuthenticatedTodosKeyEditRoute
   '/todos/$key': typeof AuthenticatedTodosKeyIndexRoute
 }
 export interface FileRoutesById {
@@ -68,13 +77,26 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/todos/new': typeof AuthenticatedTodosNewRoute
+  '/_authenticated/todos/$key/edit': typeof AuthenticatedTodosKeyEditRoute
   '/_authenticated/todos/$key/': typeof AuthenticatedTodosKeyIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/register' | '/todos/new' | '/todos/$key/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/register'
+    | '/todos/new'
+    | '/todos/$key/edit'
+    | '/todos/$key/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/register' | '/' | '/todos/new' | '/todos/$key'
+  to:
+    | '/login'
+    | '/register'
+    | '/'
+    | '/todos/new'
+    | '/todos/$key/edit'
+    | '/todos/$key'
   id:
     | '__root__'
     | '/_authenticated'
@@ -82,6 +104,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/_authenticated/'
     | '/_authenticated/todos/new'
+    | '/_authenticated/todos/$key/edit'
     | '/_authenticated/todos/$key/'
   fileRoutesById: FileRoutesById
 }
@@ -135,18 +158,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTodosKeyIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/todos/$key/edit': {
+      id: '/_authenticated/todos/$key/edit'
+      path: '/todos/$key/edit'
+      fullPath: '/todos/$key/edit'
+      preLoaderRoute: typeof AuthenticatedTodosKeyEditRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
 interface AuthenticatedRouteChildren {
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedTodosNewRoute: typeof AuthenticatedTodosNewRoute
+  AuthenticatedTodosKeyEditRoute: typeof AuthenticatedTodosKeyEditRoute
   AuthenticatedTodosKeyIndexRoute: typeof AuthenticatedTodosKeyIndexRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedTodosNewRoute: AuthenticatedTodosNewRoute,
+  AuthenticatedTodosKeyEditRoute: AuthenticatedTodosKeyEditRoute,
   AuthenticatedTodosKeyIndexRoute: AuthenticatedTodosKeyIndexRoute,
 }
 

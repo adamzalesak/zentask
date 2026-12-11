@@ -58,5 +58,9 @@
   "todo.detail.noDescription": "No description.",
   "todo.notFound.title": "Task not found",
   "todo.notFound.text": "It does not exist or it was deleted.",
-  "todo.notFound.back": "Back to tasks"
+  "todo.notFound.back": "Back to tasks",
+  "todo.edit": "Edit",
+  "todo.edit.submit": "Save changes",
+  "todo.edit.cancel": "Discard changes",
+  "todo.edit.pageTitle": "Edit {{title}}"
 }

@@ -1,13 +1,13 @@
 import {useQueryClient, useSuspenseQuery} from '@tanstack/react-query';
-import {createFileRoute, type ErrorComponentProps} from '@tanstack/react-router';
+import {Link, createFileRoute} from '@tanstack/react-router';
 import {Helmet} from 'react-helmet-async';
-import {ProblemType, isApiError} from '@/api/api-error';
+import {useTranslation} from 'react-i18next';
 import {Card} from '@/components/ui/card';
-import {RouteErrorComponent} from '@/router';
+import {buttonVariants} from '@/components/ui/button';
 import {useDeleteTodoMutation, useSetCompletionMutation} from '../../-hooks/use-todo-mutations';
 import {todoOptions} from '../-lib/todo-options';
 import {TodoDetail} from './-components/TodoDetail';
-import {TodoNotFound} from './-components/TodoNotFound';
+import {TodoErrorComponent} from './-components/TodoErrorComponent';
 
 export const Route = createFileRoute('/_authenticated/todos/$key/')({
   loader: ({context, params}) =>
@@ -16,14 +16,8 @@ export const Route = createFileRoute('/_authenticated/todos/$key/')({
   component: TodoDetailPage,
 });
 
-export function TodoErrorComponent(props: ErrorComponentProps) {
-  if (isApiError(props.error) && props.error.type === ProblemType.notFound) {
-    return <TodoNotFound />;
-  }
-  return <RouteErrorComponent {...props} />;
-}
-
 function TodoDetailPage() {
+  const {t} = useTranslation();
   const {key} = Route.useParams();
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
@@ -38,6 +32,15 @@ function TodoDetailPage() {
       </Helmet>
       <TodoDetail
         todo={todo}
+        editAction={
+          <Link
+            to="/todos/$key/edit"
+            params={{key}}
+            className={buttonVariants({variant: 'primary'})}
+          >
+            {t('todo.edit')} &rarr;
+          </Link>
+        }
         onToggle={() => setCompletion.mutate({completed: !todo.completed})}
         onDelete={async () => {
           // Leave first, so the screen never renders a missing todo.
