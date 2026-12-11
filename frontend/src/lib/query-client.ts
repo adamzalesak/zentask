@@ -37,6 +37,11 @@ export function createQueryClient({onUnauthorized}: QueryClientOptions = {}): Qu
         refetchOnWindowFocus: true,
         retry: shouldRetry,
       },
+      // Offline, a paused mutation would keep its optimistic change on screen with nothing
+      // saved. Send it anyway: it fails at once, rolls back and shows a toast (ADR 0018).
+      mutations: {
+        networkMode: 'always',
+      },
     },
   });
 }

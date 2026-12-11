@@ -1,6 +1,6 @@
 # 0012 — Data: TanStack Query, loaders + suspense, preload on intent, optimistic updates
 
-- Status: Accepted
+- Status: Accepted (writes amended by [0018](0018-offline-mutations-fail-fast.md))
 - Date: 2026-12-11
 
 ## Context

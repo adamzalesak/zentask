@@ -38,6 +38,7 @@ disagree, the docs win until an ADR says otherwise.
 | [0015](adr/0015-uuidv7-identifiers.md)             | Identifiers: server-generated UUIDv7; todos addressed by key    |
 | [0016](adr/0016-synchronous-domain-events.md)      | Domain events: recorded by aggregates, handled synchronously    |
 | [0017](adr/0017-form-validation-generated-zod.md)  | Form validation: Zod generated from OpenAPI, TanStack Form      |
+| [0018](adr/0018-offline-mutations-fail-fast.md)    | Offline: mutations fail fast instead of pausing                 |
 
 New decision → new ADR (`NNNN-kebab-title.md`). Before the first implementation commit
 ADRs may be amended in place; afterwards an accepted ADR is never rewritten — supersede it
