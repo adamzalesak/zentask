@@ -188,15 +188,15 @@ describe('useSetCompletionMutation', () => {
     on('PUT', completion('ZEN00001'), first.promise);
     on('PUT', completion('ZEN00002'), second.promise);
     const invalidate = jest.spyOn(queryClient, 'invalidateQueries');
-    const firstHook = renderHook(() => useSetCompletionMutation('ZEN00001'), {
+    const {result: firstToggle} = renderHook(() => useSetCompletionMutation('ZEN00001'), {
       wrapper: wrapper(queryClient),
     });
-    const secondHook = renderHook(() => useSetCompletionMutation('ZEN00002'), {
+    const {result: secondToggle} = renderHook(() => useSetCompletionMutation('ZEN00002'), {
       wrapper: wrapper(queryClient),
     });
 
-    act(() => firstHook.result.current.mutate({key: 'ZEN00001', data: {completed: true}}));
-    act(() => secondHook.result.current.mutate({key: 'ZEN00002', data: {completed: true}}));
+    act(() => firstToggle.current.mutate({key: 'ZEN00001', data: {completed: true}}));
+    act(() => secondToggle.current.mutate({key: 'ZEN00002', data: {completed: true}}));
     await act(async () => first.resolve(todo('ZEN00001', {completed: true})));
     expect(invalidate).not.toHaveBeenCalled();
 
@@ -238,18 +238,18 @@ describe('session safety', () => {
     const slowFailure = deferred<TodoView>();
     on('PUT', completion('ZEN00001'), slowFailure.promise);
     on('PUT', completion('ZEN00002'), Promise.resolve(todo('ZEN00002', {completed: true})));
-    const a = renderHook(() => useSetCompletionMutation('ZEN00001'), {
+    const {result: a} = renderHook(() => useSetCompletionMutation('ZEN00001'), {
       wrapper: wrapper(queryClient),
     });
-    const b = renderHook(() => useSetCompletionMutation('ZEN00002'), {
+    const {result: b} = renderHook(() => useSetCompletionMutation('ZEN00002'), {
       wrapper: wrapper(queryClient),
     });
 
-    act(() => a.result.current.mutate({key: 'ZEN00001', data: {completed: true}}));
-    act(() => b.result.current.mutate({key: 'ZEN00002', data: {completed: true}}));
-    await waitFor(() => expect(b.result.current.isSuccess).toBe(true));
+    act(() => a.current.mutate({key: 'ZEN00001', data: {completed: true}}));
+    act(() => b.current.mutate({key: 'ZEN00002', data: {completed: true}}));
+    await waitFor(() => expect(b.current.isSuccess).toBe(true));
     await act(async () => slowFailure.reject(serverError()));
-    await waitFor(() => expect(a.result.current.isError).toBe(true));
+    await waitFor(() => expect(a.current.isError).toBe(true));
 
     expect(cached(queryClient)?.map((t) => [t.key, t.completed])).toEqual([
       ['ZEN00001', false],

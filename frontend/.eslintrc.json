@@ -2,6 +2,9 @@
   "extends": [
     "plugin:@typescript-eslint/recommended",
     "plugin:react-hooks/recommended",
+    "plugin:@tanstack/query/recommended",
+    "plugin:@tanstack/router/recommended",
+    "plugin:jsx-a11y/recommended",
     "prettier"
   ],
   "rules": {
@@ -45,6 +48,14 @@
         ],
         "@typescript-eslint/ban-ts-comment": "off"
       }
+    },
+    {
+      "files": ["src/**/*.test.ts", "src/**/*.test.tsx"],
+      "extends": ["plugin:testing-library/react", "plugin:jest-dom/recommended"]
+    },
+    {
+      "files": ["e2e/**/*.ts"],
+      "extends": ["plugin:playwright/recommended"]
     }
   ]
 }

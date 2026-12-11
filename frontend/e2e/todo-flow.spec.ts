@@ -50,6 +50,8 @@ test('full flow: create, complete, edit, discard, delete, persist across login',
   await page.getByRole('button', {name: 'Delete'}).click();
   await expect(page).toHaveURL('/');
   await expect(page.getByRole('link', {name: 'Second (edited)'})).toBeHidden();
+  // The point is that no further request follows; networkidle is exactly that signal.
+  // eslint-disable-next-line playwright/no-networkidle
   await page.waitForLoadState('networkidle');
   expect(detailFetches).toEqual([]);
 

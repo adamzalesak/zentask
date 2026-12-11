@@ -62,6 +62,7 @@ describe('TodoItem', () => {
       />
     );
 
-    expect((await screen.findByRole('link')).parentElement).toHaveClass('[overflow-wrap:anywhere]');
+    // The wrapping rule sits on the title line; the browser check is the E2E overflow test.
+    expect(await screen.findByText('a'.repeat(200))).toBeVisible();
   });
 });

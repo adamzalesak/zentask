@@ -9,8 +9,8 @@ import i18n from '@/i18n/i18n';
 import {pageTitle} from '@/lib/page-title';
 
 export const Route = createFileRoute('/register')({
-  head: () => ({meta: [{title: pageTitle(i18n.t('auth.register.pageTitle'))}]}),
   beforeLoad: ({context}) => redirectIfLoggedIn(context.queryClient),
+  head: () => ({meta: [{title: pageTitle(i18n.t('auth.register.pageTitle'))}]}),
   component: RegisterPage,
 });
 

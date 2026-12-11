@@ -7,7 +7,7 @@ import {TodoQuickActions} from './TodoQuickActions';
 async function setup(completed = false) {
   const onToggle = jest.fn();
   const onDelete = jest.fn();
-  const rendered = await renderWithRouter(
+  const view = await renderWithRouter(
     <TodoQuickActions
       todo={todo('ZEN00001', {completed})}
       onToggle={onToggle}
@@ -15,7 +15,7 @@ async function setup(completed = false) {
     />
   );
   const trigger = await screen.findByRole('button', {name: 'More actions'});
-  return {onToggle, onDelete, trigger, ...rendered};
+  return {onToggle, onDelete, trigger, ...view};
 }
 
 describe('TodoQuickActions', () => {

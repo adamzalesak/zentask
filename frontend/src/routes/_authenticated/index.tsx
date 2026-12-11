@@ -11,9 +11,9 @@ import i18n from '@/i18n/i18n';
 import {pageTitle} from '@/lib/page-title';
 
 export const Route = createFileRoute('/_authenticated/')({
-  head: () => ({meta: [{title: pageTitle(i18n.t('home.pageTitle'))}]}),
   loader: ({context}) =>
     context.queryClient.query({...listTodosQueryOptions(), staleTime: 'static'}),
+  head: () => ({meta: [{title: pageTitle(i18n.t('home.pageTitle'))}]}),
   component: ListPage,
 });
 

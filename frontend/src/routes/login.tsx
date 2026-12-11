@@ -10,9 +10,9 @@ import i18n from '@/i18n/i18n';
 import {pageTitle} from '@/lib/page-title';
 
 export const Route = createFileRoute('/login')({
-  head: () => ({meta: [{title: pageTitle(i18n.t('auth.login.pageTitle'))}]}),
   validateSearch: loginSearchSchema,
   beforeLoad: ({context}) => redirectIfLoggedIn(context.queryClient),
+  head: () => ({meta: [{title: pageTitle(i18n.t('auth.login.pageTitle'))}]}),
   component: LoginPage,
 });
 

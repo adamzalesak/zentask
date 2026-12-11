@@ -8,10 +8,10 @@ function setup(
   props: Partial<Parameters<typeof TodoForm>[0]> = {},
   onSubmit = jest.fn().mockResolvedValue(undefined)
 ) {
-  const result = renderWithRouter(
+  const view = renderWithRouter(
     <TodoForm submitLabel="Create task" cancelLabel="Cancel" onSubmit={onSubmit} {...props} />
   );
-  return {onSubmit, result};
+  return {onSubmit, view};
 }
 
 async function typeTitle(value: string) {
@@ -182,9 +182,9 @@ describe('TodoForm', () => {
     setup({}, onSubmit);
     await typeTitle('Title');
 
-    const form = nameField().closest('form')!;
-    fireEvent.submit(form);
-    fireEvent.submit(form);
+    // A submit event from a field bubbles to the form, like pressing Enter twice.
+    fireEvent.submit(nameField());
+    fireEvent.submit(nameField());
     await screen.findByRole('button', {name: /Create task/});
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
