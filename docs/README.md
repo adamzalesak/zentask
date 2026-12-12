@@ -9,14 +9,27 @@ disagree, the docs win until an ADR says otherwise.
 - [`adr/`](adr/) — architecture decision records: **why** and **how**, one decision
   each (MADR format). Durable across iterations.
 - [`specs/`](specs/) — design documents: **what** gets built in one iteration
-  (features, acceptance criteria, contracts). One folder per iteration
-  `YYYY-MM-DD-<topic>/`, one file per feature; never rewritten afterwards — the current
-  state of the system is the code + `openapi.json` + ADRs.
-  - [`2026-12-11-mvp/`](specs/2026-12-11-mvp/README.md) — the MVP
+  (features, acceptance criteria, contracts). An iteration is one file
+  `YYYY-MM-DD-<topic>.md`, or a folder `YYYY-MM-DD-<topic>/` with one file per feature
+  when it has several; never rewritten afterwards — the current state of the system is
+  the code + `openapi.json` + ADRs.
+  - [`2026-12-11-mvp/`](specs/2026-12-11-mvp/README.md) — the MVP (features 01–05)
+  - [`2026-12-11-offline-fail-fast.md`](specs/2026-12-11-offline-fail-fast.md) —
+    mutations fail instead of pausing offline
+  - [`2026-12-11-form-validation.md`](specs/2026-12-11-form-validation.md) — Zod
+    from the contract, TanStack Form
+  - [`2026-12-11-review-rounds.md`](specs/2026-12-11-review-rounds.md) — record of
+    the review rounds
+  - [`2026-12-12-idempotent-create.md`](specs/2026-12-12-idempotent-create.md) —
+    safe create retries
+  - [`2026-12-12-soft-delete-undo.md`](specs/2026-12-12-soft-delete-undo.md) —
+    delete with Undo
 - [`plans/`](plans/) — implementation plans for agents, one per spec feature, same
   folder naming. Like specs, plans are the record of their iteration and are not
   rewritten: names and paths in them may have changed since.
   - [`2026-12-11-mvp/`](plans/2026-12-11-mvp/README.md)
+  - [`2026-12-11-form-validation.md`](plans/2026-12-11-form-validation.md)
+  - Iterations implemented directly have no plan; their spec says so.
 
 ## Architecture decision records
 

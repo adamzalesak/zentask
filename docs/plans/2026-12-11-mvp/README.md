@@ -3,14 +3,13 @@
 One plan per feature of [`docs/specs/2026-12-11-mvp/`](../../specs/2026-12-11-mvp/README.md),
 executed strictly in order. Each plan ends with a working, submittable app.
 
-| Plan                                                                                       | Spec                                                           |
-| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| [01-foundation](01-foundation.md)                                                          | [01](../../specs/2026-12-11-mvp/01-foundation.md)              |
-| [02-accounts-and-sessions](02-accounts-and-sessions.md)                                    | [02](../../specs/2026-12-11-mvp/02-accounts-and-sessions.md)   |
-| [03-todo-creation-and-keys](03-todo-creation-and-keys.md)                                  | [03](../../specs/2026-12-11-mvp/03-todo-creation-and-keys.md)  |
-| [04-todo-list](04-todo-list.md)                                                            | [04](../../specs/2026-12-11-mvp/04-todo-list.md)               |
-| [05-todo-detail-and-editing](05-todo-detail-and-editing.md)                                | [05](../../specs/2026-12-11-mvp/05-todo-detail-and-editing.md) |
-| [06-form-validation](06-form-validation.md) (after the MVP, branch `feat/form-validation`) | [ADR 0017](../../adr/0017-form-validation-generated-zod.md)    |
+| Plan                                                        | Spec                                                           |
+| ----------------------------------------------------------- | -------------------------------------------------------------- |
+| [01-foundation](01-foundation.md)                           | [01](../../specs/2026-12-11-mvp/01-foundation.md)              |
+| [02-accounts-and-sessions](02-accounts-and-sessions.md)     | [02](../../specs/2026-12-11-mvp/02-accounts-and-sessions.md)   |
+| [03-todo-creation-and-keys](03-todo-creation-and-keys.md)   | [03](../../specs/2026-12-11-mvp/03-todo-creation-and-keys.md)  |
+| [04-todo-list](04-todo-list.md)                             | [04](../../specs/2026-12-11-mvp/04-todo-list.md)               |
+| [05-todo-detail-and-editing](05-todo-detail-and-editing.md) | [05](../../specs/2026-12-11-mvp/05-todo-detail-and-editing.md) |
 
 ## Workflow
 
