@@ -91,6 +91,9 @@ docs/       ADRs, specs, implementation plans
 - **Safe retries of a create** (beyond the brief): if the answer to "Create task" is lost
   and the user submits again, the same `Idempotency-Key` makes the server return the todo
   it already created instead of a duplicate that would burn a key forever (ADR 0018).
+- **Undo for deletes** (beyond the brief): a deleted todo goes to the trash and a toast
+  offers Undo, which restores it with its key; `app:todo:purge-deleted` empties the trash
+  after 30 days (ADR 0019).
 
 ---
 

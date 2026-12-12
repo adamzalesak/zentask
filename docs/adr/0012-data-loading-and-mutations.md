@@ -45,7 +45,8 @@ cache; the router never holds its own copy of server data.
   thrown.
 - **Optimistic updates** for toggle completion, edit and delete: `onMutate` cancels
   in-flight queries, snapshots and patches the cache (list and detail); `onError`
-  restores the snapshot **and shows an error toast**; `onSettled` invalidates.
+  restores the snapshot **and shows an error toast**; `onSettled` invalidates. A
+  successful delete offers **Undo** in a toast, an optimistic restore (ADR 0019).
 - **Create is pessimistic**: the server assigns the key (and ID, ADR 0015), so there is
   nothing meaningful to show before it answers. The submit button is disabled while
   pending (no double submit); server validation errors appear under the fields; on

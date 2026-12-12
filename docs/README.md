@@ -40,6 +40,7 @@ disagree, the docs win until an ADR says otherwise.
 | [0016](adr/0016-synchronous-domain-events.md)      | Domain events: recorded by aggregates, handled synchronously    |
 | [0017](adr/0017-form-validation-generated-zod.md)  | Form validation: Zod generated from OpenAPI, TanStack Form      |
 | [0018](adr/0018-idempotent-todo-creation.md)       | Idempotent todo creation (`Idempotency-Key`)                    |
+| [0019](adr/0019-soft-delete-with-undo.md)          | Deleting moves a todo to the trash; Undo restores it            |
 
 New decision → new ADR (`NNNN-kebab-title.md`). A change to an existing decision updates
 that ADR in place, so each ADR always describes the current state; git history keeps the

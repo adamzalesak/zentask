@@ -51,6 +51,8 @@
   "list.empty.title": "You are amazing!",
   "list.empty.text": "There is no more task to do.",
   "list.moreActions": "More actions for {{title}}",
+  "list.deleted": "“{{title}}” deleted",
+  "list.undo": "Undo",
   "todo.complete": "Complete",
   "todo.markIncomplete": "Mark as incomplete",
   "todo.delete": "Delete",

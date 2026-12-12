@@ -19,7 +19,9 @@ import {
 
 // The generated hooks call the API through the mutator, so the tests fake the server there.
 jest.mock('@/api/http', () => ({customFetch: jest.fn()}));
-jest.mock('sonner', () => ({toast: {error: jest.fn()}}));
+jest.mock('sonner', () => ({
+  toast: Object.assign(jest.fn(), {error: jest.fn(), dismiss: jest.fn()}),
+}));
 
 const listKey = listTodosQueryOptions().queryKey;
 const serverError = () => new ApiError({status: 500, type: ProblemType.internalError, title: ''});
@@ -347,6 +349,71 @@ describe('session safety', () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
 
     expect(cached(queryClient)?.map((t) => t.key)).toEqual(['ZEN00001', 'ZEN00002', 'ZEN00003']);
+  });
+});
+
+describe('undo a delete (ADR 0019)', () => {
+  const restore = (key: string) => `/api/todos/${key}/restore`;
+
+  /** Deletes ZEN00001 of [1, 2, 3] and returns the Undo action of the toast. */
+  async function deleteAndGetUndo(queryClient: QueryClient) {
+    seed(queryClient, [todo('ZEN00001'), todo('ZEN00002'), todo('ZEN00003')]);
+    on('DELETE', one('ZEN00002'), Promise.resolve(null));
+    const {result} = renderHook(() => useDeleteTodoMutation('ZEN00002'), {
+      wrapper: wrapper(queryClient),
+    });
+    await act(() => result.current.mutateAsync({key: 'ZEN00002'}));
+    const [message, options] = jest.mocked(toast).mock.calls[0];
+    const action = options?.action;
+    if (!(action && typeof action === 'object' && 'onClick' in action)) {
+      throw new Error('The toast offers no Undo action.');
+    }
+    // The click event is not used.
+    return {message, undo: () => action.onClick({} as never)};
+  }
+
+  it('a deleted todo shows a toast with Undo', async () => {
+    const {message} = await deleteAndGetUndo(createTestQueryClient());
+
+    expect(message).toBe('“Title ZEN00002” deleted');
+  });
+
+  it('Undo puts the todo back at its place at once and restores it on the server', async () => {
+    const queryClient = createTestQueryClient();
+    const response = deferred<TodoView>();
+    on('POST', restore('ZEN00002'), response.promise);
+    const {undo} = await deleteAndGetUndo(queryClient);
+
+    act(() => undo());
+
+    await waitFor(() =>
+      expect(cached(queryClient)?.map((t) => t.key)).toEqual(['ZEN00001', 'ZEN00002', 'ZEN00003'])
+    );
+    expect(sent('POST', restore('ZEN00002'))).toHaveLength(1);
+    await act(async () => response.resolve(todo('ZEN00002', {title: 'Restored'})));
+    await waitFor(() => expect(cached(queryClient)?.[1].title).toBe('Restored'));
+  });
+
+  it('a failed Undo takes the todo out again and says why', async () => {
+    const queryClient = createTestQueryClient();
+    on('POST', restore('ZEN00002'), () => Promise.reject(serverError()));
+    const {undo} = await deleteAndGetUndo(queryClient);
+
+    act(() => undo());
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(cached(queryClient)?.map((t) => t.key)).toEqual(['ZEN00001', 'ZEN00003']);
+  });
+
+  it('Undo after the session ended does nothing', async () => {
+    const queryClient = createTestQueryClient();
+    const {undo} = await deleteAndGetUndo(queryClient);
+    act(() => resetSession(queryClient));
+
+    act(() => undo());
+
+    expect(sent('POST', restore('ZEN00002'))).toHaveLength(0);
+    expect(queryClient.getQueryData(listKey)).toBeUndefined();
   });
 });
 
