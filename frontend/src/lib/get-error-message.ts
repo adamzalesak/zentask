@@ -12,6 +12,8 @@ const MESSAGE_KEYS: Record<ApiProblemType | typeof NETWORK, ParseKeys> = {
   [ProblemType.malformedRequest]: 'errors.badRequest',
   [ProblemType.methodNotAllowed]: 'errors.badRequest',
   [ProblemType.unsupportedMediaType]: 'errors.badRequest',
+  // The form gives changed values a new key, so this is a client bug, not a user error.
+  [ProblemType.idempotencyKeyReused]: 'errors.badRequest',
   [ProblemType.validationFailed]: 'errors.validationFailed',
   [ProblemType.unauthenticated]: 'errors.unauthenticated',
   [ProblemType.invalidCredentials]: 'errors.invalidCredentials',

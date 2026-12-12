@@ -40,13 +40,17 @@ abstract class ApiTestCase extends WebTestCase
     }
 
     /**
-     * @param array<mixed>|null $body
+     * @param array<mixed>|null     $body
+     * @param array<string, string> $headers extra request headers, e.g. ['Idempotency-Key' => …]
      *
      * @return array{status: int, body: array<mixed>}
      */
-    protected function json(string $method, string $uri, ?array $body = null, bool $csrf = true): array
+    protected function json(string $method, string $uri, ?array $body = null, bool $csrf = true, array $headers = []): array
     {
         $server = [];
+        foreach ($headers as $name => $value) {
+            $server['HTTP_'.strtoupper(str_replace('-', '_', $name))] = $value;
+        }
         if ($csrf && !\in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
             $server['HTTP_X_CSRF_TOKEN'] = $this->csrfToken();
         }

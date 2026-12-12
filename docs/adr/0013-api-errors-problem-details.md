@@ -31,7 +31,8 @@ All error responses are `application/problem+json` (RFC 9457, successor of RFC 7
   to typecheck: `malformed-request` (400), `unauthenticated` (401),
   `invalid-credentials` (401), `forbidden` (403), `csrf-token-invalid` (403),
   `not-found` (404), `method-not-allowed` (405), `username-taken` (409),
-  `unsupported-media-type` (415), `validation-failed` (422), `too-many-login-attempts`
+  `unsupported-media-type` (415), `validation-failed` (422), `idempotency-key-reused`
+  (422, ADR 0018), `too-many-login-attempts`
   (429, login throttling), `too-many-requests` (429, any other rate limit),
   `http-error` (any other HTTP status, kept as-is with its standard reason as `title`),
   `internal-error` (500).

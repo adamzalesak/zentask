@@ -28,7 +28,8 @@ backend/src/
     Features/            the use cases (slices), one folder each:
       CreateTodo/        CreateTodoController, CreateTodoCommand, CreateTodoHandler
       ListTodos/         ListTodosController, ListTodosQuery, ListTodosHandler
-      GetTodo/  UpdateTodo/  DeleteTodo/  SetTodoCompletion/
+      GetTodo/  UpdateTodo/  DeleteTodo/  RestoreTodo/  SetTodoCompletion/
+      PurgeDeletedTodos/ console command for cron (ADR 0019)
       OnUserRegistered/  StartKeySequence (event handler, ADR 0016)
     TodoInput.php        shared request body (CreateTodo, UpdateTodo)
     TodoView.php  TodoListView.php   shared response DTOs

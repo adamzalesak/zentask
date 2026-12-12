@@ -17,7 +17,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 #[OA\Delete(
     operationId: 'deleteTodo',
     parameters: [new OA\PathParameter(name: 'key', description: 'Todo key, e.g. ZEN00001', schema: new OA\Schema(type: 'string', pattern: TodoKey::PATTERN))],
-    summary: 'Delete a todo (its key is never reused)',
+    summary: 'Delete a todo: it goes to the trash, restorable until purged (ADR 0019); its key is never reused',
     security: [['session' => [], 'csrf' => []]],
     tags: ['Todos'],
     responses: [

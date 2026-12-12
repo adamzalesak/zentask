@@ -13,6 +13,7 @@ export const ProblemType = {
   methodNotAllowed: '/problems/method-not-allowed',
   unsupportedMediaType: '/problems/unsupported-media-type',
   validationFailed: '/problems/validation-failed',
+  idempotencyKeyReused: '/problems/idempotency-key-reused',
   unauthenticated: '/problems/unauthenticated',
   invalidCredentials: '/problems/invalid-credentials',
   forbidden: '/problems/forbidden',

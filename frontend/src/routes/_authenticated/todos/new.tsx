@@ -1,7 +1,7 @@
 import {createFileRoute} from '@tanstack/react-router';
 import {useTranslation} from 'react-i18next';
 import {Card} from '@/components/ui/card';
-import {useCreateTodoMutation} from '../-hooks/use-todo-mutations';
+import {useCreateTodoSubmit} from '../-hooks/use-todo-mutations';
 import {FormHeader} from './-components/FormHeader';
 import {TodoForm} from './-components/TodoForm';
 import i18n from '@/i18n/i18n';
@@ -15,7 +15,7 @@ export const Route = createFileRoute('/_authenticated/todos/new')({
 function NewTodoPage() {
   const {t} = useTranslation();
   const navigate = Route.useNavigate();
-  const mutation = useCreateTodoMutation();
+  const submit = useCreateTodoSubmit();
 
   return (
     <Card>
@@ -24,8 +24,10 @@ function NewTodoPage() {
         submitLabel={t('todo.new.submit')}
         cancelLabel={t('todo.new.cancel')}
         onSubmit={async (input) => {
-          await mutation.mutateAsync({data: input});
-          await navigate({to: '/'});
+          // Not if the session ended meanwhile: this page is gone, the next user is elsewhere.
+          if (await submit(input)) {
+            await navigate({to: '/'});
+          }
         }}
       />
     </Card>

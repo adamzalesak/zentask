@@ -21,6 +21,7 @@ final class ProblemTypeTest extends TestCase
     #[TestWith([ProblemType::UsernameTaken, 409])]
     #[TestWith([ProblemType::UnsupportedMediaType, 415])]
     #[TestWith([ProblemType::ValidationFailed, 422])]
+    #[TestWith([ProblemType::IdempotencyKeyReused, 422])]
     #[TestWith([ProblemType::TooManyLoginAttempts, 429])]
     #[TestWith([ProblemType::TooManyRequests, 429])]
     #[TestWith([ProblemType::InternalError, 500])]

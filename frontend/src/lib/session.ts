@@ -1,5 +1,6 @@
 import type {QueryClient} from '@tanstack/react-query';
 import type {AppRouter} from '@/router';
+import {toast} from 'sonner';
 import {resetCsrfToken} from '@/api/csrf';
 
 let epoch = 0;
@@ -18,6 +19,8 @@ export function resetSession(queryClient: QueryClient): void {
   epoch += 1;
   queryClient.clear();
   resetCsrfToken();
+  // Toasts are about the previous user's todos (an Undo among them).
+  toast.dismiss();
 }
 
 /**

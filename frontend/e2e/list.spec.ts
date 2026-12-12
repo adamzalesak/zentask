@@ -146,3 +146,24 @@ test('keyboard focus follows the todo after toggling and moves on after deleting
   await page.keyboard.press('Enter');
   await expect(page.getByRole('link', {name: /Add task/})).toBeFocused();
 });
+
+test('a deleted todo can be brought back with Undo, key and all', async ({page}) => {
+  await registerViaApi(page);
+  await createTodoViaApi(page, 'First');
+  await createTodoViaApi(page, 'Second');
+  await page.goto('/');
+
+  await row(page, 'To-do', 'First')
+    .getByRole('button', {name: /^More actions for /})
+    .click();
+  await page.getByRole('menuitem', {name: 'Delete'}).click();
+  await expect(page.getByRole('link', {name: 'First'})).toBeHidden();
+  await expect(page.getByText('“First” deleted')).toBeVisible();
+
+  await page.getByRole('button', {name: 'Undo'}).click();
+
+  await expect(row(page, 'To-do', 'First')).toBeVisible();
+  await page.reload();
+  await expect(row(page, 'To-do', 'First')).toBeVisible();
+  await expect(page.getByText('ZEN00001')).toBeVisible();
+});

@@ -11,6 +11,7 @@ import {resetSession} from '@/lib/session';
 import {listTodosQueryOptions} from '../-lib/list-todos-query';
 import {
   useCreateTodoMutation,
+  useCreateTodoSubmit,
   useDeleteTodoMutation,
   useSetCompletionMutation,
   useUpdateTodoMutation,
@@ -18,7 +19,9 @@ import {
 
 // The generated hooks call the API through the mutator, so the tests fake the server there.
 jest.mock('@/api/http', () => ({customFetch: jest.fn()}));
-jest.mock('sonner', () => ({toast: {error: jest.fn()}}));
+jest.mock('sonner', () => ({
+  toast: Object.assign(jest.fn(), {error: jest.fn(), dismiss: jest.fn()}),
+}));
 
 const listKey = listTodosQueryOptions().queryKey;
 const serverError = () => new ApiError({status: 500, type: ProblemType.internalError, title: ''});
@@ -205,7 +208,84 @@ describe('useSetCompletionMutation', () => {
   });
 });
 
+describe('useCreateTodoSubmit (idempotent create, ADR 0018)', () => {
+  const keysSent = () =>
+    jest
+      .mocked(customFetch)
+      .mock.calls.filter(([url, init]) => url === TODOS && init?.method === 'POST')
+      .map(([, init]) => new Headers(init?.headers).get('Idempotency-Key'));
+  const input = (title: string) => ({title, description: null});
+
+  it('sends a UUID Idempotency-Key with the create', async () => {
+    on('POST', TODOS, Promise.resolve(todo('ZEN00001')));
+    const {result} = renderHook(() => useCreateTodoSubmit(), {
+      wrapper: wrapper(createTestQueryClient()),
+    });
+
+    await act(() => result.current(input('Buy milk')));
+
+    expect(keysSent()).toEqual([expect.stringMatching(/^[0-9a-f-]{36}$/)]);
+  });
+
+  it('a resubmit of the same values after a failure reuses the key', async () => {
+    on('POST', TODOS, Promise.reject(serverError()), Promise.resolve(todo('ZEN00001')));
+    const {result} = renderHook(() => useCreateTodoSubmit(), {
+      wrapper: wrapper(createTestQueryClient()),
+    });
+
+    await act(() => expect(result.current(input('Buy milk'))).rejects.toBeInstanceOf(ApiError));
+    await act(() => result.current(input('Buy milk')));
+
+    const [first, retry] = keysSent();
+    expect(retry).toBe(first);
+  });
+
+  it('changed values get a new key', async () => {
+    on('POST', TODOS, Promise.reject(serverError()), Promise.resolve(todo('ZEN00001')));
+    const {result} = renderHook(() => useCreateTodoSubmit(), {
+      wrapper: wrapper(createTestQueryClient()),
+    });
+
+    await act(() => expect(result.current(input('Buy milk'))).rejects.toBeInstanceOf(ApiError));
+    await act(() => result.current(input('Buy bread')));
+
+    const [first, second] = keysSent();
+    expect(second).not.toBe(first);
+  });
+
+  it('resolves false when the session ended while it was in flight', async () => {
+    const queryClient = createTestQueryClient();
+    const response = deferred<TodoView>();
+    on('POST', TODOS, response.promise);
+    const {result} = renderHook(() => useCreateTodoSubmit(), {wrapper: wrapper(queryClient)});
+
+    const submitted = result.current(input('Buy milk'));
+    act(() => resetSession(queryClient));
+    response.resolve(todo('ZEN00001'));
+
+    await expect(submitted).resolves.toBe(false);
+  });
+});
+
 describe('session safety', () => {
+  it("a create answered after the session was reset leaves the next user's list alone", async () => {
+    const queryClient = createTestQueryClient();
+    const response = deferred<TodoView>();
+    on('POST', TODOS, response.promise);
+    const {result} = renderHook(() => useCreateTodoMutation(), {wrapper: wrapper(queryClient)});
+    const done = result.current.mutateAsync({data: {title: 'Secret of user A', description: null}});
+
+    // User A logs out, user B logs in and loads their list; then A's create answers.
+    act(() => resetSession(queryClient));
+    seed(queryClient, [todo('ZEN00001', {title: 'Todo of user B'})]);
+    await act(async () => {
+      response.resolve(todo('ZEN00002', {title: 'Secret of user A'}));
+      await done;
+    });
+
+    expect(cached(queryClient)?.map((t) => t.title)).toEqual(['Todo of user B']);
+  });
+
   it('a rollback after the session was reset writes nothing back', async () => {
     const queryClient = createTestQueryClient();
     seed(queryClient, [todo('ZEN00001', {title: 'Secret of user A'})]);
@@ -269,6 +349,71 @@ describe('session safety', () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
 
     expect(cached(queryClient)?.map((t) => t.key)).toEqual(['ZEN00001', 'ZEN00002', 'ZEN00003']);
+  });
+});
+
+describe('undo a delete (ADR 0019)', () => {
+  const restore = (key: string) => `/api/todos/${key}/restore`;
+
+  /** Deletes ZEN00001 of [1, 2, 3] and returns the Undo action of the toast. */
+  async function deleteAndGetUndo(queryClient: QueryClient) {
+    seed(queryClient, [todo('ZEN00001'), todo('ZEN00002'), todo('ZEN00003')]);
+    on('DELETE', one('ZEN00002'), Promise.resolve(null));
+    const {result} = renderHook(() => useDeleteTodoMutation('ZEN00002'), {
+      wrapper: wrapper(queryClient),
+    });
+    await act(() => result.current.mutateAsync({key: 'ZEN00002'}));
+    const [message, options] = jest.mocked(toast).mock.calls[0];
+    const action = options?.action;
+    if (!(action && typeof action === 'object' && 'onClick' in action)) {
+      throw new Error('The toast offers no Undo action.');
+    }
+    // The click event is not used.
+    return {message, undo: () => action.onClick({} as never)};
+  }
+
+  it('a deleted todo shows a toast with Undo', async () => {
+    const {message} = await deleteAndGetUndo(createTestQueryClient());
+
+    expect(message).toBe('“Title ZEN00002” deleted');
+  });
+
+  it('Undo puts the todo back at its place at once and restores it on the server', async () => {
+    const queryClient = createTestQueryClient();
+    const response = deferred<TodoView>();
+    on('POST', restore('ZEN00002'), response.promise);
+    const {undo} = await deleteAndGetUndo(queryClient);
+
+    act(() => undo());
+
+    await waitFor(() =>
+      expect(cached(queryClient)?.map((t) => t.key)).toEqual(['ZEN00001', 'ZEN00002', 'ZEN00003'])
+    );
+    expect(sent('POST', restore('ZEN00002'))).toHaveLength(1);
+    await act(async () => response.resolve(todo('ZEN00002', {title: 'Restored'})));
+    await waitFor(() => expect(cached(queryClient)?.[1].title).toBe('Restored'));
+  });
+
+  it('a failed Undo takes the todo out again and says why', async () => {
+    const queryClient = createTestQueryClient();
+    on('POST', restore('ZEN00002'), () => Promise.reject(serverError()));
+    const {undo} = await deleteAndGetUndo(queryClient);
+
+    act(() => undo());
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(cached(queryClient)?.map((t) => t.key)).toEqual(['ZEN00001', 'ZEN00003']);
+  });
+
+  it('Undo after the session ended does nothing', async () => {
+    const queryClient = createTestQueryClient();
+    const {undo} = await deleteAndGetUndo(queryClient);
+    act(() => resetSession(queryClient));
+
+    act(() => undo());
+
+    expect(sent('POST', restore('ZEN00002'))).toHaveLength(0);
+    expect(queryClient.getQueryData(listKey)).toBeUndefined();
   });
 });
 

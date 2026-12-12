@@ -39,7 +39,8 @@ reading the same "last number"; reuse after delete if the next number is derived
   2. `number = sequence.take()` → returns `next_number` and increments it.
   3. Build `TodoKey(prefix, number, digits)`, persist the todo, commit.
 - The counter is **never decremented**; deleting a todo does not touch it → keys are
-  never reused.
+  never reused. (A deleted todo stays in the trash until purged and keeps its key when
+  restored, ADR 0019.)
 - Stored on `todo`: `number INT` and `key VARCHAR` (the formatted string, immutable).
   If the transaction fails, the counter increment rolls back with it — no gaps.
   Unique constraints `(owner_id, number)` and `(owner_id, key)` are a second line of

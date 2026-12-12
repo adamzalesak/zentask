@@ -10,6 +10,8 @@ export default defineConfig({
       mode: 'single',
       // `/todos/..%2Fauth%2Fme` must not turn into a request for another endpoint.
       urlEncodeParameters: true,
+      // Typed header parameters (the create's Idempotency-Key, ADR 0018).
+      headers: true,
       client: 'react-query',
       httpClient: 'fetch',
       clean: true,

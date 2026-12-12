@@ -219,6 +219,18 @@
                 ],
                 "summary": "Create a todo; it gets the next key of the user's sequence",
                 "operationId": "createTodo",
+                "parameters": [
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "description": "A UUID per create attempt; a retry with the same key and body returns the first response instead of creating again (ADR 0018).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -231,12 +243,22 @@
                 },
                 "responses": {
                     "201": {
-                        "description": "Created",
+                        "description": "Created (or, for a retried Idempotency-Key, created earlier)",
                         "headers": {
                             "Location": {
                                 "description": "/api/todos/{key}",
                                 "schema": {
                                     "type": "string"
+                                }
+                            },
+                            "Idempotent-Replayed": {
+                                "description": "true when this answers a retry",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "true",
+                                        "false"
+                                    ]
                                 }
                             }
                         },
@@ -249,7 +271,7 @@
                         }
                     },
                     "400": {
-                        "description": "Malformed JSON body",
+                        "description": "Malformed JSON body, or an Idempotency-Key that is not a UUID",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -289,7 +311,7 @@
                         }
                     },
                     "422": {
-                        "description": "Validation failed",
+                        "description": "Validation failed, or the Idempotency-Key was used with a different body",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -475,7 +497,7 @@
                 "tags": [
                     "Todos"
                 ],
-                "summary": "Delete a todo (its key is never reused)",
+                "summary": "Delete a todo: it goes to the trash, restorable until purged (ADR 0019); its key is never reused",
                 "operationId": "deleteTodo",
                 "parameters": [
                     {
@@ -515,6 +537,75 @@
                     },
                     "404": {
                         "description": "No such todo of this user",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "session": [],
+                        "csrf": []
+                    }
+                ]
+            }
+        },
+        "/api/todos/{key}/restore": {
+            "post": {
+                "tags": [
+                    "Todos"
+                ],
+                "summary": "Undo a delete: take the todo out of the trash, with its key and state (ADR 0019)",
+                "operationId": "restoreTodo",
+                "parameters": [
+                    {
+                        "name": "key",
+                        "in": "path",
+                        "description": "Todo key, e.g. ZEN00001",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9]{1,32}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The restored todo (also when it was not deleted)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TodoView"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Missing or invalid CSRF token",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No such todo of this user (or already purged from the trash)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -743,6 +834,7 @@
                     "/problems/username-taken",
                     "/problems/unsupported-media-type",
                     "/problems/validation-failed",
+                    "/problems/idempotency-key-reused",
                     "/problems/too-many-login-attempts",
                     "/problems/too-many-requests",
                     "/problems/http-error",
