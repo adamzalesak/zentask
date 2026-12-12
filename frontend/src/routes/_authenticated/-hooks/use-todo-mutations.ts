@@ -125,9 +125,14 @@ function todoScope(key: string) {
 export function useCreateTodoMutation() {
   const queryClient = useQueryClient();
 
-  return useCreateTodo({
+  return useCreateTodo<ApiError, {epoch: number}>({
     mutation: {
-      onSuccess: async (created) => {
+      onMutate: () => ({epoch: sessionEpoch()}),
+      onSuccess: async (created, _variables, context) => {
+        // Answered after a session reset: the cache is the next user's now.
+        if (context.epoch !== sessionEpoch()) {
+          return;
+        }
         queryClient.setQueryData<TodoListView>(listKey(), (old) =>
           old ? {...old, items: [...old.items, created]} : old
         );

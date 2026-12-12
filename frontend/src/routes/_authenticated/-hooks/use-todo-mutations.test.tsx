@@ -206,6 +206,24 @@ describe('useSetCompletionMutation', () => {
 });
 
 describe('session safety', () => {
+  it("a create answered after the session was reset leaves the next user's list alone", async () => {
+    const queryClient = createTestQueryClient();
+    const response = deferred<TodoView>();
+    on('POST', TODOS, response.promise);
+    const {result} = renderHook(() => useCreateTodoMutation(), {wrapper: wrapper(queryClient)});
+    const done = result.current.mutateAsync({data: {title: 'Secret of user A', description: null}});
+
+    // User A logs out, user B logs in and loads their list; then A's create answers.
+    act(() => resetSession(queryClient));
+    seed(queryClient, [todo('ZEN00001', {title: 'Todo of user B'})]);
+    await act(async () => {
+      response.resolve(todo('ZEN00002', {title: 'Secret of user A'}));
+      await done;
+    });
+
+    expect(cached(queryClient)?.map((t) => t.title)).toEqual(['Todo of user B']);
+  });
+
   it('a rollback after the session was reset writes nothing back', async () => {
     const queryClient = createTestQueryClient();
     seed(queryClient, [todo('ZEN00001', {title: 'Secret of user A'})]);

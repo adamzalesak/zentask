@@ -6,6 +6,7 @@ import {FormHeader} from './-components/FormHeader';
 import {TodoForm} from './-components/TodoForm';
 import i18n from '@/i18n/i18n';
 import {pageTitle} from '@/lib/page-title';
+import {sessionEpoch} from '@/lib/session';
 
 export const Route = createFileRoute('/_authenticated/todos/new')({
   head: () => ({meta: [{title: pageTitle(i18n.t('todo.new.heading'))}]}),
@@ -24,8 +25,12 @@ function NewTodoPage() {
         submitLabel={t('todo.new.submit')}
         cancelLabel={t('todo.new.cancel')}
         onSubmit={async (input) => {
+          const epoch = sessionEpoch();
           await mutation.mutateAsync({data: input});
-          await navigate({to: '/'});
+          // Not if the session ended meanwhile: this page is gone, the next user is elsewhere.
+          if (epoch === sessionEpoch()) {
+            await navigate({to: '/'});
+          }
         }}
       />
     </Card>
