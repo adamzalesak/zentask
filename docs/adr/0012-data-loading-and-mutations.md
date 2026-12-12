@@ -49,7 +49,8 @@ cache; the router never holds its own copy of server data.
 - **Create is pessimistic**: the server assigns the key (and ID, ADR 0015), so there is
   nothing meaningful to show before it answers. The submit button is disabled while
   pending (no double submit); server validation errors appear under the fields; on
-  success the list cache is updated and the user navigates to the list.
+  success the list cache is updated and the user navigates to the list. A resubmit after
+  a lost response is safe: it carries the same `Idempotency-Key` (ADR 0018).
 - Form validation errors from the API (422 `violations`) map to field errors.
 - **Offline, mutations fail fast**: mutations use `networkMode: 'always'` (TanStack
   Query's default `online` would _pause_ them — `onMutate` still shows the optimistic

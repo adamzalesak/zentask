@@ -11,6 +11,7 @@ import {resetSession} from '@/lib/session';
 import {listTodosQueryOptions} from '../-lib/list-todos-query';
 import {
   useCreateTodoMutation,
+  useCreateTodoSubmit,
   useDeleteTodoMutation,
   useSetCompletionMutation,
   useUpdateTodoMutation,
@@ -202,6 +203,65 @@ describe('useSetCompletionMutation', () => {
 
     await act(async () => second.resolve(todo('ZEN00002', {completed: true})));
     await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe('useCreateTodoSubmit (idempotent create, ADR 0018)', () => {
+  const keysSent = () =>
+    jest
+      .mocked(customFetch)
+      .mock.calls.filter(([url, init]) => url === TODOS && init?.method === 'POST')
+      .map(([, init]) => new Headers(init?.headers).get('Idempotency-Key'));
+  const input = (title: string) => ({title, description: null});
+
+  it('sends a UUID Idempotency-Key with the create', async () => {
+    on('POST', TODOS, Promise.resolve(todo('ZEN00001')));
+    const {result} = renderHook(() => useCreateTodoSubmit(), {
+      wrapper: wrapper(createTestQueryClient()),
+    });
+
+    await act(() => result.current(input('Buy milk')));
+
+    expect(keysSent()).toEqual([expect.stringMatching(/^[0-9a-f-]{36}$/)]);
+  });
+
+  it('a resubmit of the same values after a failure reuses the key', async () => {
+    on('POST', TODOS, Promise.reject(serverError()), Promise.resolve(todo('ZEN00001')));
+    const {result} = renderHook(() => useCreateTodoSubmit(), {
+      wrapper: wrapper(createTestQueryClient()),
+    });
+
+    await act(() => expect(result.current(input('Buy milk'))).rejects.toBeInstanceOf(ApiError));
+    await act(() => result.current(input('Buy milk')));
+
+    const [first, retry] = keysSent();
+    expect(retry).toBe(first);
+  });
+
+  it('changed values get a new key', async () => {
+    on('POST', TODOS, Promise.reject(serverError()), Promise.resolve(todo('ZEN00001')));
+    const {result} = renderHook(() => useCreateTodoSubmit(), {
+      wrapper: wrapper(createTestQueryClient()),
+    });
+
+    await act(() => expect(result.current(input('Buy milk'))).rejects.toBeInstanceOf(ApiError));
+    await act(() => result.current(input('Buy bread')));
+
+    const [first, second] = keysSent();
+    expect(second).not.toBe(first);
+  });
+
+  it('resolves false when the session ended while it was in flight', async () => {
+    const queryClient = createTestQueryClient();
+    const response = deferred<TodoView>();
+    on('POST', TODOS, response.promise);
+    const {result} = renderHook(() => useCreateTodoSubmit(), {wrapper: wrapper(queryClient)});
+
+    const submitted = result.current(input('Buy milk'));
+    act(() => resetSession(queryClient));
+    response.resolve(todo('ZEN00001'));
+
+    await expect(submitted).resolves.toBe(false);
   });
 });
 

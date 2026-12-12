@@ -137,3 +137,27 @@ test('a double click on Delete deletes once, without an error', async ({page}) =
   await expect(page.getByText(/Task not found|went wrong/)).toBeHidden();
   expect(deletes).toHaveLength(1);
 });
+
+test('a create whose response was lost is not duplicated by submitting again', async ({page}) => {
+  await registerViaApi(page);
+  await page.goto('/todos/new');
+  let loseNextAnswer = true;
+  await page.route('**/api/todos', async (route) => {
+    if (route.request().method() !== 'POST' || !loseNextAnswer) {
+      return route.fallback();
+    }
+    loseNextAnswer = false;
+    await route.fetch(); // reaches the server: the todo is created…
+    await route.abort('connectionreset'); // …but the answer never arrives
+  });
+
+  await page.getByLabel(/Task name/).fill('Buy milk');
+  await page.getByRole('button', {name: /Create task/}).click();
+  await expect(page.getByText(/Cannot reach the server/)).toBeVisible();
+  await page.getByRole('button', {name: /Create task/}).click();
+
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('link', {name: 'Buy milk'})).toHaveCount(1);
+  await expect(page.getByText('ZEN00001')).toBeVisible();
+  await expect(page.getByText('ZEN00002')).toBeHidden();
+});

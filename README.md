@@ -88,6 +88,9 @@ docs/       ADRs, specs, implementation plans
   visitor's language on English content, so it was removed.
 - **Task not found** has its own screen (unknown or someone else's key — the API answers
   `404` for both, never `403`), and failed optimistic changes surface as toasts.
+- **Safe retries of a create** (beyond the brief): if the answer to "Create task" is lost
+  and the user submits again, the same `Idempotency-Key` makes the server return the todo
+  it already created instead of a duplicate that would burn a key forever (ADR 0018).
 
 ---
 

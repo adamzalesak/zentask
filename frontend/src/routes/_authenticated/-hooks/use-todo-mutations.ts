@@ -1,4 +1,5 @@
 import {useQueryClient, type QueryClient} from '@tanstack/react-query';
+import {useRef} from 'react';
 import {toast} from 'sonner';
 import {ProblemType, isApiError, type ApiError} from '@/api/api-error';
 import {
@@ -7,6 +8,7 @@ import {
   useDeleteTodo,
   useSetTodoCompletion,
   useUpdateTodo,
+  type TodoInput,
   type TodoListView,
   type TodoView,
 } from '@/api/generated/zentask';
@@ -140,6 +142,28 @@ export function useCreateTodoMutation() {
       },
     },
   });
+}
+
+/**
+ * Submits the new-todo form so that the server creates it at most once (ADR 0018): a
+ * resubmit of the same values — after a lost response, a timeout, a 5xx — reuses the
+ * Idempotency-Key, and the server answers with the todo it already created; changed
+ * values are a new intent with a new key. Resolves true when created in the current
+ * session (false: the session ended meanwhile and the caller must not navigate).
+ */
+export function useCreateTodoSubmit() {
+  const mutation = useCreateTodoMutation();
+  const attempt = useRef<{body: string; key: string} | null>(null);
+
+  return async (data: TodoInput): Promise<boolean> => {
+    const body = JSON.stringify(data);
+    if (attempt.current?.body !== body) {
+      attempt.current = {body, key: crypto.randomUUID()};
+    }
+    const epoch = sessionEpoch();
+    await mutation.mutateAsync({data, headers: {'Idempotency-Key': attempt.current.key}});
+    return epoch === sessionEpoch();
+  };
 }
 
 export function useSetCompletionMutation(key: string) {

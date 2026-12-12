@@ -22,3 +22,9 @@ if (typeof window !== 'undefined' && !('PointerEvent' in window)) {
   }
   Object.assign(window, {PointerEvent: PointerEventPolyfill});
 }
+
+// jsdom has no crypto.randomUUID (the browser has it in secure contexts, incl. localhost).
+if (!globalThis.crypto.randomUUID) {
+  const {randomUUID} = jest.requireActual<typeof import('node:crypto')>('node:crypto');
+  Object.defineProperty(globalThis.crypto, 'randomUUID', {value: randomUUID});
+}
