@@ -150,7 +150,7 @@ export const UpdateTodoResponse = zod.object({
 
 
 /**
- * @summary Delete a todo (its key is never reused)
+ * @summary Delete a todo: it goes to the trash, restorable until purged (ADR 0019); its key is never reused
  */
 export const deleteTodoPathKeyRegExp = new RegExp('^[A-Za-z0-9]{1,32}$');
 
@@ -160,6 +160,27 @@ export const DeleteTodoParams = zod.object({
 })
 
 export const DeleteTodoResponse = zod.void()
+
+
+/**
+ * @summary Undo a delete: take the todo out of the trash, with its key and state (ADR 0019)
+ */
+export const restoreTodoPathKeyRegExp = new RegExp('^[A-Za-z0-9]{1,32}$');
+
+
+export const RestoreTodoParams = zod.object({
+  "key": zod.string().regex(restoreTodoPathKeyRegExp).describe('Todo key, e.g. ZEN00001')
+})
+
+export const RestoreTodoResponse = zod.object({
+  "key": zod.string(),
+  "title": zod.string(),
+  "description": zod.string().nullable(),
+  "completed": zod.boolean(),
+  "completedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
 
 
 /**

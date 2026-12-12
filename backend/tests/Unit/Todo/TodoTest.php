@@ -117,6 +117,24 @@ final class TodoTest extends TestCase
         $this->todo('Title', null)->rename(' ', new \DateTimeImmutable());
     }
 
+    public function test_delete_moves_to_trash_and_restore_brings_it_back(): void
+    {
+        $todo = $this->todo('Title', null);
+        $deletedAt = new \DateTimeImmutable('2026-12-12 10:00:00');
+
+        $todo->delete($deletedAt);
+        $todo->delete(new \DateTimeImmutable('2026-12-12 11:00:00'));
+
+        self::assertTrue($todo->isDeleted());
+        self::assertEquals($deletedAt, $todo->getDeletedAt(), 'a second delete keeps the first time');
+
+        $todo->restore();
+
+        self::assertFalse($todo->isDeleted());
+        self::assertNull($todo->getDeletedAt());
+        self::assertSame('ZEN00001', $todo->getKey(), 'restored with its own key');
+    }
+
     private function todo(string $title, ?string $description): Todo
     {
         $owner = User::register('Anette', 'Black', 'anette', 'hash', new \DateTimeImmutable());

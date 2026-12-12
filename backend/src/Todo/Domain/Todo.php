@@ -52,6 +52,10 @@ class Todo
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
     private \DateTimeImmutable $updatedAt;
 
+    /** In the trash since (ADR 0019): invisible to the API, restorable until purged. */
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $deletedAt = null;
+
     private function __construct()
     {
     }
@@ -102,6 +106,17 @@ class Todo
         }
         $this->completedAt = null;
         $this->updatedAt = $now;
+    }
+
+    /** Moves the todo to the trash; it keeps its key and state for a restore. */
+    public function delete(\DateTimeImmutable $now): void
+    {
+        $this->deletedAt ??= $now;
+    }
+
+    public function restore(): void
+    {
+        $this->deletedAt = null;
     }
 
     private static function validTitle(string $title): string
@@ -185,5 +200,15 @@ class Todo
     public function getUpdatedAt(): \DateTimeImmutable
     {
         return $this->updatedAt;
+    }
+
+    public function isDeleted(): bool
+    {
+        return null !== $this->deletedAt;
+    }
+
+    public function getDeletedAt(): ?\DateTimeImmutable
+    {
+        return $this->deletedAt;
     }
 }
