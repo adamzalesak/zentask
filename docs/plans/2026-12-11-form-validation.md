@@ -1,4 +1,8 @@
-# 06 — Form Validation Implementation Plan
+# Form Validation Implementation Plan
+
+> Iteration [`2026-12-11-form-validation`](../specs/2026-12-11-form-validation.md).
+> Written as plan 06 of the MVP folder, before the implementation; moved here when
+> every iteration got its own folder.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -9,17 +13,18 @@ unchanged user-facing behaviour.
 **Architecture:** Backend constraints → Nelmio → `openapi.json` → orval (`client: 'zod'`) →
 `frontend/src/api/generated/*.zod.ts` → thin `frontend/src/lib/form-schemas.ts` (trim,
 not-blank, i18n messages, limits read from the generated schemas) → TanStack Form
-validators. See [ADR 0017](../../adr/0017-form-validation-generated-zod.md).
+validators. See [ADR 0017](../adr/0017-form-validation-generated-zod.md).
 
 **Tech Stack:** as plan 01, plus `zod` (v4), `@tanstack/react-form`.
 
-**Spec:** [ADR 0017](../../adr/0017-form-validation-generated-zod.md); behaviour of the forms
+**Spec:** [the iteration spec](../specs/2026-12-11-form-validation.md),
+[ADR 0017](../adr/0017-form-validation-generated-zod.md); behaviour of the forms
 as specified in `docs/specs/2026-12-11-mvp/02-accounts-and-sessions.md` and
 `03-todo-creation-and-keys.md` / `05-todo-detail-and-editing.md` (unchanged).
 
 ## Global Constraints
 
-See [README.md](README.md#global-constraints-apply-to-every-task-of-every-plan). In addition:
+See [the MVP plans' README](2026-12-11-mvp/README.md#global-constraints-apply-to-every-task-of-every-plan). In addition:
 
 - Branch `feat/form-validation` from `main`; one commit per task, pushed; no PR; the author
   merges (README "Workflow" otherwise applies).

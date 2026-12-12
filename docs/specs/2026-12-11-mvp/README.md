@@ -6,6 +6,13 @@
 - Inputs: `README.md` (assignment brief), `prototype/index.html` (target UI)
 - Decisions: [`docs/adr/`](../../adr/) — these documents never restate _why_ or _how_
   something was chosen; they link the ADR and specify **what** gets built.
+- Later iterations changed parts of this one (they are not rewritten here):
+  [offline fail fast](../2026-12-11-offline-fail-fast.md),
+  [form validation](../2026-12-11-form-validation.md),
+  [review rounds](../2026-12-11-review-rounds.md),
+  [idempotent create](../2026-12-12-idempotent-create.md),
+  [delete with Undo](../2026-12-12-soft-delete-undo.md) — which supersedes the
+  non-goal "Delete confirmation or undo" and spec 04's hard delete.
 
 ## Intent
 
