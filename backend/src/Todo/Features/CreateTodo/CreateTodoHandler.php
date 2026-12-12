@@ -17,6 +17,10 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 /**
  * Runs inside the command bus transaction (ADR 0005, 0007): lock the owner's sequence
  * row → take the next number → insert. A failure rolls the counter back with it.
+ *
+ * Idempotency (ADR 0018): the same lock serializes the owner's creates, so looking the key
+ * up right after taking it is race-free — a concurrent retry waits, then finds the record.
+ * The record is written in the same transaction as the todo: both exist, or neither.
  */
 #[AsMessageHandler(bus: 'command.bus')]
 final readonly class CreateTodoHandler
@@ -27,12 +31,22 @@ final readonly class CreateTodoHandler
         private UserRepository $users,
         private KeyFormat $keyFormat,
         private ClockInterface $clock,
+        private CreateRequestRepository $requests,
     ) {
     }
 
-    public function __invoke(CreateTodoCommand $command): TodoView
+    public function __invoke(CreateTodoCommand $command): CreatedTodo
     {
-        $number = $this->sequences->getForUpdate($command->ownerId)->take();
+        $sequence = $this->sequences->getForUpdate($command->ownerId);
+
+        $key = $command->idempotencyKey;
+        if (null !== $key && null !== $earlier = $this->requests->find($command->ownerId, $key)) {
+            return $earlier->matches($command->fingerprint())
+                ? new CreatedTodo($earlier->response(), replayed: true)
+                : throw new IdempotencyKeyReused();
+        }
+
+        $number = $sequence->take();
 
         $todo = Todo::create(
             $this->users->reference($command->ownerId),
@@ -43,7 +57,12 @@ final readonly class CreateTodoHandler
             $this->clock->now(),
         );
         $this->todos->add($todo);
+        $view = TodoView::fromTodo($todo);
 
-        return TodoView::fromTodo($todo);
+        if (null !== $key) {
+            $this->requests->add(new CreateRequest($todo->getOwner(), $key, $command->fingerprint(), $view, $this->clock->now()));
+        }
+
+        return new CreatedTodo($view, replayed: false);
     }
 }

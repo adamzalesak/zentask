@@ -43,6 +43,7 @@ export const ProblemType = {
   '/problems/username-taken': '/problems/username-taken',
   '/problems/unsupported-media-type': '/problems/unsupported-media-type',
   '/problems/validation-failed': '/problems/validation-failed',
+  '/problems/idempotency-key-reused': '/problems/idempotency-key-reused',
   '/problems/too-many-login-attempts': '/problems/too-many-login-attempts',
   '/problems/too-many-requests': '/problems/too-many-requests',
   '/problems/http-error': '/problems/http-error',
@@ -126,6 +127,11 @@ export interface TodoView {
 export interface TodoListView {
   items: TodoView[];
 }
+
+export type CreateTodoHeaders = {
+  /** A UUID per create attempt; a retry with the same key and body returns the first response instead of creating again (ADR 0018). */
+  'Idempotency-Key'?: string;
+};
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -627,13 +633,14 @@ export const getCreateTodoUrl = () => {
 /**
  * @summary Create a todo; it gets the next key of the user's sequence
  */
-export const createTodo = async (todoInput: TodoInput, options?: Parameters<typeof customFetch>[1]): Promise<TodoView> => {
+export const createTodo = async (todoInput: TodoInput,
+    headers?: CreateTodoHeaders, options?: Parameters<typeof customFetch>[1]): Promise<TodoView> => {
 
   return customFetch<TodoView>(getCreateTodoUrl(),
   {
     ...options,
     method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    headers: getHeaders({ 'Content-Type': 'application/json' }, headers, options?.headers),
     body: JSON.stringify(todoInput)
   }
 );}
@@ -659,9 +666,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTodo>>, CreateTodoMutationVariables> = (props) => {
-          const {data} = props ?? {};
+          const {data,headers} = props ?? {};
 
-          return  createTodo(data,requestOptions)
+          return  createTodo(data,headers,requestOptions)
         }
 
 
@@ -674,7 +681,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateTodoMutationResult = NonNullable<Awaited<ReturnType<typeof createTodo>>>
     export type CreateTodoMutationBody = TodoInput
     export type CreateTodoMutationError = ErrorType<Problem>
-    export type CreateTodoMutationVariables = {data: TodoInput}
+    export type CreateTodoMutationVariables = {data: TodoInput;headers?: CreateTodoHeaders}
 
     /** @summary Create a todo; it gets the next key of the user's sequence */
 export const useCreateTodo = <TError = ErrorType<Problem>,

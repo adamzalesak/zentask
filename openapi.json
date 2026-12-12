@@ -219,6 +219,18 @@
                 ],
                 "summary": "Create a todo; it gets the next key of the user's sequence",
                 "operationId": "createTodo",
+                "parameters": [
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "description": "A UUID per create attempt; a retry with the same key and body returns the first response instead of creating again (ADR 0018).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -231,12 +243,22 @@
                 },
                 "responses": {
                     "201": {
-                        "description": "Created",
+                        "description": "Created (or, for a retried Idempotency-Key, created earlier)",
                         "headers": {
                             "Location": {
                                 "description": "/api/todos/{key}",
                                 "schema": {
                                     "type": "string"
+                                }
+                            },
+                            "Idempotent-Replayed": {
+                                "description": "true when this answers a retry",
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "true",
+                                        "false"
+                                    ]
                                 }
                             }
                         },
@@ -249,7 +271,7 @@
                         }
                     },
                     "400": {
-                        "description": "Malformed JSON body",
+                        "description": "Malformed JSON body, or an Idempotency-Key that is not a UUID",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -289,7 +311,7 @@
                         }
                     },
                     "422": {
-                        "description": "Validation failed",
+                        "description": "Validation failed, or the Idempotency-Key was used with a different body",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -743,6 +765,7 @@
                     "/problems/username-taken",
                     "/problems/unsupported-media-type",
                     "/problems/validation-failed",
+                    "/problems/idempotency-key-reused",
                     "/problems/too-many-login-attempts",
                     "/problems/too-many-requests",
                     "/problems/http-error",

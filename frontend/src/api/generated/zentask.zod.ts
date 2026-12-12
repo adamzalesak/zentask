@@ -68,6 +68,10 @@ export const ListTodosResponse = zod.object({
 /**
  * @summary Create a todo; it gets the next key of the user's sequence
  */
+export const CreateTodoHeader = zod.object({
+  "Idempotency-Key": zod.uuid().optional().describe('A UUID per create attempt; a retry with the same key and body returns the first response instead of creating again (ADR 0018).')
+})
+
 export const createTodoBodyTitleMax = 200;
 
 export const createTodoBodyDescriptionDefault = null;

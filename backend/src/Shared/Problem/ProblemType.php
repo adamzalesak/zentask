@@ -21,6 +21,7 @@ enum ProblemType: string
     case UsernameTaken = '/problems/username-taken';
     case UnsupportedMediaType = '/problems/unsupported-media-type';
     case ValidationFailed = '/problems/validation-failed';
+    case IdempotencyKeyReused = '/problems/idempotency-key-reused';
     case TooManyLoginAttempts = '/problems/too-many-login-attempts';
     case TooManyRequests = '/problems/too-many-requests';
     /** Any other HTTP error status; the `status` and `title` say which. */
@@ -38,7 +39,7 @@ enum ProblemType: string
             self::MethodNotAllowed => 405,
             self::UsernameTaken => 409,
             self::UnsupportedMediaType => 415,
-            self::ValidationFailed => 422,
+            self::ValidationFailed, self::IdempotencyKeyReused => 422,
             self::TooManyLoginAttempts, self::TooManyRequests => 429,
             self::HttpError, self::InternalError => 500,
         };
@@ -57,6 +58,7 @@ enum ProblemType: string
             self::UsernameTaken => 'Username is already taken',
             self::UnsupportedMediaType => 'Unsupported media type',
             self::ValidationFailed => 'Validation failed',
+            self::IdempotencyKeyReused => 'Idempotency key reused',
             self::TooManyLoginAttempts => 'Too many login attempts',
             self::TooManyRequests => 'Too many requests',
             self::HttpError => 'HTTP error',
